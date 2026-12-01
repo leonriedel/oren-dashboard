@@ -22,7 +22,7 @@ import os
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from ib_insync import IB, Stock, LimitOrder, MarketOrder, StopOrder
+from ib_insync import IB, Stock, Forex, LimitOrder, MarketOrder, StopOrder
 
 import swing_config as cfg
 import swing_data
@@ -94,26 +94,64 @@ class Broker:
         print(f"[ibkr] connected · account {self.acct} · {'LIVE' if cfg.LIVE else 'DRY-RUN (read-only)'}")
 
     # ─── account ───
+    def eur_usd(self) -> float:
+        """EUR→USD rate (USD per 1 EUR). IBKR forex quote → Yahoo → env EDGAR_EURUSD → 1.08."""
+        if getattr(self, "_eurusd", None):
+            return self._eurusd
+        rate = None
+        try:
+            self.ib.reqMarketDataType(3)                      # live if available, else delayed
+            t = self.ib.reqMktData(Forex("EURUSD"), "", True, False)
+            for _ in range(20):
+                self.ib.sleep(0.25)
+                px = t.marketPrice()
+                if px and px == px and px > 0:
+                    rate = float(px); break
+            if not rate and t.close and t.close == t.close and t.close > 0:
+                rate = float(t.close)
+        except Exception as e:
+            print(f"[ibkr] EURUSD quote failed: {e}")
+        if not rate:
+            try:
+                import yfinance as yf
+                rate = float(yf.Ticker("EURUSD=X").history(period="5d")["Close"].dropna().iloc[-1])
+            except Exception as e:
+                print(f"[ibkr] EURUSD via Yahoo failed: {e}")
+        if not rate or not (0.7 < rate < 1.6):
+            rate = float(os.getenv("EDGAR_EURUSD", "1.08"))
+        self._eurusd = rate
+        return rate
+
+    def _usd_per_base(self, vals) -> float:
+        """How many USD one unit of the account's base currency is worth."""
+        base_ccy = next((v.currency for v in vals if v.tag == "NetLiquidation" and v.currency), "USD")
+        if base_ccy == "USD":
+            return 1.0
+        usd_rate = next((float(v.value) for v in vals if v.tag == "ExchangeRate" and v.currency == "USD"), None)
+        if usd_rate:                                          # IBKR: base units per 1 USD
+            return 1.0 / usd_rate
+        if base_ccy == "EUR":
+            return self.eur_usd()
+        raise RuntimeError(f"base currency {base_ccy}: no USD rate available")
+
     def capital_usd(self) -> float:
         vals = self.ib.accountValues(self.acct)
-        nav_base = next((float(v.value) for v in vals if v.tag == "NetLiquidation" and v.currency not in ("", "USD")), None)
         nav_usd = next((float(v.value) for v in vals if v.tag == "NetLiquidation" and v.currency == "USD"), None)
-        usd_rate = next((float(v.value) for v in vals if v.tag == "ExchangeRate" and v.currency == "USD"), None)
-        cap = nav_usd if nav_usd is not None else (nav_base / usd_rate if (nav_base is not None and usd_rate) else 0.0)
+        nav_base = next((float(v.value) for v in vals if v.tag == "NetLiquidation" and v.currency not in ("", "USD")), None)
+        cap = nav_usd if nav_usd is not None else ((nav_base or 0.0) * self._usd_per_base(vals) if nav_base else 0.0)
         if cfg.BUDGET_EUR > 0:
-            eur_rate = next((float(v.value) for v in vals if v.tag == "ExchangeRate" and v.currency == "EUR"), None)
-            budget_usd = cfg.BUDGET_EUR * ((eur_rate / usd_rate) if (eur_rate and usd_rate) else 1.08)
+            budget_usd = cfg.BUDGET_EUR * self.eur_usd()
             cap = min(cap, budget_usd) if cap else budget_usd
         return cap
 
     def cash_usd(self) -> float:
         """Buying power for new entries, in USD (cash account → settled + available funds)."""
         vals = self.ib.accountValues(self.acct)
-        rate = next((float(v.value) for v in vals if v.tag == "ExchangeRate" and v.currency == "USD"), None)
+        usd = next((float(v.value) for v in vals if v.tag == "AvailableFunds" and v.currency == "USD"), None)
+        if usd is not None:
+            return usd
         base = next((float(v.value) for v in vals if v.tag == "AvailableFunds" and v.currency not in ("", "USD")), None)
-        if base is not None and rate:
-            return base / rate
-        return next((float(v.value) for v in vals if v.tag == "AvailableFunds" and v.currency == "USD"), 0.0)
+        return base * self._usd_per_base(vals) if base is not None else 0.0
 
     def nav_base(self) -> float:
         vals = self.ib.accountValues(self.acct)
