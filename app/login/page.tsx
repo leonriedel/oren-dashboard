@@ -32,7 +32,7 @@ export default function LoginPage() {
     <div style={styles.page}>
       <div style={styles.container}>
         <div style={styles.avatar} />
-        <h1 style={styles.title}>OREN</h1>
+        <h1 style={styles.title}>OREN 5.0 RTK</h1>
         <p style={styles.sub}>PERSONAL AI OPERATING SYSTEM</p>
 
         {sent ? (

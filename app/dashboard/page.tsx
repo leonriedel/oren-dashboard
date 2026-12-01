@@ -383,10 +383,10 @@ export default function Dashboard() {
             <div style={{ textAlign: 'center', marginTop: -8, marginBottom: 20 }}>
               <div style={{
                 fontFamily: 'Space Mono, monospace', fontSize: 28, fontWeight: 700,
-                letterSpacing: 16, color: 'rgba(244,223,164,0.98)',
+                letterSpacing: 12, color: 'rgba(244,223,164,0.98)',
                 textShadow: '0 0 35px rgba(240,212,135,0.7), 0 0 70px rgba(236,199,99,0.4)',
-                paddingLeft: 16,
-              }}>OREN</div>
+                paddingLeft: 12, whiteSpace: 'nowrap',
+              }}>OREN 5.0 RTK</div>
               <div style={{
                 fontFamily: 'Space Mono, monospace', fontSize: 9, letterSpacing: 6,
                 color: 'rgba(218,195,132,0.65)', marginTop: 4,

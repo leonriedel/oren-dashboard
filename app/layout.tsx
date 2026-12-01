@@ -3,7 +3,7 @@ import './globals.css'
 import OrenVoice from '@/components/OrenVoice'
 
 export const metadata: Metadata = {
-  title: 'OREN — Personal AI Operating System',
+  title: 'OREN 5.0 RTK — Road to Kingdom',
   description: 'riedel.ai',
 }
 
