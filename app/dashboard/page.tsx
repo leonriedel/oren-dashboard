@@ -58,7 +58,7 @@ export default function Dashboard() {
   const isAdmin = role === 'admin'
   const [user, setUser] = useState<User | null>(null)
   const [screen, setScreen] = useState<Screen>('home')
-  const [time, setTime] = useState({ bali: '', de: '', date: '', mode: '' })
+  const [time, setTime] = useState({ bali: '', de: '', date: '', mode: '', countdown: '' })
   const [orbState, setOrbState] = useState<OrbState>('idle')
   const [priorities, setPriorities] = useState<Priority[]>([])
   const [planToday, setPlanToday] = useState<{ id: string; text: string; top: boolean }[] | null>(null)
@@ -122,6 +122,11 @@ export default function Dashboard() {
         de: fmt(d),
         date: days[n.getDay()] + ', ' + n.getDate() + '. ' + months[n.getMonth()] + ' ' + n.getFullYear(),
         mode,
+        countdown: (() => {
+          const ms = Math.max(0, TARGET_RTK - n.getTime())
+          const d = Math.floor(ms / 86400000), h = Math.floor(ms % 86400000 / 3600000)
+          return `${d}T ${String(h).padStart(2, '0')}H`
+        })(),
       })
     }
     tick()
@@ -238,6 +243,7 @@ export default function Dashboard() {
               </span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span style={{ color: '#f1d78e', fontSize: 11, letterSpacing: 1, fontWeight: 700 }}>{time.countdown}</span>
               <span style={{ color: '#f4dfa4', fontSize: 11, letterSpacing: 1 }}>{time.bali}</span>
               <button onClick={logout} style={{ ...btnExit, padding: '4px 10px', fontSize: 9 }}>EXIT</button>
             </div>
@@ -272,6 +278,7 @@ export default function Dashboard() {
               <span style={{ color: 'rgba(218,195,132,0.5)', fontSize: 10 }}>◆</span>
             </div>
             <div style={{ textAlign: 'right', display: 'flex', gap: 24, justifyContent: 'flex-end', alignItems: 'center' }}>
+              <TimeDisplay label="COUNTDOWN · 01.05.27" value={time.countdown} highlight />
               <TimeDisplay label="BALI" value={time.bali} />
               <TimeDisplay label="BERLIN" value={time.de} />
               <button onClick={logout} style={btnExit}>EXIT</button>
@@ -527,11 +534,14 @@ function StatusPill({ label, value, color }: any) {
   )
 }
 
-function TimeDisplay({ label, value }: any) {
+// Road to Kingdom: 1 May 2027, 00:00 Berlin time (CEST = UTC+2)
+const TARGET_RTK = Date.UTC(2027, 3, 30, 22, 0, 0)
+
+function TimeDisplay({ label, value, highlight }: any) {
   return (
-    <div>
-      <div style={{ fontSize: 8, opacity: 0.5, lineHeight: 1, letterSpacing: 1.5 }}>{label}</div>
-      <div style={{ color: '#f4dfa4', fontSize: 12.5, fontWeight: 700, fontFamily: 'Space Mono, monospace', letterSpacing: 0.5 }}>{value}</div>
+    <div style={highlight ? { padding: '3px 10px', border: '1px solid rgba(236,199,99,0.35)', borderRadius: 3, background: 'rgba(236,199,99,0.08)' } : undefined}>
+      <div style={{ fontSize: 8, opacity: highlight ? 0.8 : 0.5, lineHeight: 1, letterSpacing: 1.5 }}>{label}</div>
+      <div style={{ color: highlight ? '#f1d78e' : '#f4dfa4', fontSize: 12.5, fontWeight: 700, fontFamily: 'Space Mono, monospace', letterSpacing: 0.5 }}>{value}</div>
     </div>
   )
 }
