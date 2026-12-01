@@ -62,7 +62,7 @@ export default function SignalFeed() {
         )}
         {!loading && signals.length === 0 && (
           <div style={{ padding: 20, textAlign: 'center', color: 'rgba(227,174,28,0.4)', fontSize: 10 }}>
-            no signals yet · bot may not be running
+            no setups yet · Edgar checks all 30 stocks daily after the US close (22:20 Berlin)
           </div>
         )}
         {signals.map(s => <SignalRow key={s.id} s={s} />)}
