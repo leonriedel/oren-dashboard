@@ -223,7 +223,7 @@ def reconcile(b: Broker, state: dict) -> None:
     state["fills"] = list(seen)
 
     for sym, (qty, avg) in pos.items():
-        if sym not in cfg.UNIVERSE or qty <= 0:
+        if sym not in cfg.MANAGED or qty <= 0:
             continue
         rec = st_pos.setdefault(sym, {})
         rec.setdefault("entry_date", ny_today())  # fallback if the fill happened while Edgar was offline
@@ -250,9 +250,11 @@ def reconcile(b: Broker, state: dict) -> None:
 def daily_cycle(b: Broker, state: dict) -> bool:
     """Returns True when the cycle ran on the last session's final data (False → retry next loop)."""
     today = last_session()
-    bars = swing_data.universe_bars(cfg.UNIVERSE)
+    extra = [s for s in b.positions() if s in cfg.MANAGED and s not in cfg.UNIVERSE]   # still held from the other list
+    bars = swing_data.universe_bars(cfg.UNIVERSE + extra)
+    b.ib.sleep(2)                          # loading takes minutes → let IBKR updates (positions, orders, account) catch up
     fresh = [s for s, df in bars.items() if str(df.index[-1]) == today]
-    if len(fresh) < 0.8 * len(cfg.UNIVERSE):
+    if len([s for s in fresh if s in cfg.UNIVERSE]) < 0.8 * len(cfg.UNIVERSE):
         print(f"[edgar] bars for {today} not in yet ({len(fresh)}/{len(cfg.UNIVERSE)}) — retry next loop")
         return False
     bars = {s: bars[s] for s in fresh}
@@ -273,7 +275,7 @@ def daily_cycle(b: Broker, state: dict) -> bool:
     # 1) exits
     exiting = set()
     for sym, (qty, avg) in pos.items():
-        if sym not in cfg.UNIVERSE or sym not in bars or qty <= 0 or sym in pending_sell:
+        if sym not in cfg.MANAGED or sym not in bars or qty <= 0 or sym in pending_sell:
             continue
         rec = st_pos.setdefault(sym, {})
         go, why = strat.should_exit(bars[sym], rec.get("entry_date", today))
@@ -306,18 +308,22 @@ def daily_cycle(b: Broker, state: dict) -> bool:
         journal.log_error(msg)
         return True
 
-    held = (set(s for s in pos if s in cfg.UNIVERSE) | pending_buy) - exiting
+    held = (set(s for s in pos if s in cfg.MANAGED) | pending_buy) - exiting
     slots = max(0, min(cfg.MAX_OPEN - len(held), cfg.MAX_NEW_PER_DAY))
     blocked = held | exiting
-    signals = sorted((sig for sig in (strat.scan(sym, df) for sym, df in bars.items() if sym not in blocked) if sig), key=lambda s: s.depth)
+    signals = sorted((sig for sig in (strat.scan(sym, df) for sym, df in bars.items() if sym not in blocked and sym in cfg.UNIVERSE) if sig), key=lambda s: s.depth)
     print(f"[edgar] {len(signals)} setup(s) today: {', '.join(s.symbol for s in signals) or '—'} · {slots} free slot(s) · capital ${capital:,.0f}")
     cash = b.cash_usd()
-    for s in signals[:slots]:
+    placed = 0
+    for s in signals:                       # deepest setup first; a stock too expensive for one slot does not use up the slot
+        if placed >= slots:
+            break
         qty = math.floor(min(capital / cfg.MAX_OPEN, cash) / s.limit)
         if qty < 1:
-            print(f"[edgar] {s.symbol}: not enough cash for 1 share — skip")
+            print(f"[edgar] {s.symbol}: 1 share (${s.limit:,.0f}) is more than one slot (${min(capital / cfg.MAX_OPEN, cash):,.0f}) — skip")
             continue
         cash -= qty * s.limit
+        placed += 1
         sig_dict = {
             "ts": datetime.utcnow().isoformat(), "symbol": s.symbol, "timeframe": "1d", "side": "LONG",
             "confidence": 0.7, "price": s.close, "sl": s.stop, "tp": None, "reasons": ["BB-BOUNCE"] + s.reasons,
@@ -346,6 +352,6 @@ def snapshot(b: Broker) -> None:
         cash = base("TotalCashValue") * rate
         unreal = base("UnrealizedPnL") * rate
         journal.snapshot_equity(nav=round(nav, 2), cash=round(cash, 2), unrealized=round(unreal, 2),
-                                open_positions=len([s for s in pos if s in cfg.UNIVERSE]), dry_run=not cfg.LIVE)
+                                open_positions=len([s for s in pos if s in cfg.MANAGED]), dry_run=not cfg.LIVE)
     except Exception as e:
         print(f"[edgar] snapshot: {e}")

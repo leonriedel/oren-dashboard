@@ -10,6 +10,9 @@ EDGAR BOUNCE · config  (long-only Bollinger-bounce trading on a separate IBKR a
   EDGAR_LIVE             "true" to send real orders; anything else = dry run (logs what it WOULD do)
   EDGAR_BUDGET_EUR       optional hard cap on capital Edgar may use (default: whole Edgar account)
   EDGAR_MAX_OPEN         max positions at once (default 5; use 3 for accounts under ~$2,000)
+  EDGAR_UNIVERSE         30 (default) = the original 30 stocks · 70 = TURBO list (30 + 40 more large US stocks)
+  EDGAR_BB_K             Bollinger band width for the entry (default 2.0 · TURBO = 1.75 → more setups)
+                         TURBO (edgar_turbo_lab.py, 14 years): 70 stocks · 3 slots · 1.75σ → ~2× the trades of the default.
 """
 from __future__ import annotations
 import os
@@ -17,7 +20,6 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-VERSION = "bounce-1.0"
 
 POLYGON_KEY  = os.getenv("POLYGON_API_KEY") or os.getenv("MASSIVE_API_KEY") or ""
 IBKR_ACCOUNT = os.getenv("IBKR_ACCOUNT", "").strip()
@@ -30,21 +32,31 @@ BUDGET_EUR   = float(os.getenv("EDGAR_BUDGET_EUR", "0") or 0)
 # ─── universe: liquid US stocks (whitelist — Edgar trades NOTHING else) ───
 # EU retail clients cannot buy US-domiciled ETFs at IBKR (PRIIPs/KID rule) → single stocks.
 # Same 30 names the strategy was stress-tested on (bounce_stress.py).
-UNIVERSE = [
+UNIVERSE_30 = [
     "NEM", "AEM", "WPM", "FCX", "XOM", "CCJ",
     "NVDA", "AMD", "AVGO", "TSM", "MSFT", "AMZN", "META", "GOOGL",
     "AAPL", "NFLX", "ORCL", "PLTR", "UBER", "SHOP", "CRWD", "ANET", "MU", "LRCX", "VRT",
     "CAT", "GE", "JPM", "LLY", "COST",
 ]
+# TURBO: + 40 more large US stocks, deliberately incl. laggards (same list as the 14-year labs)
+UNIVERSE_70 = sorted(set(UNIVERSE_30 + [
+    "INTC", "BA", "PFE", "NKE", "DIS", "PYPL", "MMM", "VZ", "T", "F", "GM", "KHC", "CVS", "WBD", "BAC", "C", "WFC",
+    "KO", "PEP", "MCD", "SBUX", "TGT", "WMT", "HD", "LOW", "UNH", "JNJ", "MRK", "ABBV", "CSCO", "IBM", "QCOM",
+    "TXN", "ADBE", "CRM", "BABA", "SNAP", "ZM", "ROKU", "ETSY",
+]))
+MANAGED = UNIVERSE_70          # every stock Edgar may ever hold → open positions are still managed after switching lists
+UNIVERSE = UNIVERSE_70 if os.getenv("EDGAR_UNIVERSE", "30").strip() == "70" else UNIVERSE_30
 MARKET   = "SPY"   # only for the dashboard / reference (the bounce strategy tested best WITHOUT a market filter)
 
 # ─── strategy: Bollinger bounce in uptrend (see bounce_strategy.py) ───
 BB_N           = 20
-BB_K           = 2.0       # lower band = MA20 − 2σ
+BB_K           = float(os.getenv("EDGAR_BB_K", "2.0") or 2.0)   # lower band = MA20 − BB_K·σ (2.0 default, 1.75 = TURBO)
 EXIT_MA        = 10        # sell when close > MA10
 MAX_HOLD       = 12        # …or after 12 trading days
 STOP_ATR       = 3.0       # disaster stop (GTC at IBKR) = signal close − 3×ATR
 ENTRY_GAP_MAX  = 0.03      # limit-on-open: skip if the stock opens > 3% above the signal close
+
+VERSION = "bounce-1.1" + ("-turbo" if (len(UNIVERSE) > 30 or BB_K < 2.0) else "")
 
 # ─── risk (hard limits) ───
 MAX_OPEN         = int(os.getenv("EDGAR_MAX_OPEN", "5"))   # equal slots: each position ≈ 1/MAX_OPEN of Edgar capital (small account → 3)

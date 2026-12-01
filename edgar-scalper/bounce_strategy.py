@@ -54,7 +54,7 @@ def scan(symbol: str, df: pd.DataFrame) -> Signal | None:
     limit = round(close * (1 + cfg.ENTRY_GAP_MAX), 2)
     reasons = [
         f"uptrend: close {close:.2f} > MA200 {t['ma200']:.2f}",
-        f"closed {abs(depth) * 100:.1f}% below lower Bollinger band ({t['bb_lo']:.2f})",
+        f"closed {abs(depth) * 100:.1f}% below lower Bollinger band {cfg.BB_K:g}σ ({t['bb_lo']:.2f})",
         f"exit when close > MA10 or after {cfg.MAX_HOLD} days · disaster stop {stop}",
     ]
     return Signal(symbol, close, float(t["bb_lo"]), depth, limit, stop, reasons)
