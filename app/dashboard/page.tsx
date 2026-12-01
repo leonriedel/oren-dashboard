@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase'
 import type { User } from '@supabase/supabase-js'
 
 import SecondBrain from '@/components/modules/SecondBrain'
+import ThePlan from '@/components/modules/ThePlan'
 import Edgar from '@/components/modules/Edgar'
 import Investments from '@/components/modules/Investments'
 import News from '@/components/modules/News'
@@ -20,7 +21,7 @@ const OrenCoreGL = dynamic(() => import('@/components/OrenCoreGL'), { ssr: false
 import { useIsMobile } from '@/lib/useIsMobile'
 import { useRole } from '@/lib/useRole'
 
-type Screen = 'home' | 'brain' | 'edgar' | 'invest' | 'news' | 'think' | 'sport' | 'estate'
+type Screen = 'home' | 'plan' | 'brain' | 'edgar' | 'invest' | 'news' | 'think' | 'sport' | 'estate'
 type OrbState = 'idle' | 'thinking' | 'speaking' | 'listening'
 
 type Priority = { id: string; text: string; done: boolean }
@@ -60,6 +61,7 @@ export default function Dashboard() {
   const [time, setTime] = useState({ bali: '', de: '', date: '', mode: '' })
   const [orbState, setOrbState] = useState<OrbState>('idle')
   const [priorities, setPriorities] = useState<Priority[]>([])
+  const [planToday, setPlanToday] = useState<{ id: string; text: string; top: boolean }[] | null>(null)
   const [events, setEvents] = useState<CalEvent[]>([])
   const [goals, setGoals] = useState<Goal[]>([])
   const [sysStatus, setSysStatus] = useState<any>(null)
@@ -75,6 +77,12 @@ export default function Dashboard() {
   useEffect(() => {
     if (!user) return
     const supabase = createClient()
+    {
+      const n = new Date(); const day = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`
+      supabase.from('plan_tasks').select('id, text, top').eq('user_id', user.id).eq('day', day).eq('done', false).order('top', { ascending: false }).order('position').then(({ data, error }: any) => {
+        if (!error && data) setPlanToday(data)
+      })
+    }
     supabase.from('priorities').select('id, text, done').eq('user_id', user.id).eq('done', false).limit(5).then(({ data }: any) => {
       if (data) setPriorities(data)
     })
@@ -123,7 +131,7 @@ export default function Dashboard() {
 
   // OREN Voice: navigation + orb state from the global voice assistant
   useEffect(() => {
-    const valid: Screen[] = ['home', 'brain', 'edgar', 'invest', 'news', 'think', 'sport', 'estate']
+    const valid: Screen[] = ['home', 'plan', 'brain', 'edgar', 'invest', 'news', 'think', 'sport', 'estate']
     const onNav = (e: Event) => { const t = (e as CustomEvent).detail as Screen; if (valid.includes(t)) setScreen(t) }
     const onState = (e: Event) => setOrbState((e as CustomEvent).detail as OrbState)
     window.addEventListener('oren:navigate', onNav)
@@ -142,10 +150,11 @@ export default function Dashboard() {
   if (!user) return null
 
   // Role guards: viewer may not open edgar/investments
-  if ((screen === 'edgar' || screen === 'invest' || screen === 'brain') && !isAdmin) {
+  if ((screen === 'edgar' || screen === 'invest' || screen === 'brain' || screen === 'plan') && !isAdmin) {
     setScreen('home'); return null
   }
 
+  if (screen === 'plan')    return <ThePlan      user={user} onBack={() => setScreen('home')} />
   if (screen === 'brain')   return <SecondBrain  user={user} onBack={() => setScreen('home')} />
   if (screen === 'edgar')   return <Edgar        user={user} onBack={() => setScreen('home')} />
   if (screen === 'invest')  return <Investments  user={user} onBack={() => setScreen('home')} />
@@ -160,15 +169,16 @@ export default function Dashboard() {
                    : 'STANDBY'
 
   const modules = [
-    { id: 'brain',   key: '01', label: 'SECONDBRAIN', sub: 'Pages · Goals · Priorities', locked: !isAdmin },
-    { id: 'think',   key: '02', label: 'THINKSPACE',  sub: 'Shared Notes & Boards',locked: false },
-    { id: 'radar',   key: '03', label: 'RADAR AI',  sub: 'Market Intelligence',  locked: !isAdmin },
-    { id: 'finance', key: '04', label: 'FINANCE',     sub: 'Networth · Portfolio · Returns', locked: !isAdmin },
-    { id: 'news',    key: '05', label: 'NEWS',        sub: 'Intel & Headlines',    locked: false },
-    { id: 'sport',   key: '06', label: 'SPORT',       sub: 'Body & Performance',   locked: false },
-    { id: 'estate',  key: '07', label: 'REAL ESTATE', sub: 'Projects & Portfolio', locked: false },
-    { id: 'calendar',key: '08', label: 'CALENDAR',    sub: 'Google Calendar Live', locked: false },
-    { id: 'scalper', key: '09', label: 'EDGAR SCALPER', sub: 'XAU + FX Trend Scalper', locked: !isAdmin },
+    { id: 'plan',    key: '01', label: 'THE PLAN',    sub: 'Tagesplan · Top 3 · To-dos', locked: !isAdmin },
+    { id: 'brain',   key: '02', label: 'SECONDBRAIN', sub: 'Pages · Goals · Priorities', locked: !isAdmin },
+    { id: 'think',   key: '03', label: 'THINKSPACE',  sub: 'Shared Notes & Boards',locked: false },
+    { id: 'radar',   key: '04', label: 'RADAR AI',  sub: 'Market Intelligence',  locked: !isAdmin },
+    { id: 'finance', key: '05', label: 'FINANCE',     sub: 'Networth · Portfolio · Returns', locked: !isAdmin },
+    { id: 'news',    key: '06', label: 'NEWS',        sub: 'Intel & Headlines',    locked: false },
+    { id: 'sport',   key: '07', label: 'SPORT',       sub: 'Body & Performance',   locked: false },
+    { id: 'estate',  key: '08', label: 'REAL ESTATE', sub: 'Projects & Portfolio', locked: false },
+    { id: 'calendar',key: '09', label: 'CALENDAR',    sub: 'Google Calendar Live', locked: false },
+    { id: 'scalper', key: '10', label: 'EDGAR SCALPER', sub: 'XAU + FX Trend Scalper', locked: !isAdmin },
   ]
 
   // System status — Leon, OREN, Edgar
@@ -334,6 +344,19 @@ export default function Dashboard() {
               })()}
             </HUDPanel>
 
+            {planToday ? (
+            <HUDPanel title="◈ TODAY · THE PLAN" subtitle={`${String(planToday.length).padStart(2,'0')} OPEN`}>
+              {planToday.length === 0 ? (
+                <Empty text="Nothing planned yet — open THE PLAN" />
+              ) : (
+                planToday.slice(0, 6).map((p, i) => (
+                  <DataRow key={p.id} idx={p.top ? '★' : String(i + 1).padStart(2, '0')} text={p.text} idxColor={p.top ? '#f1d78e' : '#b59d5a'} />
+                ))
+              )}
+              {planToday.length > 6 && <div style={{ fontSize: 10, color: '#b59d5a', padding: '4px 0', fontFamily: 'Space Mono, monospace' }}>+{planToday.length - 6} more</div>}
+              {isAdmin && <button onClick={() => setScreen('plan')} style={btnSecondary}>OPEN THE PLAN →</button>}
+            </HUDPanel>
+            ) : (
             <HUDPanel title="◈ PRIORITIES" subtitle={`${String(priorities.length).padStart(2,'0')} OPEN`}>
               {priorities.length === 0 ? (
                 <Empty text="Tell OREN what matters" />
@@ -344,6 +367,7 @@ export default function Dashboard() {
               )}
               {isAdmin && <button onClick={() => setScreen('brain')} style={btnSecondary}>OPEN SECONDBRAIN →</button>}
             </HUDPanel>
+            )}
 
             <HUDPanel title="▲ GOALS" subtitle="WEEKLY">
               {goals.length === 0 ? (
