@@ -7,6 +7,7 @@ type Status = {
   lastHeartbeat: string | null
   lastSignalScan: string | null
   lastError: string | null
+  lastErrorAt?: string | null
   mode: 'paper' | 'live'
   universe: string[]
   version: string
@@ -52,7 +53,7 @@ export default function BotStatus() {
       <span style={{ letterSpacing: 2, color: 'rgba(227,174,28,0.6)' }}>
         UNIVERSE · {(s?.universe || []).join(' · ') || '—'}
       </span>
-      {s?.lastError && (
+      {s?.lastError && s.lastErrorAt && Date.now() - new Date(s.lastErrorAt).getTime() < 24 * 3600 * 1000 && (
         <span style={{ marginLeft: 'auto', color: '#ff8080', fontSize: 9 }}>⚠ {s.lastError.slice(0, 60)}</span>
       )}
     </div>

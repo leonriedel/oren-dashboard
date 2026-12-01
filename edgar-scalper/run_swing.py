@@ -39,6 +39,7 @@ def tick(b: Broker, force: bool = False) -> None:
         print(f"\n[edgar] ═══ daily cycle for session {session} ═══")
         if daily_cycle(b, state):
             snapshot(b)
+            journal.clear_error()
             state["last_cycle"] = session
             state["last_snapshot"] = time.time()
     if time.time() - float(state.get("last_snapshot") or 0) > 55 * 60:   # hourly equity point for the dashboard

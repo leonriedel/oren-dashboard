@@ -98,6 +98,14 @@ def heartbeat(mode: str, universe: list[str], version: str,
         print(f"[journal.heartbeat] {e}")
 
 
+def clear_error() -> None:
+    """Called after a successful daily cycle so the dashboard no longer shows an old warning."""
+    try:
+        client().table("edgar_bot_status").update({"last_error": None}).eq("id", 1).execute()
+    except Exception as e:
+        print(f"[journal.clear_error] {e}")
+
+
 def log_error(msg: str) -> None:
     try:
         client().table("edgar_bot_status").update({
