@@ -18,8 +18,8 @@ const WAKE = /\b(hey|hi|hallo|ok|okay|hej|he)[\s,]+(oren|ohren|orren|oran|orin|o
 const TO_EN = /\b(speak english|english please|switch to english|in english|auf englisch|englisch bitte)\b/i
 const TO_DE = /\b(sprich deutsch|deutsch bitte|auf deutsch|speak german|switch to german|in german)\b/i
 const STOP = /^(stopp?|stop it|danke,? das war'?s|das war'?s|schlaf|sleep|that'?s all|nichts|nevermind|never mind|vergiss es)\.?$/i
-const SCREENS = ['home', 'brain', 'think', 'news', 'sport', 'estate']
-const ROUTES: Record<string, string> = { radar: '/radar', finance: '/finance', scalper: '/edgar-scalper', calendar: '/dashboard/calendar' }
+const SCREENS = ['home', 'plan', 'brain', 'think', 'news', 'sport', 'estate']
+const ROUTES: Record<string, string> = { radar: '/radar', finance: '/finance', scalper: '/edgar-scalper', waldemar: '/waldemar', calendar: '/dashboard/calendar' }
 
 const MONO = 'Space Mono, monospace'
 
@@ -141,6 +141,47 @@ export default function OrenVoice() {
   const captionRef = useRef('')
   useEffect(() => { captionRef.current = caption }, [caption])
 
+  // ─── ask the server (shared by voice and typed commands) ───
+  const ask = async (clean: string) => {
+    const supa = createClient()
+    const { data } = await supa.auth.getSession()
+    const t = data?.session?.access_token
+    const n = new Date()
+    const localDate = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`
+    const r = await fetch('/api/voice', {
+      method: 'POST', headers: { 'content-type': 'application/json', ...(t ? { Authorization: `Bearer ${t}` } : {}) },
+      body: JSON.stringify({ text: clean, lang: langRef.current, path: pathRef.current, history: historyRef.current, localDate, localTime: n.toLocaleString('en-GB', { weekday: 'long', hour: '2-digit', minute: '2-digit' }) }),
+    })
+    const j = await r.json()
+    historyRef.current = [...historyRef.current, { role: 'leon', text: clean }, { role: 'oren', text: j.reply || '' }].slice(-10)
+    let stop = false
+    for (const a of (j.actions || [])) {
+      if (a.type === 'navigate') navigate(a.target)
+      if (a.type === 'plan_changed') window.dispatchEvent(new CustomEvent('oren:plan-changed'))
+      if (a.type === 'stop') stop = true
+    }
+    return { j, stop }
+  }
+
+  // ─── typed command: same brain, answer shown in the bubble (spoken only while voice is on) ───
+  const [typing, setTyping] = useState(false)
+  const [draft, setDraft] = useState('')
+  const [busy, setBusy] = useState(false)
+  const sendTyped = async () => {
+    const clean = draft.trim()
+    if (!clean || busy) return
+    setDraft(''); setBusy(true); setError(null); setReply('…')
+    try {
+      const { j } = await ask(clean)
+      const text = j.reply || (langRef.current === 'de' ? 'Erledigt.' : 'Done.')
+      setReply(text)
+      if (modeRef.current !== 'off') { const l: Lang = j.lang === 'en' ? 'en' : 'de'; stopRec(); setMode('speaking'); await speak(text, l); if ((modeRef.current as Mode) !== 'off') { setMode('idle'); startRec() } }
+    } catch {
+      setReply(langRef.current === 'de' ? 'Ich erreiche gerade meinen Server nicht.' : "I can't reach my server right now.")
+    }
+    setBusy(false)
+  }
+
   // ─── handle a command ───
   const handle = useCallback(async (cmd: string) => {
     clearTimeout(silenceRef.current); clearTimeout(windowRef.current)
@@ -152,22 +193,10 @@ export default function OrenVoice() {
     if (STOP.test(clean)) { await say(langRef.current === 'de' ? 'Bin da, wenn du mich brauchst.' : "I'm here when you need me.", langRef.current, false); return }
 
     try {
-      const supa = createClient()
-      const { data } = await supa.auth.getSession()
-      const t = data?.session?.access_token
-      const r = await fetch('/api/voice', {
-        method: 'POST', headers: { 'content-type': 'application/json', ...(t ? { Authorization: `Bearer ${t}` } : {}) },
-        body: JSON.stringify({ text: clean, lang: langRef.current, path: pathRef.current, history: historyRef.current, localTime: new Date().toLocaleString('en-GB', { weekday: 'long', hour: '2-digit', minute: '2-digit' }) }),
-      })
-      const j = await r.json()
+      const { j, stop } = await ask(clean)
       const l: Lang = j.lang === 'en' ? 'en' : 'de'
       if (l !== langRef.current) setLang(l)
-      historyRef.current = [...historyRef.current, { role: 'leon', text: clean }, { role: 'oren', text: j.reply || '' }].slice(-10)
-      let followUp = true
-      for (const a of (j.actions || [])) {
-        if (a.type === 'navigate') navigate(a.target)
-        if (a.type === 'stop') followUp = false
-      }
+      const followUp = !stop
       await say(j.reply || (l === 'de' ? 'Erledigt.' : 'Done.'), l, followUp)
     } catch {
       await say(langRef.current === 'de' ? 'Ich erreiche gerade meinen Server nicht.' : "I can't reach my server right now.", langRef.current, false)
@@ -234,7 +263,7 @@ export default function OrenVoice() {
   const active = mode !== 'off'
   const color = mode === 'listening' ? '#edcb6f' : mode === 'thinking' ? '#fbbf24' : mode === 'speaking' ? '#34d399' : active ? '#f1d78e' : 'rgba(241,215,142,0.35)'
   const label = mode === 'off' ? (lang === 'de' ? 'VOICE AUS' : 'VOICE OFF') : mode === 'idle' ? (lang === 'de' ? '„HEY OREN“' : '"HEY OREN"') : mode === 'listening' ? (lang === 'de' ? 'HÖRE ZU' : 'LISTENING') : mode === 'thinking' ? (lang === 'de' ? 'DENKE' : 'THINKING') : (lang === 'de' ? 'SPRICHT' : 'SPEAKING')
-  const bubble = error || (mode === 'listening' ? (caption || '…') : (mode === 'speaking' || (mode === 'idle' && reply)) ? reply : mode === 'thinking' ? caption : '')
+  const bubble = error || (mode === 'listening' ? (caption || '…') : (mode === 'speaking' || ((mode === 'idle' || mode === 'off') && reply)) ? reply : mode === 'thinking' ? caption : '')
 
   return (
     <div style={{ position: 'fixed', right: 22, bottom: 22, zIndex: 200, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 10, pointerEvents: 'none' }}>
@@ -247,7 +276,20 @@ export default function OrenVoice() {
           animation: 'ovIn .25s ease',
         }}>{bubble}</div>
       )}
+      {typing && (
+        <div style={{ display: 'flex', gap: 6, pointerEvents: 'auto', width: 'min(360px, calc(100vw - 44px))' }}>
+          <input autoFocus value={draft} onChange={e => setDraft(e.target.value)}
+            onKeyDown={e => { if (e.key === 'Enter') sendTyped(); if (e.key === 'Escape') { setTyping(false); setReply('') } }}
+            placeholder={lang === 'de' ? 'Schreib OREN … z. B. „Steuerberater anrufen, morgen, Top 3“' : 'Tell OREN … e.g. "call the accountant tomorrow, top 3"'}
+            style={{ flex: 1, minWidth: 0, padding: '11px 13px', borderRadius: 12, fontSize: 14, color: '#f4dfa4', outline: 'none',
+              background: 'rgba(6,45,29,0.95)', border: '1px solid rgba(240,212,135,0.4)', boxShadow: '0 10px 40px rgba(0,0,0,0.45)' }} />
+          <button onClick={sendTyped} disabled={busy} style={{ padding: '0 14px', borderRadius: 12, border: 'none', cursor: 'pointer', background: '#f1d78e', color: '#062a1c', fontFamily: MONO, fontWeight: 700, fontSize: 13, opacity: busy ? 0.5 : 1 }}>↵</button>
+        </div>
+      )}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, pointerEvents: 'auto' }}>
+        <button onClick={() => { setTyping(v => !v); if (typing) setReply('') }} title={lang === 'de' ? 'OREN schreiben' : 'Type to OREN'} style={{ fontFamily: MONO, fontSize: 9.5, letterSpacing: 1.5, padding: '5px 9px', borderRadius: 8, cursor: 'pointer', color: typing ? '#062a1c' : '#f4dfa4', background: typing ? '#f1d78e' : 'rgba(9,56,37,0.75)', border: '1px solid rgba(240,212,135,0.25)', backdropFilter: 'blur(8px)' }}>
+          {lang === 'de' ? 'SCHREIBEN' : 'TYPE'}
+        </button>
         {active && (
           <button onClick={() => setLang(lang === 'de' ? 'en' : 'de')} title="language" style={{ fontFamily: MONO, fontSize: 9.5, letterSpacing: 1.5, padding: '5px 8px', borderRadius: 8, cursor: 'pointer', color: '#f4dfa4', background: 'rgba(9,56,37,0.75)', border: '1px solid rgba(240,212,135,0.25)', backdropFilter: 'blur(8px)' }}>
             {lang.toUpperCase()}

@@ -44,6 +44,11 @@ export default function ThePlan({ user, onBack }: { user: User; onBack: () => vo
   }, [supabase, user.id, day, today])
 
   useEffect(() => { load() }, [load])
+  useEffect(() => {           // OREN (voice / typed) changed the plan → reload
+    const h = () => load()
+    window.addEventListener('oren:plan-changed', h)
+    return () => window.removeEventListener('oren:plan-changed', h)
+  }, [load])
 
   const top = tasks.filter(t => t.top)
   const rest = tasks.filter(t => !t.top)

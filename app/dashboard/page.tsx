@@ -77,12 +77,14 @@ export default function Dashboard() {
   useEffect(() => {
     if (!user) return
     const supabase = createClient()
-    {
+    const loadPlan = () => {
       const n = new Date(); const day = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`
       supabase.from('plan_tasks').select('id, text, top').eq('user_id', user.id).eq('day', day).eq('done', false).order('top', { ascending: false }).order('position').then(({ data, error }: any) => {
         if (!error && data) setPlanToday(data)
       })
     }
+    loadPlan()
+    window.addEventListener('oren:plan-changed', loadPlan)
     supabase.from('priorities').select('id, text, done').eq('user_id', user.id).eq('done', false).limit(5).then(({ data }: any) => {
       if (data) setPriorities(data)
     })
@@ -104,6 +106,7 @@ export default function Dashboard() {
     return () => {
       clearInterval(interval)
       window.removeEventListener('focus', onFocus)
+      window.removeEventListener('oren:plan-changed', loadPlan)
     }
   }, [user])
 
