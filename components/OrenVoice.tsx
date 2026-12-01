@@ -66,7 +66,39 @@ export default function OrenVoice() {
   const setLang = (l: Lang) => { langRef.current = l; setLangState(l); try { localStorage.setItem('oren-voice-lang', l) } catch { /* noop */ } }
 
   // ─── speech output ───
-  const speak = useCallback((text: string, l: Lang) => new Promise<void>(resolve => {
+  // professional cloud voice (ElevenLabs / OpenAI via /api/voice/tts) when a key is configured; otherwise the browser voice
+  const ttsRef = useRef<'unknown' | 'on' | 'off'>('unknown')
+  const audioRef = useRef<HTMLAudioElement | null>(null)
+  const cloudSpeak = async (text: string): Promise<boolean> => {
+    if (ttsRef.current === 'off') return false
+    try {
+      const supa = createClient()
+      const { data } = await supa.auth.getSession()
+      const t = data?.session?.access_token
+      const r = await fetch('/api/voice/tts', { method: 'POST', headers: { 'content-type': 'application/json', ...(t ? { Authorization: `Bearer ${t}` } : {}) }, body: JSON.stringify({ text }) })
+      if (r.status === 204) { ttsRef.current = 'off'; return false }      // no key configured
+      if (!r.ok) return false
+      ttsRef.current = 'on'
+      const url = URL.createObjectURL(await r.blob())
+      const a = audioRef.current || (audioRef.current = new Audio())
+      a.src = url
+      await new Promise<void>((res, rej) => {
+        a.onended = () => res(); a.onerror = () => rej(new Error('audio'))
+        a.play().catch(rej)
+      })
+      URL.revokeObjectURL(url)
+      return true
+    } catch { return false }
+  }
+
+  const speak = useCallback(async (text: string, l: Lang) => {
+    if (!text) return
+    if (await cloudSpeak(text)) return
+    await browserSpeak(text, l)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const browserSpeak = (text: string, l: Lang) => new Promise<void>(resolve => {
     const synth = window.speechSynthesis
     if (!synth || !text) { resolve(); return }
     synth.cancel()
@@ -80,7 +112,7 @@ export default function OrenVoice() {
     u.onend = finish; u.onerror = finish
     setTimeout(finish, Math.max(4000, text.length * 120))   // safety if onend never fires
     synth.speak(u)
-  }), [])
+  })
 
   // ─── recognition loop ───
   const stopRec = () => { try { recRef.current?.abort() } catch { /* noop */ } }
@@ -237,7 +269,7 @@ export default function OrenVoice() {
   const disarm = () => {
     try { localStorage.removeItem('oren-voice') } catch { /* noop */ }
     clearTimeout(silenceRef.current); clearTimeout(windowRef.current)
-    stopRec(); window.speechSynthesis?.cancel()
+    stopRec(); window.speechSynthesis?.cancel(); try { audioRef.current?.pause() } catch { /* noop */ }
     setCaption(''); setReply(''); setMode('off')
   }
 

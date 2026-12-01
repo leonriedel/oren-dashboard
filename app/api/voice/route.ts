@@ -66,7 +66,7 @@ Local time: ${localTime || 'unknown'}. Current page: ${path || '/dashboard'}. Vo
 
 Leon said: "${said}"
 
-Rules for "reply": it will be SPOKEN. Reply in ${lang === 'en' ? 'English' : 'German'} (if he clearly spoke the other language, use that and set "lang"). Max 2 short sentences, natural, confident, a little dry wit is fine. No markdown, no lists, no emojis, no URLs. Never read out IDs.
+Rules for "reply": it will be SPOKEN. Reply in ${lang === 'en' ? 'English' : 'German'} (if he clearly spoke the other language, use that and set "lang"). Max 2 short sentences, natural, confident, a little dry wit is fine. In German ALWAYS address Leon informally with "du" (du, dir, dein) — never "Sie" or "Ihnen"; you are his close sparring partner, not a butler. No markdown, no lists, no emojis, no URLs. Never read out IDs.
 
 Possible actions (only when he asks for them):
 - {"type":"navigate","target": one of ${JSON.stringify(TARGETS)}}  (plan = THE PLAN daily plan, brain = SecondBrain, think = ThinkSpace, estate = Real Estate, scalper = Edgar stock bot, waldemar = Waldemar crypto bot, home = main page)
