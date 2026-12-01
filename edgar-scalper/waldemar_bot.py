@@ -15,6 +15,8 @@ Each coin gets half of Waldemar's capital.
   WALDEMAR_LIVE         "true" = real orders, anything else = dry run (logs what it would do)
   WALDEMAR_BUDGET_EUR   optional cap on the capital Waldemar may use (default: whole account)
   WALDEMAR_MA           moving average length (default 50)
+  WALDEMAR_ORDER        limit (default) = post-only limit orders at the best bid/ask → maker fee (0.15 % instead of 0.25 %);
+                        whatever is not filled after a few minutes is finished with a market order. market = always market orders.
 """
 from __future__ import annotations
 import json
@@ -39,6 +41,10 @@ PAIRS = ["BTC/EUR", "ETH/EUR"]
 MIN_ORDER_EUR = 10.0
 REBALANCE_BAND = 0.15          # only top up a held coin if it is >15 % below its target (avoids tiny trades)
 RUN_AFTER_UTC = (0, 10)        # daily cycle after 00:10 UTC (= 08:10 Bali)
+ORDER_MODE = os.getenv("WALDEMAR_ORDER", "limit").lower()
+LIMIT_TRIES = int(os.getenv("WALDEMAR_LIMIT_TRIES", "8"))       # re-price at the best bid/ask this many times …
+LIMIT_WAIT_S = int(os.getenv("WALDEMAR_LIMIT_WAIT", "45"))      # … waiting this long each time, then finish at market
+OPERATOR_ID = int(os.getenv("WALDEMAR_OPERATOR_ID", "1001"))    # Bitvavo wants an id for the trader/algorithm on every order
 STATE_DIR = os.path.dirname(os.getenv("EDGAR_STATE_FILE", "")) or os.path.dirname(os.path.abspath(__file__))
 STATE_FILE = os.path.join(STATE_DIR, "waldemar_state.json")
 SUPA_URL = os.getenv("SUPABASE_URL") or os.getenv("NEXT_PUBLIC_SUPABASE_URL") or ""
@@ -78,6 +84,7 @@ def save_state(s: dict) -> None:
 def exchange():
     cls = getattr(ccxt, EXCHANGE)
     ex = cls({"apiKey": KEY, "secret": SECRET, "enableRateLimit": True})
+    ex.options["operatorId"] = OPERATOR_ID
     ex.load_markets()
     return ex
 
@@ -92,6 +99,72 @@ def signal(ex, pair: str) -> tuple[bool, float, float]:
     closes = [c[4] for c in closed]
     ma = sum(closes[-MA:]) / MA
     return closes[-1] > ma, closes[-1], ma
+
+
+def _fee_eur(o: dict) -> float:
+    fees = [o.get("fee")] if isinstance(o.get("fee"), dict) else []
+    fees += [f for f in (o.get("fees") or []) if isinstance(f, dict)]
+    seen, total = set(), 0.0
+    for f in fees:
+        key = (f.get("currency"), f.get("cost"))
+        if f.get("currency") == "EUR" and f.get("cost") is not None and key not in seen:
+            seen.add(key); total += float(f["cost"])
+    return total
+
+
+def execute(ex, pair: str, side: str, amount: float) -> dict:
+    """Buy/sell `amount` of the coin. limit mode: post-only limit orders at the best bid (buy) / ask (sell), re-priced
+    every LIMIT_WAIT_S seconds; the rest goes out as a market order so the daily signal is always carried out.
+    Returns one summary in ccxt order shape (id, filled, average, cost, fee, info.kind)."""
+    parts, remaining, kinds = [], float(amount), []
+
+    def book(o: dict, kind: str) -> None:
+        nonlocal remaining
+        filled = float(o.get("filled") or 0)
+        if filled > 0:
+            avg = float(o.get("average") or o.get("price") or 0)
+            parts.append({"id": str(o.get("id") or ""), "filled": filled, "cost": float(o.get("cost") or filled * avg), "fee": _fee_eur(o)})
+            kinds.append(kind)
+            remaining -= filled
+
+    if ORDER_MODE == "limit":
+        for attempt in range(1, LIMIT_TRIES + 1):
+            try:
+                ob = ex.fetch_order_book(pair, 5)
+                price = float(ex.price_to_precision(pair, ob["bids"][0][0] if side == "buy" else ob["asks"][0][0]))
+                amt = float(ex.amount_to_precision(pair, remaining))
+                if amt <= 0 or amt * price < MIN_ORDER_EUR / 2:
+                    break                                   # only dust left
+                o = ex.create_order(pair, "limit", side, amt, price, {"postOnly": True})
+                time.sleep(LIMIT_WAIT_S)
+                o = ex.fetch_order(o["id"], pair)
+                if o.get("status") not in ("closed", "canceled", "cancelled", "rejected", "expired"):
+                    try:
+                        ex.cancel_order(o["id"], pair)
+                    except Exception as e:                  # filled in the meantime → fetch shows it
+                        log(f"{pair}: cancel: {e}")
+                    o = ex.fetch_order(o["id"], pair)
+                book(o, "limit")
+                log(f"{pair}: limit {side} try {attempt}/{LIMIT_TRIES} @ {price:,.2f} · filled {float(o.get('filled') or 0)} · left {max(remaining, 0):.8f}")
+            except Exception as e:
+                log(f"{pair}: limit order failed ({e}) — finishing at market")
+                break
+    price = float(ex.fetch_ticker(pair)["last"])
+    rest = float(ex.amount_to_precision(pair, max(remaining, 0)))
+    if rest > 0 and rest * price >= MIN_ORDER_EUR / 2:
+        o = ex.create_order(pair, "market", side, rest)
+        try:
+            o = ex.fetch_order(o["id"], pair)               # market orders report fills a moment later on some exchanges
+        except Exception:
+            pass
+        if not float(o.get("filled") or 0):
+            o = {**o, "filled": rest, "average": o.get("average") or price}
+        book(o, "market")
+    filled = sum(x["filled"] for x in parts)
+    cost = sum(x["cost"] for x in parts)
+    return {"id": ",".join(x["id"] for x in parts if x["id"]), "filled": filled, "cost": cost,
+            "average": cost / filled if filled else None, "fee": {"cost": sum(x["fee"] for x in parts), "currency": "EUR"},
+            "info": {"kind": "+".join(sorted(set(kinds))) or "none"}}
 
 
 def cycle(ex, state: dict) -> None:
@@ -117,16 +190,18 @@ def cycle(ex, state: dict) -> None:
                 amount = float(ex.amount_to_precision(p, spend / prices[p]))
                 action = f"BUY {amount} {base} (≈€{spend:,.2f})"
                 if LIVE and amount > 0:
-                    order = ex.create_order(p, "market", "buy", amount)
-                    eur -= spend
-                    record_trade(p, "buy", amount, prices[p], order, f"close {close:,.2f} > MA{MA} {ma:,.2f}")
+                    order = execute(ex, p, "buy", amount)
+                    eur -= float(order.get("cost") or spend)
+                    action += f" → filled {order['filled']} @ {(order.get('average') or 0):,.2f} ({order['info']['kind']})"
+                    record_trade(p, "buy", amount, prices[p], order, f"close {close:,.2f} > MA{MA} {ma:,.2f} · {order['info']['kind']}")
         elif not up and value >= MIN_ORDER_EUR:
             free = float(bal.get(base, {}).get("free") or 0)
             amount = float(ex.amount_to_precision(p, free))
             action = f"SELL {amount} {base} (≈€{amount * prices[p]:,.2f})"
             if LIVE and amount > 0:
-                order = ex.create_order(p, "market", "sell", amount)
-                record_trade(p, "sell", amount, prices[p], order, f"close {close:,.2f} <= MA{MA} {ma:,.2f}")
+                order = execute(ex, p, "sell", amount)
+                action += f" → filled {order['filled']} @ {(order.get('average') or 0):,.2f} ({order['info']['kind']})"
+                record_trade(p, "sell", amount, prices[p], order, f"close {close:,.2f} <= MA{MA} {ma:,.2f} · {order['info']['kind']}")
         log(f"{state_txt} · {action}")
         record["pairs"][p] = {"close": close, "ma": ma, "up": up, "value": round(value, 2), "action": action}
     state.setdefault("history", []).append(record)
@@ -200,7 +275,7 @@ def due(state: dict) -> bool:
 
 
 def main() -> None:
-    log(f"start · exchange {EXCHANGE} · pairs {', '.join(PAIRS)} · MA{MA} · {'LIVE' if LIVE else 'DRY-RUN'}"
+    log(f"start · exchange {EXCHANGE} · pairs {', '.join(PAIRS)} · MA{MA} · {'LIVE' if LIVE else 'DRY-RUN'} · orders: {ORDER_MODE}"
         + (f" · budget €{BUDGET:,.0f}" if BUDGET else ""))
     if not KEY or not SECRET:
         log("WALDEMAR_API_KEY / WALDEMAR_API_SECRET missing in .env"); sys.exit(1)
