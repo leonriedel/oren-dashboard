@@ -42,7 +42,7 @@ export async function GET(req: NextRequest) {
   if (!refreshToken) {
     return htmlPage(`<h1 style="color:#fbbf24">No refresh_token returned</h1>
       <p>Google only returns refresh_token on first consent. Revoke app access at
-      <a href="https://myaccount.google.com/permissions" style="color:#80c0ff">myaccount.google.com/permissions</a>
+      <a href="https://myaccount.google.com/permissions" style="color:#f1d78e">myaccount.google.com/permissions</a>
       and try again.</p>
       <pre>${escape(JSON.stringify(data, null, 2))}</pre>`)
   }
@@ -50,10 +50,10 @@ export async function GET(req: NextRequest) {
   return htmlPage(`
     <h1 style="color:#34d399">✓ Auth Success</h1>
     <p>Copy this refresh token and add it to Vercel as <code>GOOGLE_REFRESH_TOKEN</code>, then redeploy.</p>
-    <div style="margin:20px 0;padding:20px;background:#0a1422;border:1px solid #80c0ff33;border-radius:8px;font-family:monospace;word-break:break-all;color:#80c0ff;font-size:14px">
+    <div style="margin:20px 0;padding:20px;background:#0a3725;border:1px solid #f1d78e33;border-radius:8px;font-family:monospace;word-break:break-all;color:#f1d78e;font-size:14px">
       ${escape(refreshToken)}
     </div>
-    <p style="color:#5a80b5;font-size:12px">After adding the env var, click 'Redeploy' in Vercel (uncheck 'Use existing Build Cache').</p>
+    <p style="color:#b59d5a;font-size:12px">After adding the env var, click 'Redeploy' in Vercel (uncheck 'Use existing Build Cache').</p>
   `)
 }
 
@@ -63,7 +63,7 @@ function escape(s: string) {
 
 function htmlPage(body: string) {
   return new NextResponse(`<!doctype html><html><head><meta charset="utf-8"><title>Google OAuth</title></head>
-<body style="background:#000;color:#d0e5ff;font-family:-apple-system,BlinkMacSystemFont,sans-serif;padding:40px;max-width:720px;margin:0 auto">
+<body style="background:#000;color:#f4dfa4;font-family:-apple-system,BlinkMacSystemFont,sans-serif;padding:40px;max-width:720px;margin:0 auto">
 ${body}
 </body></html>`, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })
 }

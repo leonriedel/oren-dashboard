@@ -63,47 +63,47 @@ export default function IbkrPanel() {
   const fmt = (n: number) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(n)
   const totalValue = account?.total || positions.reduce((s, p) => s + p.positionValue, 0)
   const dailyPct = totalValue ? (dailyPnlTotal / totalValue) * 100 : 0
-  const pnlColor = dailyPnlTotal >= 0 ? '#00ff41' : '#ff5555'
+  const pnlColor = dailyPnlTotal >= 0 ? '#e3ae1c' : '#ff5555'
 
   return (
     <div style={{
       background: 'rgba(0, 10, 5, 0.78)',
-      border: '1px solid rgba(0, 255, 65, 0.28)',
+      border: '1px solid rgba(227,174,28, 0.28)',
       borderRadius: 2,
       fontFamily: '"Space Mono", monospace',
-      color: '#00ff41',
+      color: '#e3ae1c',
       display: 'flex', flexDirection: 'column',
     }}>
       <div style={{
         display: 'flex', justifyContent: 'space-between', alignItems: 'center',
         padding: '8px 12px',
-        borderBottom: '1px solid rgba(0, 255, 65, 0.28)',
-        background: 'rgba(0, 255, 65, 0.08)',
+        borderBottom: '1px solid rgba(227,174,28, 0.28)',
+        background: 'rgba(227,174,28, 0.08)',
       }}>
-        <span style={{ fontSize: 10, letterSpacing: 2.5, color: '#80ff80', fontWeight: 700 }}>
+        <span style={{ fontSize: 10, letterSpacing: 2.5, color: '#f1d78e', fontWeight: 700 }}>
           ▸ IBKR PORTFOLIO
         </span>
         <span style={{
           fontSize: 8, letterSpacing: 2, padding: '2px 8px',
-          background: error ? 'rgba(255, 170, 0, 0.15)' : positions.length ? 'rgba(0, 255, 65, 0.15)' : 'rgba(128,128,128,0.15)',
-          border: error ? '1px solid rgba(255, 170, 0, 0.4)' : positions.length ? '1px solid rgba(0, 255, 65, 0.4)' : '1px solid rgba(128,128,128,0.4)',
-          color: error ? '#ffd080' : positions.length ? '#a0ffa0' : '#aaa',
+          background: error ? 'rgba(255, 170, 0, 0.15)' : positions.length ? 'rgba(227,174,28, 0.15)' : 'rgba(128,128,128,0.15)',
+          border: error ? '1px solid rgba(255, 170, 0, 0.4)' : positions.length ? '1px solid rgba(227,174,28, 0.4)' : '1px solid rgba(128,128,128,0.4)',
+          color: error ? '#ffd080' : positions.length ? '#f4dfa4' : '#aaa',
         }}>{error ? 'SETUP NEEDED' : positions.length ? 'FLEX LIVE' : loading ? 'LOADING' : 'EMPTY'}</span>
       </div>
 
       {error ? (
         <div style={{ padding: 14, fontSize: 10, lineHeight: 1.6, color: '#ffd080' }}>
           ⚠ {error}
-          <div style={{ marginTop: 8, color: 'rgba(0,255,65,0.55)', fontSize: 9 }}>
+          <div style={{ marginTop: 8, color: 'rgba(227,174,28,0.55)', fontSize: 9 }}>
             Set IBKR_FLEX_TOKEN + IBKR_FLEX_QUERY_ID in Vercel env, then redeploy.
           </div>
         </div>
       ) : loading ? (
-        <div style={{ padding: 20, textAlign: 'center', color: 'rgba(0,255,65,0.4)', fontSize: 10 }}>
+        <div style={{ padding: 20, textAlign: 'center', color: 'rgba(227,174,28,0.4)', fontSize: 10 }}>
           fetching from IBKR Flex Web Service…
         </div>
       ) : positions.length === 0 ? (
-        <div style={{ padding: 20, textAlign: 'center', color: 'rgba(0,255,65,0.4)', fontSize: 10 }}>
+        <div style={{ padding: 20, textAlign: 'center', color: 'rgba(227,174,28,0.4)', fontSize: 10 }}>
           no open positions
         </div>
       ) : (
@@ -111,7 +111,7 @@ export default function IbkrPanel() {
           {/* Summary strip */}
           <div style={{
             display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)',
-            borderBottom: '1px solid rgba(0,255,65,0.15)',
+            borderBottom: '1px solid rgba(227,174,28,0.15)',
           }}>
             <Cell label="NAV" value={`$${fmt(totalValue)}`} />
             <Cell label="POSITIONS" value={String(positions.length).padStart(2, '0')} />
@@ -132,8 +132,8 @@ export default function IbkrPanel() {
       )}
 
       <div style={{
-        padding: '4px 12px', borderTop: '1px solid rgba(0, 255, 65, 0.15)',
-        fontSize: 8, letterSpacing: 2, color: 'rgba(0, 255, 65, 0.5)',
+        padding: '4px 12px', borderTop: '1px solid rgba(227,174,28, 0.15)',
+        fontSize: 8, letterSpacing: 2, color: 'rgba(227,174,28, 0.5)',
         display: 'flex', justifyContent: 'space-between',
       }}>
         <span>▸ FLEX + FINNHUB DAILY</span>
@@ -143,10 +143,10 @@ export default function IbkrPanel() {
   )
 }
 
-function Cell({ label, value, color = '#e0ffe0' }: any) {
+function Cell({ label, value, color = '#f4dfa4' }: any) {
   return (
-    <div style={{ padding: '7px 10px', borderRight: '1px solid rgba(0,255,65,0.1)' }}>
-      <div style={{ fontSize: 8, letterSpacing: 1.5, color: 'rgba(0,255,65,0.55)' }}>{label}</div>
+    <div style={{ padding: '7px 10px', borderRight: '1px solid rgba(227,174,28,0.1)' }}>
+      <div style={{ fontSize: 8, letterSpacing: 1.5, color: 'rgba(227,174,28,0.55)' }}>{label}</div>
       <div style={{ fontSize: 13, color, fontWeight: 700, marginTop: 2 }}>{value}</div>
     </div>
   )
@@ -163,18 +163,18 @@ function PositionRow({ p }: { p: Position }) {
       gridTemplateColumns: '60px 1fr 80px 70px 60px',
       gap: 8, alignItems: 'center',
       padding: '5px 12px',
-      borderBottom: '1px solid rgba(0,255,65,0.06)',
+      borderBottom: '1px solid rgba(227,174,28,0.06)',
       fontSize: 10,
     }}>
-      <span style={{ color: '#a0ffa0', fontWeight: 700, fontSize: 11, letterSpacing: 0.5 }}>{p.symbol}</span>
-      <span style={{ color: 'rgba(224,255,224,0.65)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+      <span style={{ color: '#f4dfa4', fontWeight: 700, fontSize: 11, letterSpacing: 0.5 }}>{p.symbol}</span>
+      <span style={{ color: 'rgba(244,223,164,0.65)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
         {p.position} @ ${p.markPrice.toFixed(2)}
       </span>
-      <span style={{ textAlign: 'right', color: '#e0ffe0' }}>${fmt(p.positionValue)}</span>
-      <span style={{ textAlign: 'right', color: up ? '#00ff41' : '#ff5555', fontWeight: 700 }}>
+      <span style={{ textAlign: 'right', color: '#f4dfa4' }}>${fmt(p.positionValue)}</span>
+      <span style={{ textAlign: 'right', color: up ? '#e3ae1c' : '#ff5555', fontWeight: 700 }}>
         {up ? '+' : ''}${fmt(daily)}
       </span>
-      <span style={{ textAlign: 'right', color: up ? '#00ff41' : '#ff5555', fontSize: 9 }}>
+      <span style={{ textAlign: 'right', color: up ? '#e3ae1c' : '#ff5555', fontSize: 9 }}>
         {up ? '+' : ''}{dpct.toFixed(2)}%
       </span>
     </div>

@@ -35,7 +35,7 @@ export default function OrenCore3D({ orbState = 'idle', size = 460 }: { orbState
       // ─── Inner Core (glowing sphere) ──────────────────────
       const coreGeom = new THREE.IcosahedronGeometry(0.9, 4)
       const coreMat = new THREE.MeshBasicMaterial({
-        color: 0x80c0ff,
+        color: 0xf1d78e,
         transparent: true,
         opacity: 0.95,
       })
@@ -46,7 +46,7 @@ export default function OrenCore3D({ orbState = 'idle', size = 460 }: { orbState
       const wire1 = new THREE.Mesh(
         new THREE.IcosahedronGeometry(1.05, 1),
         new THREE.MeshBasicMaterial({
-          color: 0xa0d0ff, wireframe: true, transparent: true, opacity: 0.5,
+          color: 0xf4dfa4, wireframe: true, transparent: true, opacity: 0.5,
         })
       )
       scene.add(wire1)
@@ -55,7 +55,7 @@ export default function OrenCore3D({ orbState = 'idle', size = 460 }: { orbState
       const wire2 = new THREE.Mesh(
         new THREE.OctahedronGeometry(1.5, 2),
         new THREE.MeshBasicMaterial({
-          color: 0x6090ff, wireframe: true, transparent: true, opacity: 0.35,
+          color: 0xeecc71, wireframe: true, transparent: true, opacity: 0.35,
         })
       )
       scene.add(wire2)
@@ -64,7 +64,7 @@ export default function OrenCore3D({ orbState = 'idle', size = 460 }: { orbState
       const wire3 = new THREE.Mesh(
         new THREE.IcosahedronGeometry(2.0, 1),
         new THREE.MeshBasicMaterial({
-          color: 0x4070dd, wireframe: true, transparent: true, opacity: 0.22,
+          color: 0xccab51, wireframe: true, transparent: true, opacity: 0.22,
         })
       )
       scene.add(wire3)
@@ -72,20 +72,20 @@ export default function OrenCore3D({ orbState = 'idle', size = 460 }: { orbState
       // ─── Rotating Rings ───────────────────────────────────
       const ring1 = new THREE.Mesh(
         new THREE.TorusGeometry(1.8, 0.012, 8, 80),
-        new THREE.MeshBasicMaterial({ color: 0x80c0ff, transparent: true, opacity: 0.4 })
+        new THREE.MeshBasicMaterial({ color: 0xf1d78e, transparent: true, opacity: 0.4 })
       )
       scene.add(ring1)
 
       const ring2 = new THREE.Mesh(
         new THREE.TorusGeometry(2.2, 0.008, 8, 80),
-        new THREE.MeshBasicMaterial({ color: 0x6090ff, transparent: true, opacity: 0.30 })
+        new THREE.MeshBasicMaterial({ color: 0xeecc71, transparent: true, opacity: 0.30 })
       )
       ring2.rotation.x = Math.PI / 2.4
       scene.add(ring2)
 
       const ring3 = new THREE.Mesh(
         new THREE.TorusGeometry(2.5, 0.006, 8, 80),
-        new THREE.MeshBasicMaterial({ color: 0x4070dd, transparent: true, opacity: 0.25 })
+        new THREE.MeshBasicMaterial({ color: 0xccab51, transparent: true, opacity: 0.25 })
       )
       ring3.rotation.x = Math.PI / 1.5
       ring3.rotation.y = Math.PI / 3
@@ -113,7 +113,7 @@ export default function OrenCore3D({ orbState = 'idle', size = 460 }: { orbState
       const pGeom = new THREE.BufferGeometry()
       pGeom.setAttribute('position', new THREE.BufferAttribute(positions, 3))
       const pMat = new THREE.PointsMaterial({
-        color: 0x80c0ff,
+        color: 0xf1d78e,
         size: 0.045,
         transparent: true,
         opacity: 0.85,
@@ -139,7 +139,7 @@ export default function OrenCore3D({ orbState = 'idle', size = 460 }: { orbState
         const pts = curve.getPoints(30)
         const g = new THREE.BufferGeometry().setFromPoints(pts)
         const m = new THREE.LineBasicMaterial({
-          color: 0x60a0ff, transparent: true, opacity: 0.0,
+          color: 0xeecc71, transparent: true, opacity: 0.0,
         })
         lineMats.push({ mat: m, phase: Math.random()*Math.PI*2 })
         const line = new THREE.Line(g, m)
@@ -149,7 +149,7 @@ export default function OrenCore3D({ orbState = 'idle', size = 460 }: { orbState
       // ─── Animation loop ───────────────────────────────────
       let t = 0
       const stateColors: any = {
-        idle:      { core: 0x80c0ff, wire: 0xa0d0ff, glow: 1.0 },
+        idle:      { core: 0xf1d78e, wire: 0xf4dfa4, glow: 1.0 },
         thinking:  { core: 0xa080ff, wire: 0xc0a0ff, glow: 1.4 },
         speaking:  { core: 0x60e0c0, wire: 0x80f0d0, glow: 1.5 },
         listening: { core: 0xffa060, wire: 0xffc080, glow: 1.6 },

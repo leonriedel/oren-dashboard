@@ -67,14 +67,14 @@ export default function HUDBackground() {
 
       // Soft radial glow from center
       const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.min(w, h) * 0.55)
-      glow.addColorStop(0,   'rgba(30, 90, 180, 0.20)')
-      glow.addColorStop(0.5, 'rgba(20, 60, 140, 0.08)')
+      glow.addColorStop(0,   'rgba(164,132,47, 0.20)')
+      glow.addColorStop(0.5, 'rgba(127,102,33, 0.08)')
       glow.addColorStop(1,   'rgba(0, 0, 0, 0)')
       ctx.fillStyle = glow
       ctx.fillRect(0, 0, w, h)
 
       // Subtle concentric guide circles
-      ctx.strokeStyle = 'rgba(80, 160, 255, 0.035)'
+      ctx.strokeStyle = 'rgba(236,199,99, 0.035)'
       ctx.lineWidth = 0.5
       for (let i = 1; i <= 8; i++) {
         ctx.beginPath()
@@ -91,7 +91,7 @@ export default function HUDBackground() {
         const size = i % 5 === 0 ? 1.2 : 0.7
         ctx.beginPath()
         ctx.arc(px, ph, size, 0, Math.PI * 2)
-        ctx.fillStyle = `rgba(140, 200, 255, ${alpha})`
+        ctx.fillStyle = `rgba(242,218,153, ${alpha})`
         ctx.fill()
       }
 
@@ -106,11 +106,11 @@ export default function HUDBackground() {
         if (s.y > h + 10) s.y = -10
         const alpha = 0.3 + (Math.sin(s.twinkle) + 1) * 0.35
         const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 4)
-        g.addColorStop(0, `rgba(200, 230, 255, ${alpha})`)
-        g.addColorStop(1, 'rgba(140, 200, 255, 0)')
+        g.addColorStop(0, `rgba(244,223,164, ${alpha})`)
+        g.addColorStop(1, 'rgba(242,218,153, 0)')
         ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 4, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill()
         ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2)
-        ctx.fillStyle = `rgba(200, 230, 255, ${alpha})`
+        ctx.fillStyle = `rgba(244,223,164, ${alpha})`
         ctx.fill()
       }
 
@@ -131,9 +131,9 @@ export default function HUDBackground() {
         const y2 = ln.y + Math.sin(ln.angle) * ln.len
         const alpha = 0.18 * fade
         const grad = ctx.createLinearGradient(ln.x, ln.y, x2, y2)
-        grad.addColorStop(0, `rgba(100, 200, 255, 0)`)
-        grad.addColorStop(0.5, `rgba(140, 220, 255, ${alpha})`)
-        grad.addColorStop(1, `rgba(100, 200, 255, 0)`)
+        grad.addColorStop(0, `rgba(238,206,117, 0)`)
+        grad.addColorStop(0.5, `rgba(242,218,153, ${alpha})`)
+        grad.addColorStop(1, `rgba(238,206,117, 0)`)
         ctx.beginPath()
         ctx.moveTo(ln.x, ln.y); ctx.lineTo(x2, y2)
         ctx.strokeStyle = grad
@@ -165,12 +165,12 @@ export default function HUDBackground() {
           const fade = i / sh.trail.length
           ctx.beginPath()
           ctx.moveTo(sh.trail[i].x, sh.trail[i].y); ctx.lineTo(sh.trail[i+1].x, sh.trail[i+1].y)
-          ctx.strokeStyle = `rgba(190, 225, 255, ${fade * 0.7})`
+          ctx.strokeStyle = `rgba(244,223,164, ${fade * 0.7})`
           ctx.lineWidth = 1.2 * fade
           ctx.stroke()
         }
         ctx.beginPath(); ctx.arc(sh.x, sh.y, 2, 0, Math.PI * 2)
-        ctx.fillStyle = 'rgba(230, 245, 255, 0.95)'
+        ctx.fillStyle = 'rgba(244,223,164, 0.95)'
         ctx.fill()
       }
 

@@ -96,8 +96,8 @@ export default function MatrixRain({ opacity = 0.09 }: { opacity?: number }) {
             ? opacity * 7
             : opacity * (1.6 - t / d.maxTrail) * 1.2
           const color = t === 0
-            ? `rgba(220, 255, 230, ${Math.min(1, alpha)})`
-            : `rgba(0, 255, 65, ${Math.max(0.03, alpha)})`
+            ? `rgba(244,223,164, ${Math.min(1, alpha)})`
+            : `rgba(227,174,28, ${Math.max(0.03, alpha)})`
           ctx.fillStyle = color
           ctx.fillText(d.tokens[t], x, trailY)
         }

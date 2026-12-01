@@ -25,8 +25,8 @@ type Tab = 'discover' | 'watch' | 'track' | 'portfolio'
 
 const MONO = 'Space Mono, monospace'
 const SANS = 'DM Sans, system-ui, sans-serif'
-const G = '#34f5a4', BLUE = '#80c0ff', GOLD = '#fbbf24', RED = '#f87171'
-const DIM = 'rgba(150,200,230,0.5)'
+const G = '#34f5a4', BLUE = '#f1d78e', GOLD = '#fbbf24', RED = '#f87171'
+const DIM = 'rgba(221,205,159,0.5)'
 const VERDICT: Record<string, { c: string; label: string }> = {
   'BUY-ZONE': { c: G, label: 'BUY-ZONE' }, 'WAIT-PULLBACK': { c: GOLD, label: 'WAIT FOR PULLBACK' }, WATCH: { c: BLUE, label: 'WATCH' }, AVOID: { c: RED, label: 'AVOID' },
 }
@@ -118,9 +118,9 @@ export default function Radar() {
   const watched = new Set(watch.map(w => w.symbol))
 
   return (
-    <div style={{ minHeight: '100vh', background: 'radial-gradient(ellipse at 20% 0%, #06221f 0%, #03101a 45%, #000 100%)', color: '#d6ecf5', fontFamily: SANS }}>
+    <div style={{ minHeight: '100vh', background: 'radial-gradient(ellipse at 20% 0%, #06221f 0%, #05281a 45%, #000 100%)', color: '#e4d7b4', fontFamily: SANS }}>
       {/* header */}
-      <div style={{ position: 'sticky', top: 0, zIndex: 20, display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', padding: isMobile ? '12px 14px' : '14px 28px', background: 'linear-gradient(180deg, rgba(2,10,14,0.96), rgba(2,10,14,0.7))', borderBottom: '1px solid rgba(52,245,164,0.12)', backdropFilter: 'blur(12px)' }}>
+      <div style={{ position: 'sticky', top: 0, zIndex: 20, display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', padding: isMobile ? '12px 14px' : '14px 28px', background: 'linear-gradient(180deg, rgba(3,23,15,0.96), rgba(3,23,15,0.7))', borderBottom: '1px solid rgba(52,245,164,0.12)', backdropFilter: 'blur(12px)' }}>
         <button onClick={() => router.push('/dashboard')} style={btn()}>← DASHBOARD</button>
         <div>
           <div style={{ fontFamily: MONO, fontSize: 15, letterSpacing: 5, fontWeight: 700, color: '#c8ffe6' }}>RADAR AI</div>
@@ -142,7 +142,7 @@ export default function Radar() {
         {/* setup / build state */}
         {sync && !sync.configured && <Notice c={GOLD}>POLYGON_API_KEY is missing in Vercel. Add it and redeploy.</Notice>}
         {sync?.configured && (building || !sync.ready) && (
-          <div style={{ padding: 18, borderRadius: 16, marginBottom: 18, background: 'rgba(8,28,30,0.6)', border: '1px solid rgba(52,245,164,0.2)' }}>
+          <div style={{ padding: 18, borderRadius: 16, marginBottom: 18, background: 'rgba(8,48,32,0.6)', border: '1px solid rgba(52,245,164,0.2)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 8 }}>
               <div style={{ fontFamily: MONO, fontSize: 11, letterSpacing: 2.5, color: G }}>{building ? 'BUILDING MARKET HISTORY…' : 'MARKET HISTORY INCOMPLETE'}</div>
               <div style={{ fontFamily: MONO, fontSize: 10, color: DIM }}>{sync.tradingDays || 0} / 55 trading days needed · {sync.remaining ?? '?'} downloads left · ~{Math.ceil(((sync.remaining || 0) * 13) / 60)} min</div>
@@ -150,7 +150,7 @@ export default function Radar() {
             <div style={{ height: 6, borderRadius: 3, background: 'rgba(52,245,164,0.1)', overflow: 'hidden', marginTop: 12 }}>
               <div style={{ width: `${Math.min(100, ((sync.tradingDays || 0) / 55) * 100)}%`, height: '100%', background: `linear-gradient(90deg, ${G}, #7ef0e0)`, boxShadow: `0 0 12px ${G}`, transition: 'width .5s' }} />
             </div>
-            <div style={{ fontSize: 12.5, color: 'rgba(200,235,240,0.7)', marginTop: 10, lineHeight: 1.5 }}>
+            <div style={{ fontSize: 12.5, color: 'rgba(227,215,181,0.7)', marginTop: 10, lineHeight: 1.5 }}>
               First run only: Radar downloads ~3 months of daily data for every US stock (free plan allows 5 requests/min). Keep this tab open. {buildMsg && <span style={{ color: G }}>· {buildMsg}</span>}
             </div>
             {!building && <button onClick={build} style={{ ...btn(G), marginTop: 12 }}>▶ CONTINUE</button>}
@@ -225,15 +225,15 @@ function PickRow({ p, active, watched, onClick }: { p: Pick; active: boolean; wa
   return (
     <div onClick={onClick} style={{
       display: 'flex', gap: 12, alignItems: 'center', padding: '11px 13px', marginBottom: 8, borderRadius: 13, cursor: 'pointer', transition: 'all .15s',
-      background: active ? 'linear-gradient(90deg, rgba(52,245,164,0.12), rgba(8,28,36,0.6))' : 'rgba(8,24,32,0.5)', border: `1px solid ${active ? 'rgba(52,245,164,0.45)' : 'rgba(52,245,164,0.08)'}`,
+      background: active ? 'linear-gradient(90deg, rgba(52,245,164,0.12), rgba(10,55,37,0.6))' : 'rgba(9,50,34,0.5)', border: `1px solid ${active ? 'rgba(52,245,164,0.45)' : 'rgba(52,245,164,0.08)'}`,
     }}>
-      <span style={{ fontFamily: MONO, fontSize: 10, color: 'rgba(150,200,230,0.35)', width: 18 }}>{String(p.rank).padStart(2, '0')}</span>
+      <span style={{ fontFamily: MONO, fontSize: 10, color: 'rgba(221,205,159,0.35)', width: 18 }}>{String(p.rank).padStart(2, '0')}</span>
       <ScoreRing v={p.score} />
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
           <span style={{ fontFamily: MONO, fontSize: 14, fontWeight: 700, color: '#eafff6' }}>{p.symbol}</span>
           {watched && <span style={{ color: GOLD, fontSize: 11 }}>★</span>}
-          <span style={{ fontSize: 12, color: 'rgba(210,235,245,0.7)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name || ''}</span>
+          <span style={{ fontSize: 12, color: 'rgba(229,216,179,0.7)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name || ''}</span>
         </div>
         <div style={{ display: 'flex', gap: 5, marginTop: 5, flexWrap: 'wrap' }}>
           <Chip c={f.rs >= 90 ? G : f.rs >= 75 ? BLUE : DIM}>RS {f.rs}</Chip>
@@ -246,7 +246,7 @@ function PickRow({ p, active, watched, onClick }: { p: Pick; active: boolean; wa
         </div>
       </div>
       <div style={{ textAlign: 'right', flexShrink: 0 }}>
-        <div style={{ fontFamily: MONO, fontSize: 12, color: '#dff' }}>{usd(p.price)}</div>
+        <div style={{ fontFamily: MONO, fontSize: 12, color: '#f4dfa4' }}>{usd(p.price)}</div>
         <div style={{ fontFamily: MONO, fontSize: 9.5, color: DIM }}>{money(p.mktCap)}</div>
         {v && <div style={{ fontFamily: MONO, fontSize: 8.5, letterSpacing: 1, color: v.c, marginTop: 3 }}>{v.label}</div>}
       </div>
@@ -288,10 +288,10 @@ function Research({ p, watched, onWatch, isMobile }: { p: Pick; watched: boolean
         <div style={{ flex: 1, minWidth: 200 }}>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
             <span style={{ fontFamily: MONO, fontSize: 26, fontWeight: 700, color: '#f0fff8' }}>{p.symbol}</span>
-            <span style={{ fontFamily: MONO, fontSize: 16, color: '#dff' }}>{usd(p.price)}</span>
+            <span style={{ fontFamily: MONO, fontSize: 16, color: '#f4dfa4' }}>{usd(p.price)}</span>
             <span style={{ fontFamily: MONO, fontSize: 12, color: p.chg1 >= 0 ? G : RED }}>{pct(p.chg1)} today</span>
           </div>
-          <div style={{ fontSize: 14, color: '#e6f6fb', marginTop: 2 }}>{p.name || '—'}</div>
+          <div style={{ fontSize: 14, color: '#e9d9af', marginTop: 2 }}>{p.name || '—'}</div>
           <div style={{ fontFamily: MONO, fontSize: 9.5, color: DIM, marginTop: 4, letterSpacing: 0.5 }}>{[money(p.mktCap), p.sector, p.industry, p.country].filter(Boolean).join(' · ')}</div>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
@@ -311,9 +311,9 @@ function Research({ p, watched, onWatch, isMobile }: { p: Pick; watched: boolean
       {p.brief && (
         <div style={{ marginTop: 16, padding: '13px 15px', borderRadius: 12, background: 'rgba(52,245,164,0.05)', border: '1px solid rgba(52,245,164,0.15)' }}>
           <div style={{ fontFamily: MONO, fontSize: 9, letterSpacing: 2, color: G, marginBottom: 6 }}>AI RESEARCH BRIEF</div>
-          <div style={{ fontSize: 13.5, color: '#e8f8fc', lineHeight: 1.6 }}>{p.brief.thesis}</div>
-          <div style={{ fontSize: 12.5, color: 'rgba(220,240,245,0.75)', marginTop: 8, lineHeight: 1.5 }}><b style={{ color: BLUE }}>Catalyst:</b> {p.brief.catalyst}</div>
-          <div style={{ fontSize: 12.5, color: 'rgba(220,240,245,0.75)', marginTop: 4, lineHeight: 1.5 }}><b style={{ color: RED }}>Risks:</b> {p.brief.risks}</div>
+          <div style={{ fontSize: 13.5, color: '#ebdaad', lineHeight: 1.6 }}>{p.brief.thesis}</div>
+          <div style={{ fontSize: 12.5, color: 'rgba(226,214,182,0.75)', marginTop: 8, lineHeight: 1.5 }}><b style={{ color: BLUE }}>Catalyst:</b> {p.brief.catalyst}</div>
+          <div style={{ fontSize: 12.5, color: 'rgba(226,214,182,0.75)', marginTop: 4, lineHeight: 1.5 }}><b style={{ color: RED }}>Risks:</b> {p.brief.risks}</div>
         </div>
       )}
 
@@ -323,7 +323,7 @@ function Research({ p, watched, onWatch, isMobile }: { p: Pick; watched: boolean
           {criteria.map(([label, ok, val]) => (
             <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '5px 0', borderTop: '1px solid rgba(52,245,164,0.06)' }}>
               <span style={{ width: 16, textAlign: 'center', color: ok ? G : 'rgba(248,113,113,0.6)', fontSize: 12 }}>{ok ? '✓' : '✗'}</span>
-              <span style={{ flex: 1, fontSize: 12, color: ok ? '#dff3f7' : 'rgba(200,220,230,0.5)' }}>{label}</span>
+              <span style={{ flex: 1, fontSize: 12, color: ok ? '#e4d7b4' : 'rgba(223,213,185,0.5)' }}>{label}</span>
               <span style={{ fontFamily: MONO, fontSize: 10, color: DIM }}>{val}</span>
             </div>
           ))}
@@ -342,7 +342,7 @@ function Research({ p, watched, onWatch, isMobile }: { p: Pick; watched: boolean
           <div style={{ marginTop: 10, padding: '10px 12px', borderRadius: 10, background: 'rgba(0,0,0,0.25)', border: '1px solid rgba(52,245,164,0.1)', fontSize: 12.5, lineHeight: 1.7 }}>
             {perShare <= 0 ? <span style={{ color: GOLD }}>Stop is above price — pick another stop.</span> : <>
               Stop <b>{usd(stop)}</b> ({pct(-perShare / p.price)}) → max <b style={{ color: G }}>{shares} shares</b><br />
-              Position {usd(posValue)} = <b style={{ color: posPct > 0.2 ? GOLD : '#dff' }}>{(posPct * 100).toFixed(0)}% of capital</b><br />
+              Position {usd(posValue)} = <b style={{ color: posPct > 0.2 ? GOLD : '#f4dfa4' }}>{(posPct * 100).toFixed(0)}% of capital</b><br />
               If stopped out you lose <b style={{ color: RED }}>{usd(shares * perShare)}</b>
               {posPct > 0.2 && <div style={{ color: GOLD, fontSize: 11.5, marginTop: 4 }}>⚠ Over 20% of capital in one small cap — consider a wider stop or smaller size.</div>}
             </>}
@@ -356,13 +356,13 @@ function Research({ p, watched, onWatch, isMobile }: { p: Pick; watched: boolean
           {p.news.slice(0, 5).map((n, i) => (
             <a key={i} href={n.url} target="_blank" rel="noreferrer" style={{ display: 'flex', gap: 10, padding: '7px 0', borderTop: '1px solid rgba(52,245,164,0.06)', textDecoration: 'none' }}>
               <span style={{ fontFamily: MONO, fontSize: 9, color: DIM, width: 46, flexShrink: 0 }}>{new Date(n.datetime * 1000).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}</span>
-              <span style={{ fontSize: 12.5, color: '#d8eef5', lineHeight: 1.4 }}>{n.headline} <span style={{ color: DIM }}>· {n.source}</span></span>
+              <span style={{ fontSize: 12.5, color: '#e4d7b4', lineHeight: 1.4 }}>{n.headline} <span style={{ color: DIM }}>· {n.source}</span></span>
             </a>
           ))}
         </div>
       )}
 
-      {p.description && <div style={{ fontSize: 12, color: 'rgba(200,225,235,0.6)', marginTop: 14, lineHeight: 1.55 }}>{p.description}</div>}
+      {p.description && <div style={{ fontSize: 12, color: 'rgba(223,213,185,0.6)', marginTop: 14, lineHeight: 1.55 }}>{p.description}</div>}
 
       <div style={{ display: 'flex', gap: 6, marginTop: 16, flexWrap: 'wrap' }}>
         <button onClick={onWatch} disabled={watched} style={btn(GOLD)}>{watched ? '★ ON WATCHLIST' : '☆ ADD TO WATCHLIST'}</button>
@@ -384,7 +384,7 @@ function Track({ data, isMobile }: { data: any; isMobile: boolean }) {
   )
   return (
     <div>
-      <div style={{ fontSize: 13, color: 'rgba(210,235,245,0.75)', marginBottom: 14, lineHeight: 1.55 }}>
+      <div style={{ fontSize: 13, color: 'rgba(229,216,179,0.75)', marginBottom: 14, lineHeight: 1.55 }}>
         Every day the top 10 picks are recorded at that day&apos;s close and compared with SPY afterwards. <b style={{ color: '#fff' }}>Only trust Radar with real money once these numbers are positive over several weeks.</b>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(4, 1fr)', gap: 10, marginBottom: 18 }}>
@@ -430,7 +430,7 @@ function Spark({ closes, h, levels }: { closes: number[]; h: number; levels?: { 
       <defs><linearGradient id={`g${h}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={col} stopOpacity="0.25" /><stop offset="1" stopColor={col} stopOpacity="0" /></linearGradient></defs>
       <path d={`${line}L${w},${h}L0,${h}Z`} fill={`url(#g${h})`} />
       {levels && <line x1="0" x2={w} y1={y(levels.ma50)} y2={y(levels.ma50)} stroke="rgba(251,191,36,0.45)" strokeDasharray="4 4" strokeWidth="1" vectorEffect="non-scaling-stroke" />}
-      {levels && <path d={ma20} fill="none" stroke="rgba(128,192,255,0.7)" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />}
+      {levels && <path d={ma20} fill="none" stroke="rgba(241,215,142,0.7)" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />}
       <path d={line} fill="none" stroke={col} strokeWidth="1.8" vectorEffect="non-scaling-stroke" />
     </svg>
   )
@@ -448,17 +448,17 @@ function Chip({ children, c }: { children: React.ReactNode; c: string }) {
   return <span style={{ fontFamily: MONO, fontSize: 8.5, letterSpacing: 0.8, padding: '2px 6px', borderRadius: 6, color: c, border: `1px solid ${c}44`, background: `${c}10`, whiteSpace: 'nowrap' }}>{children}</span>
 }
 function Notice({ children, c }: { children: React.ReactNode; c: string }) {
-  return <div style={{ padding: '11px 14px', borderRadius: 12, marginBottom: 14, fontSize: 13, color: '#f0f6ff', background: `${c}12`, border: `1px solid ${c}44` }}>{children}</div>
+  return <div style={{ padding: '11px 14px', borderRadius: 12, marginBottom: 14, fontSize: 13, color: '#f4dfa4', background: `${c}12`, border: `1px solid ${c}44` }}>{children}</div>
 }
 function Empty({ children }: { children: React.ReactNode }) {
   return <div style={{ padding: 30, textAlign: 'center', color: DIM, fontSize: 13 }}>{children}</div>
 }
-const btn = (c?: string): React.CSSProperties => ({ fontFamily: MONO, fontSize: 9.5, letterSpacing: 1.5, padding: '7px 12px', borderRadius: 9, cursor: 'pointer', textDecoration: 'none', whiteSpace: 'nowrap', color: c || '#cfeef5', background: c ? `${c}14` : 'rgba(80,180,200,0.07)', border: `1px solid ${c ? c + '55' : 'rgba(120,200,220,0.22)'}` })
-const card: React.CSSProperties = { padding: 16, borderRadius: 16, background: 'linear-gradient(180deg, rgba(8,28,36,0.65), rgba(4,14,22,0.55))', border: '1px solid rgba(52,245,164,0.12)', backdropFilter: 'blur(12px)' }
+const btn = (c?: string): React.CSSProperties => ({ fontFamily: MONO, fontSize: 9.5, letterSpacing: 1.5, padding: '7px 12px', borderRadius: 9, cursor: 'pointer', textDecoration: 'none', whiteSpace: 'nowrap', color: c || '#e6d8b2', background: c ? `${c}14` : 'rgba(187,162,93,0.07)', border: `1px solid ${c ? c + '55' : 'rgba(209,188,131,0.22)'}` })
+const card: React.CSSProperties = { padding: 16, borderRadius: 16, background: 'linear-gradient(180deg, rgba(10,55,37,0.65), rgba(6,34,23,0.55))', border: '1px solid rgba(52,245,164,0.12)', backdropFilter: 'blur(12px)' }
 const tile: React.CSSProperties = { padding: '10px 12px', borderRadius: 10, background: 'rgba(0,0,0,0.25)', border: '1px solid rgba(52,245,164,0.08)' }
 const tileL: React.CSSProperties = { fontFamily: MONO, fontSize: 8.5, letterSpacing: 1.5, color: DIM }
 const tileV: React.CSSProperties = { fontFamily: MONO, fontSize: 15, fontWeight: 700, marginTop: 3 }
 const secT: React.CSSProperties = { fontFamily: MONO, fontSize: 9, letterSpacing: 2, color: G, marginBottom: 8 }
 const lab: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 4, fontFamily: MONO, fontSize: 9, color: DIM, letterSpacing: 1 }
 const inp: React.CSSProperties = { background: 'rgba(0,0,0,0.3)', border: '1px solid rgba(52,245,164,0.2)', borderRadius: 8, padding: '7px 9px', color: '#e8fff6', fontFamily: MONO, fontSize: 12, outline: 'none' }
-const td: React.CSSProperties = { padding: '8px 12px', color: '#cfe5ee', whiteSpace: 'nowrap' }
+const td: React.CSSProperties = { padding: '8px 12px', color: '#dfd5b9', whiteSpace: 'nowrap' }

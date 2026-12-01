@@ -68,33 +68,33 @@ export default function HeatList({ title, source, variant = 'default' }: {
   return (
     <div style={{
       background: 'rgba(0, 10, 5, 0.78)',
-      border: '1px solid rgba(0, 255, 65, 0.28)',
+      border: '1px solid rgba(227,174,28, 0.28)',
       borderRadius: 2,
       fontFamily: '"Space Mono", monospace',
       fontSize: 11,
-      color: '#00ff41',
+      color: '#e3ae1c',
       display: 'flex', flexDirection: 'column',
       height: '100%',
     }}>
       <div style={{
         display: 'flex', justifyContent: 'space-between', alignItems: 'center',
         padding: '8px 12px',
-        borderBottom: '1px solid rgba(0, 255, 65, 0.28)',
-        background: 'rgba(0, 255, 65, 0.08)',
+        borderBottom: '1px solid rgba(227,174,28, 0.28)',
+        background: 'rgba(227,174,28, 0.08)',
       }}>
-        <span style={{ fontSize: 10, letterSpacing: 2.5, color: '#80ff80', fontWeight: 700 }}>▸ {title}</span>
+        <span style={{ fontSize: 10, letterSpacing: 2.5, color: '#f1d78e', fontWeight: 700 }}>▸ {title}</span>
         <span style={{
           fontSize: 8, letterSpacing: 2, padding: '2px 8px',
-          background: live ? 'rgba(0, 255, 65, 0.15)' : 'rgba(255, 170, 0, 0.15)',
-          border: live ? '1px solid rgba(0, 255, 65, 0.4)' : '1px solid rgba(255, 170, 0, 0.4)',
-          color: live ? '#a0ffa0' : '#ffd080',
+          background: live ? 'rgba(227,174,28, 0.15)' : 'rgba(255, 170, 0, 0.15)',
+          border: live ? '1px solid rgba(227,174,28, 0.4)' : '1px solid rgba(255, 170, 0, 0.4)',
+          color: live ? '#f4dfa4' : '#ffd080',
           borderRadius: 2,
         }}>{live ? badge : 'MOCK'}</span>
       </div>
 
       <div style={{ flex: 1, overflow: 'auto', padding: '4px 0' }}>
         {tickers.length === 0 ? (
-          <div style={{ padding: 20, textAlign: 'center', color: 'rgba(0,255,65,0.4)' }}>
+          <div style={{ padding: 20, textAlign: 'center', color: 'rgba(227,174,28,0.4)' }}>
             waiting for data…
           </div>
         ) : tickers.map((t, i) => (
@@ -104,9 +104,9 @@ export default function HeatList({ title, source, variant = 'default' }: {
 
       <div style={{
         display: 'flex', justifyContent: 'space-between',
-        padding: '6px 12px', borderTop: '1px solid rgba(0, 255, 65, 0.2)',
-        fontSize: 8, letterSpacing: 2, color: 'rgba(0, 255, 65, 0.5)',
-        background: 'rgba(0, 255, 65, 0.03)',
+        padding: '6px 12px', borderTop: '1px solid rgba(227,174,28, 0.2)',
+        fontSize: 8, letterSpacing: 2, color: 'rgba(227,174,28, 0.5)',
+        background: 'rgba(227,174,28, 0.03)',
       }}>
         <span>◉ HEAT PULSE</span>
         <span>{updated ? 'SYNC ' + updated.toLocaleTimeString('en-US', { hour12: false }) : '—'}</span>
@@ -120,23 +120,23 @@ function TickerRow({ ticker: t, rank }: { ticker: HotTicker; rank: number }) {
   const price = t.price > 1000 ? t.price.toLocaleString('en-US', { maximumFractionDigits: 0 })
               : t.price > 1 ? t.price.toFixed(2)
               : t.price.toFixed(4)
-  const heatColor = t.heat > 90 ? '#ff4444' : t.heat > 80 ? '#ffaa00' : t.heat > 70 ? '#00ff41' : '#60ff80'
+  const heatColor = t.heat > 90 ? '#ff4444' : t.heat > 80 ? '#ffaa00' : t.heat > 70 ? '#e3ae1c' : '#eecc71'
   return (
     <div style={{
       display: 'grid',
       gridTemplateColumns: '28px 62px 1fr 68px 44px',
       gap: 8, alignItems: 'center',
       padding: '6px 12px',
-      borderBottom: '1px solid rgba(0, 255, 65, 0.06)',
+      borderBottom: '1px solid rgba(227,174,28, 0.06)',
     }}>
-      <span style={{ color: 'rgba(0, 255, 65, 0.45)', fontSize: 10 }}>{String(rank).padStart(2, '0')}</span>
-      <span style={{ color: '#a0ffa0', fontWeight: 700, fontSize: 12, letterSpacing: 0.5 }}>{t.symbol}</span>
+      <span style={{ color: 'rgba(227,174,28, 0.45)', fontSize: 10 }}>{String(rank).padStart(2, '0')}</span>
+      <span style={{ color: '#f4dfa4', fontWeight: 700, fontSize: 12, letterSpacing: 0.5 }}>{t.symbol}</span>
       <div style={{ minWidth: 0 }}>
-        <div style={{ color: '#e0ffe0', fontSize: 10, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+        <div style={{ color: '#f4dfa4', fontSize: 10, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           ${price}
         </div>
       </div>
-      <span style={{ color: up ? '#00ff41' : '#ff5555', textAlign: 'right', fontSize: 11, fontWeight: 700 }}>
+      <span style={{ color: up ? '#e3ae1c' : '#ff5555', textAlign: 'right', fontSize: 11, fontWeight: 700 }}>
         {up ? '+' : ''}{t.changePct.toFixed(2)}%
       </span>
       <div style={{ textAlign: 'right' }}>

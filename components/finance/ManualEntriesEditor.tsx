@@ -13,7 +13,7 @@ type Entry = {
 
 const BUCKETS = ['liquid', 'investments', 'physical', 'other'] as const
 const BUCKET_COLORS: Record<string, string> = {
-  liquid: '#5db8ff', investments: '#34d399', physical: '#c9a961', other: '#a78bfa',
+  liquid: '#edcb6f', investments: '#34d399', physical: '#c9a961', other: '#a78bfa',
 }
 
 export default function ManualEntriesEditor({ onChange }: { onChange?: () => void }) {
@@ -63,26 +63,26 @@ export default function ManualEntriesEditor({ onChange }: { onChange?: () => voi
 
   return (
     <div style={{
-      background: 'rgba(0,10,25,0.5)',
-      border: '1px solid rgba(80,180,255,0.12)',
+      background: 'rgba(1,38,23,0.5)',
+      border: '1px solid rgba(236,199,99,0.12)',
       borderRadius: 4,
       fontFamily: 'Space Mono, monospace',
     }}>
       <div style={{
         padding: '10px 14px',
-        borderBottom: '1px solid rgba(80,180,255,0.08)',
-        background: 'rgba(80,180,255,0.04)',
+        borderBottom: '1px solid rgba(236,199,99,0.08)',
+        background: 'rgba(236,199,99,0.04)',
       }}>
-        <span style={{ fontSize: 10, letterSpacing: 3, color: '#7ea6d5', fontWeight: 700 }}>
+        <span style={{ fontSize: 10, letterSpacing: 3, color: '#cbb988', fontWeight: 700 }}>
           ▸ MANUAL ENTRIES
         </span>
-        <span style={{ fontSize: 9, color: 'rgba(126,166,213,0.55)', marginLeft: 10 }}>
+        <span style={{ fontSize: 9, color: 'rgba(203,185,136,0.55)', marginLeft: 10 }}>
           Cash, Crypto, Misc Assets — alles was keine API hat
         </span>
       </div>
 
       <div style={{ padding: 14 }}>
-        {loading && <div style={{ fontSize: 10, color: 'rgba(126,166,213,0.5)' }}>loading…</div>}
+        {loading && <div style={{ fontSize: 10, color: 'rgba(203,185,136,0.5)' }}>loading…</div>}
 
         {BUCKETS.map(bucket => {
           const items = entries.filter(e => e.bucket === bucket)
@@ -100,24 +100,24 @@ export default function ManualEntriesEditor({ onChange }: { onChange?: () => voi
                 <button
                   onClick={() => setAdding({ bucket })}
                   style={{
-                    background: 'transparent', border: '1px solid rgba(80,180,255,0.3)',
-                    color: '#7ea6d5', padding: '2px 10px', fontSize: 10,
+                    background: 'transparent', border: '1px solid rgba(236,199,99,0.3)',
+                    color: '#cbb988', padding: '2px 10px', fontSize: 10,
                     letterSpacing: 2, cursor: 'pointer',
                   }}
                 >+ ADD</button>
               </div>
 
               {items.length === 0 && adding?.bucket !== bucket && (
-                <div style={{ fontSize: 10, color: 'rgba(126,166,213,0.35)', padding: '4px 0' }}>—</div>
+                <div style={{ fontSize: 10, color: 'rgba(203,185,136,0.35)', padding: '4px 0' }}>—</div>
               )}
 
               {items.map(e => (
                 <div key={e.id} style={{
                   display: 'flex', alignItems: 'center', gap: 8,
                   padding: '5px 0', fontSize: 11,
-                  borderBottom: '1px solid rgba(80,180,255,0.04)',
+                  borderBottom: '1px solid rgba(236,199,99,0.04)',
                 }}>
-                  <span style={{ flex: 1, color: 'rgba(216,233,255,0.78)' }}>{e.label}</span>
+                  <span style={{ flex: 1, color: 'rgba(244,223,164,0.78)' }}>{e.label}</span>
                   <input
                     type="number"
                     defaultValue={e.amount_eur}
@@ -127,13 +127,13 @@ export default function ManualEntriesEditor({ onChange }: { onChange?: () => voi
                     }}
                     style={{
                       width: 100, textAlign: 'right',
-                      background: 'rgba(80,180,255,0.05)',
-                      border: '1px solid rgba(80,180,255,0.15)',
-                      color: '#d8e9ff', padding: '3px 6px',
+                      background: 'rgba(236,199,99,0.05)',
+                      border: '1px solid rgba(236,199,99,0.15)',
+                      color: '#f4dfa4', padding: '3px 6px',
                       fontFamily: 'Space Mono, monospace', fontSize: 11,
                     }}
                   />
-                  <span style={{ color: 'rgba(126,166,213,0.55)', fontSize: 10 }}>€</span>
+                  <span style={{ color: 'rgba(203,185,136,0.55)', fontSize: 10 }}>€</span>
                   <button
                     onClick={() => remove(e.id)}
                     style={{
@@ -149,7 +149,7 @@ export default function ManualEntriesEditor({ onChange }: { onChange?: () => voi
               {adding?.bucket === bucket && (
                 <div style={{
                   display: 'flex', gap: 8, padding: '6px 0',
-                  borderTop: '1px dashed rgba(80,180,255,0.15)',
+                  borderTop: '1px dashed rgba(236,199,99,0.15)',
                   marginTop: 6,
                 }}>
                   <input
@@ -158,9 +158,9 @@ export default function ManualEntriesEditor({ onChange }: { onChange?: () => voi
                     value={newLabel}
                     onChange={e => setNewLabel(e.target.value)}
                     style={{
-                      flex: 1, background: 'rgba(80,180,255,0.05)',
-                      border: '1px solid rgba(80,180,255,0.15)',
-                      color: '#d8e9ff', padding: '4px 8px',
+                      flex: 1, background: 'rgba(236,199,99,0.05)',
+                      border: '1px solid rgba(236,199,99,0.15)',
+                      color: '#f4dfa4', padding: '4px 8px',
                       fontFamily: 'Space Mono, monospace', fontSize: 11,
                     }}
                   />
@@ -171,9 +171,9 @@ export default function ManualEntriesEditor({ onChange }: { onChange?: () => voi
                     onChange={e => setNewAmount(e.target.value)}
                     style={{
                       width: 100, textAlign: 'right',
-                      background: 'rgba(80,180,255,0.05)',
-                      border: '1px solid rgba(80,180,255,0.15)',
-                      color: '#d8e9ff', padding: '4px 8px',
+                      background: 'rgba(236,199,99,0.05)',
+                      border: '1px solid rgba(236,199,99,0.15)',
+                      color: '#f4dfa4', padding: '4px 8px',
                       fontFamily: 'Space Mono, monospace', fontSize: 11,
                     }}
                   />

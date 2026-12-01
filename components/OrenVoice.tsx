@@ -232,7 +232,7 @@ export default function OrenVoice() {
   if (role !== 'admin' || pathname === '/login') return null
 
   const active = mode !== 'off'
-  const color = mode === 'listening' ? '#5db8ff' : mode === 'thinking' ? '#fbbf24' : mode === 'speaking' ? '#34d399' : active ? '#80c0ff' : 'rgba(128,192,255,0.35)'
+  const color = mode === 'listening' ? '#edcb6f' : mode === 'thinking' ? '#fbbf24' : mode === 'speaking' ? '#34d399' : active ? '#f1d78e' : 'rgba(241,215,142,0.35)'
   const label = mode === 'off' ? (lang === 'de' ? 'VOICE AUS' : 'VOICE OFF') : mode === 'idle' ? (lang === 'de' ? '„HEY OREN“' : '"HEY OREN"') : mode === 'listening' ? (lang === 'de' ? 'HÖRE ZU' : 'LISTENING') : mode === 'thinking' ? (lang === 'de' ? 'DENKE' : 'THINKING') : (lang === 'de' ? 'SPRICHT' : 'SPEAKING')
   const bubble = error || (mode === 'listening' ? (caption || '…') : (mode === 'speaking' || (mode === 'idle' && reply)) ? reply : mode === 'thinking' ? caption : '')
 
@@ -241,22 +241,22 @@ export default function OrenVoice() {
       {bubble && (
         <div style={{
           maxWidth: 360, padding: '11px 15px', borderRadius: '16px 16px 4px 16px', pointerEvents: 'auto',
-          background: 'linear-gradient(135deg, rgba(10,26,58,0.92), rgba(4,12,30,0.92))', border: `1px solid ${error ? 'rgba(248,113,113,0.5)' : color + '66'}`,
+          background: 'linear-gradient(135deg, rgba(14,83,55,0.92), rgba(6,45,29,0.92))', border: `1px solid ${error ? 'rgba(248,113,113,0.5)' : color + '66'}`,
           boxShadow: `0 10px 40px rgba(0,0,0,0.45), 0 0 30px ${color}22`, backdropFilter: 'blur(14px)',
-          color: mode === 'listening' ? '#cfe8ff' : '#eef6ff', fontSize: 14, lineHeight: 1.5, fontStyle: mode === 'listening' ? 'italic' : 'normal',
+          color: mode === 'listening' ? '#f4dfa4' : '#f4dfa4', fontSize: 14, lineHeight: 1.5, fontStyle: mode === 'listening' ? 'italic' : 'normal',
           animation: 'ovIn .25s ease',
         }}>{bubble}</div>
       )}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, pointerEvents: 'auto' }}>
         {active && (
-          <button onClick={() => setLang(lang === 'de' ? 'en' : 'de')} title="language" style={{ fontFamily: MONO, fontSize: 9.5, letterSpacing: 1.5, padding: '5px 8px', borderRadius: 8, cursor: 'pointer', color: '#cfe8ff', background: 'rgba(6,16,38,0.75)', border: '1px solid rgba(120,200,255,0.25)', backdropFilter: 'blur(8px)' }}>
+          <button onClick={() => setLang(lang === 'de' ? 'en' : 'de')} title="language" style={{ fontFamily: MONO, fontSize: 9.5, letterSpacing: 1.5, padding: '5px 8px', borderRadius: 8, cursor: 'pointer', color: '#f4dfa4', background: 'rgba(9,56,37,0.75)', border: '1px solid rgba(240,212,135,0.25)', backdropFilter: 'blur(8px)' }}>
             {lang.toUpperCase()}
           </button>
         )}
-        <span style={{ fontFamily: MONO, fontSize: 9.5, letterSpacing: 2, color, padding: '5px 9px', borderRadius: 8, background: 'rgba(6,16,38,0.7)', border: `1px solid ${color}44`, backdropFilter: 'blur(8px)', transition: 'color .2s' }}>{label}</span>
+        <span style={{ fontFamily: MONO, fontSize: 9.5, letterSpacing: 2, color, padding: '5px 9px', borderRadius: 8, background: 'rgba(9,56,37,0.7)', border: `1px solid ${color}44`, backdropFilter: 'blur(8px)', transition: 'color .2s' }}>{label}</span>
         <button onClick={() => (active ? disarm() : arm())} title={active ? 'OREN Voice ausschalten' : 'OREN Voice einschalten'} aria-label="OREN voice" style={{
           width: 54, height: 54, borderRadius: '50%', cursor: 'pointer', border: `1px solid ${color}`, position: 'relative', padding: 0,
-          background: active ? `radial-gradient(circle at 35% 30%, #ffffff, ${color} 35%, #06223f 100%)` : 'radial-gradient(circle at 35% 30%, #3a5a80, #0a1830 80%)',
+          background: active ? `radial-gradient(circle at 35% 30%, #ffffff, ${color} 35%, #095a39 100%)` : 'radial-gradient(circle at 35% 30%, #806d3a, #0d4730 80%)',
           boxShadow: active ? `0 0 ${mode === 'idle' ? 16 : 34}px ${color}` : 'none',
           animation: mode === 'listening' ? 'ovPulse 1s ease-in-out infinite' : mode === 'speaking' ? 'ovPulse .6s ease-in-out infinite' : mode === 'thinking' ? 'ovSpin 1.2s linear infinite' : 'none',
           transition: 'box-shadow .3s',

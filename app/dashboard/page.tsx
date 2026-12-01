@@ -184,23 +184,23 @@ export default function Dashboard() {
       <div style={{
         position: 'fixed', left: 28, bottom: 22, zIndex: 30, pointerEvents: 'none',
         fontFamily: 'Space Mono, monospace', fontSize: 10, letterSpacing: 4,
-        color: 'rgba(160, 205, 245, 0.55)',
-        textShadow: '0 0 12px rgba(100, 180, 255, 0.35)',
+        color: 'rgba(236,218,169, 0.55)',
+        textShadow: '0 0 12px rgba(238,206,117, 0.35)',
       }}>
         TRUST IN THE LAW!
       </div>
 
       <div style={{
         minHeight: '100vh',
-        background: 'radial-gradient(ellipse at center, #051022 0%, #020610 60%, #000 100%)',
-        color: '#bfdbfe',
+        background: 'radial-gradient(ellipse at center, #073221 0%, #031a11 60%, #000 100%)',
+        color: '#f3dea5',
         fontFamily: 'DM Sans, system-ui, sans-serif',
         position: 'relative',
         overflow: 'hidden',
       }}>
         <div style={{
           position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 1, opacity: 0.4,
-          backgroundImage: `linear-gradient(rgba(80,180,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(80,180,255,0.035) 1px, transparent 1px)`,
+          backgroundImage: `linear-gradient(rgba(236,199,99,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(236,199,99,0.035) 1px, transparent 1px)`,
           backgroundSize: '48px 48px',
         }} />
 
@@ -216,19 +216,19 @@ export default function Dashboard() {
             padding: '12px 16px', display: 'flex', alignItems: 'center',
             justifyContent: 'space-between', gap: 10, zIndex: 20,
             fontFamily: 'Space Mono, monospace', fontSize: 10, letterSpacing: 2,
-            color: '#7ea6d5',
+            color: '#cbb988',
             backdropFilter: 'blur(12px)',
-            background: 'linear-gradient(180deg, rgba(0,8,24,0.95) 0%, rgba(0,8,24,0.6) 100%)',
-            borderBottom: '1px solid rgba(80,180,255,0.12)',
+            background: 'linear-gradient(180deg, rgba(1,37,22,0.95) 0%, rgba(1,37,22,0.6) 100%)',
+            borderBottom: '1px solid rgba(236,199,99,0.12)',
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
               <PulseDot color="#34d399" />
-              <span style={{ color: '#80c0ff', fontWeight: 700, letterSpacing: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              <span style={{ color: '#f1d78e', fontWeight: 700, letterSpacing: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {(userName || 'LEON').toUpperCase()}{role === 'viewer' ? ' · VIEWER' : ''}
               </span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <span style={{ color: '#a0d0ff', fontSize: 11, letterSpacing: 1 }}>{time.bali}</span>
+              <span style={{ color: '#f4dfa4', fontSize: 11, letterSpacing: 1 }}>{time.bali}</span>
               <button onClick={logout} style={{ ...btnExit, padding: '4px 10px', fontSize: 9 }}>EXIT</button>
             </div>
           </div>
@@ -239,27 +239,27 @@ export default function Dashboard() {
             display: 'grid', gridTemplateColumns: '1fr auto 1fr',
             gap: 24, alignItems: 'center', zIndex: 20,
             fontFamily: 'Space Mono, monospace', fontSize: 10, letterSpacing: 2.5,
-            color: '#7ea6d5',
+            color: '#cbb988',
             backdropFilter: 'blur(12px)',
-            background: 'linear-gradient(180deg, rgba(0,8,24,0.9) 0%, rgba(0,8,24,0) 100%)',
-            borderBottom: '1px solid rgba(80,180,255,0.10)',
+            background: 'linear-gradient(180deg, rgba(1,37,22,0.9) 0%, rgba(1,37,22,0) 100%)',
+            borderBottom: '1px solid rgba(236,199,99,0.10)',
           }}>
             <div style={{ display: 'flex', gap: 20, alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
                 <PulseDot color="#34d399" />
-                <span style={{ color: '#a0d0ff' }}>SYS ONLINE</span>
+                <span style={{ color: '#f4dfa4' }}>SYS ONLINE</span>
               </div>
-              <span style={{ opacity: 0.55 }}>OREN v4.0</span>
+              <span style={{ opacity: 0.55 }}>OREN 5.0 · RTK</span>
               <span style={{ opacity: 0.55 }}>{time.mode}</span>
-              <span style={{ color: '#7ea6d5' }}>{time.date}</span>
+              <span style={{ color: '#cbb988' }}>{time.date}</span>
             </div>
             <div style={{
-              textAlign: 'center', color: '#80c0ff', fontSize: 12, letterSpacing: 6, fontWeight: 700,
+              textAlign: 'center', color: '#f1d78e', fontSize: 12, letterSpacing: 6, fontWeight: 700,
               display: 'flex', alignItems: 'center', gap: 12, justifyContent: 'center',
             }}>
-              <span style={{ color: 'rgba(120,180,230,0.5)', fontSize: 10 }}>◆</span>
+              <span style={{ color: 'rgba(218,195,132,0.5)', fontSize: 10 }}>◆</span>
               <span>WELCOME {(userName || 'LEON').toUpperCase()}{role === 'viewer' ? ' · VIEWER' : ''}</span>
-              <span style={{ color: 'rgba(120,180,230,0.5)', fontSize: 10 }}>◆</span>
+              <span style={{ color: 'rgba(218,195,132,0.5)', fontSize: 10 }}>◆</span>
             </div>
             <div style={{ textAlign: 'right', display: 'flex', gap: 24, justifyContent: 'flex-end', alignItems: 'center' }}>
               <TimeDisplay label="BALI" value={time.bali} />
@@ -315,16 +315,16 @@ export default function Dashboard() {
                       <div key={b.label} style={{ marginTop: bi === 0 ? 0 : 10 }}>
                         <div style={{
                           display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                          padding: '6px 0 4px', borderBottom: '1px solid rgba(80,180,255,0.15)', marginBottom: 2,
+                          padding: '6px 0 4px', borderBottom: '1px solid rgba(236,199,99,0.15)', marginBottom: 2,
                         }}>
-                          <div style={{ fontFamily: 'Space Mono, monospace', fontSize: 9, letterSpacing: 2, color: '#80c0ff', fontWeight: 700 }}>{b.label}</div>
-                          <div style={{ fontFamily: 'Space Mono, monospace', fontSize: 9, color: 'rgba(128,192,255,0.5)', letterSpacing: 1 }}>{b.dateLabel}</div>
+                          <div style={{ fontFamily: 'Space Mono, monospace', fontSize: 9, letterSpacing: 2, color: '#f1d78e', fontWeight: 700 }}>{b.label}</div>
+                          <div style={{ fontFamily: 'Space Mono, monospace', fontSize: 9, color: 'rgba(241,215,142,0.5)', letterSpacing: 1 }}>{b.dateLabel}</div>
                         </div>
                         {b.items.length === 0 ? (
-                          <div style={{ fontSize: 10, color: 'rgba(120,180,230,0.3)', fontStyle: 'italic', padding: '4px 0' }}>free</div>
+                          <div style={{ fontSize: 10, color: 'rgba(218,195,132,0.3)', fontStyle: 'italic', padding: '4px 0' }}>free</div>
                         ) : (
                           b.items.map((e, i) => (
-                            <DataRow key={e.id || `${b.label}-${i}`} idx={getTimeFromEvent(e) || '--:--'} text={e.title} idxColor="#80c0ff" />
+                            <DataRow key={e.id || `${b.label}-${i}`} idx={getTimeFromEvent(e) || '--:--'} text={e.title} idxColor="#f1d78e" />
                           ))
                         )}
                       </div>
@@ -352,7 +352,7 @@ export default function Dashboard() {
                 goals.map((g, i) => (
                   <div key={g.id} style={{
                     display: 'flex', gap: 10, padding: '7px 0',
-                    borderBottom: i < goals.length - 1 ? '1px solid rgba(80,180,255,0.05)' : 'none',
+                    borderBottom: i < goals.length - 1 ? '1px solid rgba(236,199,99,0.05)' : 'none',
                     alignItems: 'flex-start',
                   }}>
                     <div style={{
@@ -360,7 +360,7 @@ export default function Dashboard() {
                       border: '1px solid rgba(80,220,180,0.5)',
                       flexShrink: 0, marginTop: 1,
                     }} />
-                    <div style={{ fontSize: 11.5, color: '#c5e0ff', lineHeight: 1.4 }}>{g.text}</div>
+                    <div style={{ fontSize: 11.5, color: '#f4dfa4', lineHeight: 1.4 }}>{g.text}</div>
                   </div>
                 ))
               )}
@@ -383,13 +383,13 @@ export default function Dashboard() {
             <div style={{ textAlign: 'center', marginTop: -8, marginBottom: 20 }}>
               <div style={{
                 fontFamily: 'Space Mono, monospace', fontSize: 28, fontWeight: 700,
-                letterSpacing: 16, color: 'rgba(220,240,255,0.98)',
-                textShadow: '0 0 35px rgba(120,200,255,0.7), 0 0 70px rgba(80,160,255,0.4)',
+                letterSpacing: 16, color: 'rgba(244,223,164,0.98)',
+                textShadow: '0 0 35px rgba(240,212,135,0.7), 0 0 70px rgba(236,199,99,0.4)',
                 paddingLeft: 16,
               }}>OREN</div>
               <div style={{
                 fontFamily: 'Space Mono, monospace', fontSize: 9, letterSpacing: 6,
-                color: 'rgba(120,180,230,0.65)', marginTop: 4,
+                color: 'rgba(218,195,132,0.65)', marginTop: 4,
               }}>by Leon</div>
             </div>
 
@@ -400,7 +400,7 @@ export default function Dashboard() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div style={{
               fontFamily: 'Space Mono, monospace', fontSize: 9, letterSpacing: 2.5,
-              color: '#5a80b5', padding: '4px 2px', display: 'flex',
+              color: '#b59d5a', padding: '4px 2px', display: 'flex',
               justifyContent: 'space-between', alignItems: 'center',
             }}>
               <span>◇ MODULES</span>
@@ -438,25 +438,25 @@ export default function Dashboard() {
 function HUDPanel({ title, subtitle, children }: any) {
   return (
     <div style={{
-      background: 'linear-gradient(180deg, rgba(8,20,48,0.6) 0%, rgba(8,20,48,0.4) 100%)',
-      border: '1px solid rgba(80,180,255,0.16)',
+      background: 'linear-gradient(180deg, rgba(12,69,46,0.6) 0%, rgba(12,69,46,0.4) 100%)',
+      border: '1px solid rgba(236,199,99,0.16)',
       borderRadius: 4, padding: 12,
       backdropFilter: 'blur(10px)',
       position: 'relative',
-      boxShadow: 'inset 0 1px 0 rgba(120,200,255,0.06)',
+      boxShadow: 'inset 0 1px 0 rgba(240,212,135,0.06)',
     }}>
       <div style={{
         position: 'absolute', top: 0, left: 0, right: 0, height: 1,
-        background: 'linear-gradient(90deg, transparent, rgba(120,200,255,0.55), transparent)',
+        background: 'linear-gradient(90deg, transparent, rgba(240,212,135,0.55), transparent)',
       }} />
-      <div style={{ position: 'absolute', top: 3, left: 3, width: 6, height: 6, borderTop: '1px solid rgba(120,200,255,0.45)', borderLeft: '1px solid rgba(120,200,255,0.45)' }} />
-      <div style={{ position: 'absolute', top: 3, right: 3, width: 6, height: 6, borderTop: '1px solid rgba(120,200,255,0.45)', borderRight: '1px solid rgba(120,200,255,0.45)' }} />
+      <div style={{ position: 'absolute', top: 3, left: 3, width: 6, height: 6, borderTop: '1px solid rgba(240,212,135,0.45)', borderLeft: '1px solid rgba(240,212,135,0.45)' }} />
+      <div style={{ position: 'absolute', top: 3, right: 3, width: 6, height: 6, borderTop: '1px solid rgba(240,212,135,0.45)', borderRight: '1px solid rgba(240,212,135,0.45)' }} />
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-        <div style={{ fontFamily: 'Space Mono, monospace', fontSize: 10, letterSpacing: 2, color: '#80c0ff', fontWeight: 700 }}>{title}</div>
+        <div style={{ fontFamily: 'Space Mono, monospace', fontSize: 10, letterSpacing: 2, color: '#f1d78e', fontWeight: 700 }}>{title}</div>
         <div style={{
           fontFamily: 'Space Mono, monospace', fontSize: 8.5, letterSpacing: 1.5,
-          color: 'rgba(120,180,230,0.55)', padding: '1px 6px',
-          border: '1px solid rgba(80,180,255,0.18)', borderRadius: 2,
+          color: 'rgba(218,195,132,0.55)', padding: '1px 6px',
+          border: '1px solid rgba(236,199,99,0.18)', borderRadius: 2,
         }}>{subtitle}</div>
       </div>
       {children}
@@ -464,24 +464,24 @@ function HUDPanel({ title, subtitle, children }: any) {
   )
 }
 
-function DataRow({ idx, text, idxColor = '#80c0ff' }: any) {
+function DataRow({ idx, text, idxColor = '#f1d78e' }: any) {
   return (
     <div style={{
       display: 'flex', gap: 10, padding: '7px 0',
-      borderBottom: '1px solid rgba(80,180,255,0.05)',
+      borderBottom: '1px solid rgba(236,199,99,0.05)',
       alignItems: 'flex-start',
     }}>
       <div style={{
         fontFamily: 'Space Mono, monospace', fontSize: 10,
         color: idxColor, minWidth: 38, paddingTop: 1, fontWeight: 700, letterSpacing: 0.5,
       }}>{idx}</div>
-      <div style={{ fontSize: 11.5, color: '#d0e5ff', lineHeight: 1.4 }}>{text}</div>
+      <div style={{ fontSize: 11.5, color: '#f4dfa4', lineHeight: 1.4 }}>{text}</div>
     </div>
   )
 }
 
 function Empty({ text }: { text: string }) {
-  return <div style={{ fontSize: 11, color: 'rgba(120,180,230,0.4)', fontStyle: 'italic', padding: '4px 0' }}>{text}</div>
+  return <div style={{ fontSize: 11, color: 'rgba(218,195,132,0.4)', fontStyle: 'italic', padding: '4px 0' }}>{text}</div>
 }
 
 function PulseDot({ color }: { color: string }) {
@@ -497,7 +497,7 @@ function StatusPill({ label, value, color }: any) {
       display: 'flex', gap: 5, alignItems: 'center',
     }}>
       <div style={{ width: 4, height: 4, borderRadius: 50, background: color, boxShadow: `0 0 5px ${color}` }} />
-      <span style={{ color: 'rgba(160,210,255,0.55)' }}>{label}</span>
+      <span style={{ color: 'rgba(244,223,164,0.55)' }}>{label}</span>
       <span style={{ color }}>{value}</span>
     </div>
   )
@@ -507,7 +507,7 @@ function TimeDisplay({ label, value }: any) {
   return (
     <div>
       <div style={{ fontSize: 8, opacity: 0.5, lineHeight: 1, letterSpacing: 1.5 }}>{label}</div>
-      <div style={{ color: '#a0d0ff', fontSize: 12.5, fontWeight: 700, fontFamily: 'Space Mono, monospace', letterSpacing: 0.5 }}>{value}</div>
+      <div style={{ color: '#f4dfa4', fontSize: 12.5, fontWeight: 700, fontFamily: 'Space Mono, monospace', letterSpacing: 0.5 }}>{value}</div>
     </div>
   )
 }
@@ -517,11 +517,11 @@ function Tele({ label, value, green }: any) {
     <div style={{
       display: 'flex', justifyContent: 'space-between',
       padding: '5px 0',
-      borderBottom: '1px solid rgba(80,180,255,0.05)',
+      borderBottom: '1px solid rgba(236,199,99,0.05)',
       fontFamily: 'Space Mono, monospace', fontSize: 9.5,
     }}>
-      <span style={{ color: 'rgba(120,180,230,0.5)', letterSpacing: 1 }}>{label}</span>
-      <span style={{ color: green ? '#34d399' : '#a0d0ff', letterSpacing: 1 }}>{value}</span>
+      <span style={{ color: 'rgba(218,195,132,0.5)', letterSpacing: 1 }}>{label}</span>
+      <span style={{ color: green ? '#34d399' : '#f4dfa4', letterSpacing: 1 }}>{value}</span>
     </div>
   )
 }
@@ -539,20 +539,20 @@ function HexButton({ k, label, sub, onClick, locked }: any) {
       }}
       onMouseEnter={(e: any) => {
         if (locked) return
-        e.currentTarget.style.borderColor = 'rgba(120,200,255,0.45)'
-        e.currentTarget.style.background = 'rgba(20,40,80,0.8)'
+        e.currentTarget.style.borderColor = 'rgba(240,212,135,0.45)'
+        e.currentTarget.style.background = 'rgba(21,119,80,0.8)'
         e.currentTarget.style.transform = 'translateX(-3px)'
       }}
       onMouseLeave={(e: any) => {
         if (locked) return
-        e.currentTarget.style.borderColor = 'rgba(80,180,255,0.15)'
-        e.currentTarget.style.background = 'rgba(8,20,48,0.55)'
+        e.currentTarget.style.borderColor = 'rgba(236,199,99,0.15)'
+        e.currentTarget.style.background = 'rgba(12,69,46,0.55)'
         e.currentTarget.style.transform = 'translateX(0)'
       }}
       style={{
-        background: locked ? 'rgba(8,20,48,0.3)' : 'rgba(8,20,48,0.55)',
-        border: '1px solid rgba(80,180,255,0.15)',
-        borderLeft: locked ? '2px solid rgba(255,180,100,0.35)' : '2px solid rgba(120,200,255,0.5)',
+        background: locked ? 'rgba(12,69,46,0.3)' : 'rgba(12,69,46,0.55)',
+        border: '1px solid rgba(236,199,99,0.15)',
+        borderLeft: locked ? '2px solid rgba(255,180,100,0.35)' : '2px solid rgba(240,212,135,0.5)',
         borderRadius: 2, padding: '11px 14px',
         cursor: locked ? 'not-allowed' : 'pointer', width: '100%', textAlign: 'left',
         transition: 'all 0.2s ease',
@@ -561,14 +561,14 @@ function HexButton({ k, label, sub, onClick, locked }: any) {
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-        <div style={{ fontFamily: 'Space Mono, monospace', fontSize: 10, color: locked ? 'rgba(255,180,100,0.7)' : '#80c0ff', opacity: 0.8, fontWeight: 700, minWidth: 18 }}>{k}</div>
+        <div style={{ fontFamily: 'Space Mono, monospace', fontSize: 10, color: locked ? 'rgba(255,180,100,0.7)' : '#f1d78e', opacity: 0.8, fontWeight: 700, minWidth: 18 }}>{k}</div>
         <div style={{ flex: 1 }}>
-          <div style={{ fontFamily: 'Space Mono, monospace', fontSize: 11.5, letterSpacing: 2.5, fontWeight: 700, color: locked ? 'rgba(200,170,130,0.75)' : '#bfdbfe' }}>{label}</div>
-          <div style={{ fontSize: 9.5, color: 'rgba(150,190,230,0.55)', marginTop: 1, letterSpacing: 0.5 }}>
+          <div style={{ fontFamily: 'Space Mono, monospace', fontSize: 11.5, letterSpacing: 2.5, fontWeight: 700, color: locked ? 'rgba(200,170,130,0.75)' : '#f3dea5' }}>{label}</div>
+          <div style={{ fontSize: 9.5, color: 'rgba(221,205,159,0.55)', marginTop: 1, letterSpacing: 0.5 }}>
             {showLockHint ? '🔒 Restricted — ask Leon' : sub}
           </div>
         </div>
-        <div style={{ color: locked ? 'rgba(255,180,100,0.65)' : '#80c0ff', fontSize: 13, opacity: locked ? 0.9 : 0.5 }}>
+        <div style={{ color: locked ? 'rgba(255,180,100,0.65)' : '#f1d78e', fontSize: 13, opacity: locked ? 0.9 : 0.5 }}>
           {locked ? '🔒' : '›'}
         </div>
       </div>
@@ -579,10 +579,10 @@ function HexButton({ k, label, sub, onClick, locked }: any) {
 function CornerBracket({ pos }: { pos: 'tl' | 'tr' | 'bl' | 'br' }) {
   const s = 28, t = 16
   const styles: any = {
-    tl: { top: t, left: t, borderLeft: '1px solid #80c0ff', borderTop: '1px solid #80c0ff' },
-    tr: { top: t, right: t, borderRight: '1px solid #80c0ff', borderTop: '1px solid #80c0ff' },
-    bl: { bottom: t, left: t, borderLeft: '1px solid #80c0ff', borderBottom: '1px solid #80c0ff' },
-    br: { bottom: t, right: t, borderRight: '1px solid #80c0ff', borderBottom: '1px solid #80c0ff' },
+    tl: { top: t, left: t, borderLeft: '1px solid #f1d78e', borderTop: '1px solid #f1d78e' },
+    tr: { top: t, right: t, borderRight: '1px solid #f1d78e', borderTop: '1px solid #f1d78e' },
+    bl: { bottom: t, left: t, borderLeft: '1px solid #f1d78e', borderBottom: '1px solid #f1d78e' },
+    br: { bottom: t, right: t, borderRight: '1px solid #f1d78e', borderBottom: '1px solid #f1d78e' },
   }
   return <div style={{ position: 'fixed', width: s, height: s, zIndex: 30, opacity: 0.35, pointerEvents: 'none', ...styles[pos] }} />
 }
@@ -594,9 +594,9 @@ function hexA(hex: string, alpha: number) {
 
 const iconBtn = {
   width: 32, height: 32, borderRadius: 2,
-  background: 'rgba(20,40,80,0.55)',
-  border: '1px solid rgba(80,180,255,0.28)',
-  color: 'rgba(160,210,255,0.8)',
+  background: 'rgba(21,119,80,0.55)',
+  border: '1px solid rgba(236,199,99,0.28)',
+  color: 'rgba(244,223,164,0.8)',
   cursor: 'pointer', fontSize: 13,
   display: 'flex', alignItems: 'center', justifyContent: 'center',
   flexShrink: 0,
@@ -605,10 +605,10 @@ const iconBtn = {
 const btnSecondary = {
   marginTop: 10, width: '100%',
   padding: '7px 12px',
-  background: 'rgba(20,40,80,0.4)',
-  border: '1px solid rgba(80,180,255,0.22)',
+  background: 'rgba(21,119,80,0.4)',
+  border: '1px solid rgba(236,199,99,0.22)',
   borderRadius: 2,
-  color: 'rgba(160,210,255,0.78)',
+  color: 'rgba(244,223,164,0.78)',
   fontFamily: 'Space Mono, monospace', fontSize: 9.5, letterSpacing: 2,
   cursor: 'pointer',
 } as const

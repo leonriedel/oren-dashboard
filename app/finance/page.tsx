@@ -87,14 +87,14 @@ export default function FinancePage() {
   return (
     <div style={{
       minHeight: '100vh',
-      background: 'radial-gradient(ellipse at center, #051022 0%, #020610 60%, #000 100%)',
-      color: '#d8e9ff',
+      background: 'radial-gradient(ellipse at center, #073221 0%, #031a11 60%, #000 100%)',
+      color: '#f4dfa4',
       fontFamily: 'DM Sans, system-ui, sans-serif',
       position: 'relative',
     }}>
       <div style={{
         position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 1, opacity: 0.4,
-        backgroundImage: 'linear-gradient(rgba(80,180,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(80,180,255,0.035) 1px, transparent 1px)',
+        backgroundImage: 'linear-gradient(rgba(236,199,99,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(236,199,99,0.035) 1px, transparent 1px)',
         backgroundSize: '48px 48px',
       }} />
 
@@ -106,16 +106,16 @@ export default function FinancePage() {
         }}>
           <div>
             <div style={{
-              fontSize: 10, letterSpacing: 4, color: 'rgba(126,166,213,0.6)',
+              fontSize: 10, letterSpacing: 4, color: 'rgba(203,185,136,0.6)',
               fontFamily: 'Space Mono, monospace',
             }}>
               ▸ MODULE 04
             </div>
-            <div style={{ fontSize: 28, fontWeight: 300, color: '#d8e9ff', letterSpacing: 2, marginTop: 4 }}>
+            <div style={{ fontSize: 28, fontWeight: 300, color: '#f4dfa4', letterSpacing: 2, marginTop: 4 }}>
               FINANCE
             </div>
             <div style={{
-              fontSize: 10, color: 'rgba(126,166,213,0.6)', letterSpacing: 2, marginTop: 4,
+              fontSize: 10, color: 'rgba(203,185,136,0.6)', letterSpacing: 2, marginTop: 4,
               fontFamily: 'Space Mono, monospace',
             }}>
               NETWORTH · PORTFOLIO · RETURNS · {summary ? new Date(summary.updatedAt).toLocaleTimeString('en-US', { hour12: false }) : '—'}
@@ -123,14 +123,14 @@ export default function FinancePage() {
           </div>
           <div style={{ display: 'flex', gap: 10 }}>
             <button onClick={snapshot} disabled={snapshotting} style={{
-              background: 'rgba(80,180,255,0.1)', border: '1px solid rgba(80,180,255,0.3)',
-              color: '#7ea6d5', padding: '6px 14px', fontSize: 10, letterSpacing: 2,
+              background: 'rgba(236,199,99,0.1)', border: '1px solid rgba(236,199,99,0.3)',
+              color: '#cbb988', padding: '6px 14px', fontSize: 10, letterSpacing: 2,
               fontFamily: 'Space Mono, monospace', cursor: snapshotting ? 'default' : 'pointer',
               opacity: snapshotting ? 0.5 : 1,
             }}>{snapshotting ? '…' : '+ SNAPSHOT'}</button>
             <a href="/dashboard" style={{
-              background: 'transparent', border: '1px solid rgba(126,166,213,0.3)',
-              color: 'rgba(126,166,213,0.8)', padding: '6px 14px', fontSize: 10, letterSpacing: 2,
+              background: 'transparent', border: '1px solid rgba(203,185,136,0.3)',
+              color: 'rgba(203,185,136,0.8)', padding: '6px 14px', fontSize: 10, letterSpacing: 2,
               fontFamily: 'Space Mono, monospace', textDecoration: 'none',
             }}>← DASHBOARD</a>
           </div>
@@ -157,15 +157,15 @@ export default function FinancePage() {
           margin: '24px 0 12px', padding: '0 4px',
         }}>
           <div style={{
-            fontSize: 10, letterSpacing: 4, color: 'rgba(126,166,213,0.6)',
+            fontSize: 10, letterSpacing: 4, color: 'rgba(203,185,136,0.6)',
             fontFamily: 'Space Mono, monospace',
           }}>
             ▸ USER-TRACKED PORTFOLIO
           </div>
           {!addingCat ? (
             <button onClick={() => setAddingCat(true)} style={{
-              background: 'rgba(80,180,255,0.1)', border: '1px solid rgba(80,180,255,0.3)',
-              color: '#7ea6d5', padding: '4px 12px', fontSize: 10, letterSpacing: 2,
+              background: 'rgba(236,199,99,0.1)', border: '1px solid rgba(236,199,99,0.3)',
+              color: '#cbb988', padding: '4px 12px', fontSize: 10, letterSpacing: 2,
               fontFamily: 'Space Mono, monospace', cursor: 'pointer',
             }}>+ CATEGORY</button>
           ) : (
@@ -177,9 +177,9 @@ export default function FinancePage() {
                 onChange={e => setNewCatName(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && addCategory()}
                 style={{
-                  background: 'rgba(80,180,255,0.05)',
-                  border: '1px solid rgba(80,180,255,0.3)',
-                  color: '#d8e9ff', padding: '3px 10px',
+                  background: 'rgba(236,199,99,0.05)',
+                  border: '1px solid rgba(236,199,99,0.3)',
+                  color: '#f4dfa4', padding: '3px 10px',
                   fontFamily: 'Space Mono, monospace', fontSize: 11,
                 }}
               />
@@ -200,9 +200,9 @@ export default function FinancePage() {
         {(summary?.categories || []).length === 0 && !loading && (
           <div style={{
             padding: 24, textAlign: 'center',
-            background: 'rgba(0,10,25,0.5)',
-            border: '1px dashed rgba(80,180,255,0.2)',
-            color: 'rgba(126,166,213,0.6)', fontSize: 11,
+            background: 'rgba(1,38,23,0.5)',
+            border: '1px dashed rgba(236,199,99,0.2)',
+            color: 'rgba(203,185,136,0.6)', fontSize: 11,
             fontFamily: 'Space Mono, monospace',
           }}>
             Keine Kategorien · klick "+ CATEGORY" um deine erste anzulegen<br />

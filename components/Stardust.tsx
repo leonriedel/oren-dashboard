@@ -65,7 +65,7 @@ export default function Stardust() {
         if (s.y > canvas.height) s.y = 0
         const opacity = 0.35 + Math.sin(s.tw) * 0.45
         const color = s.silver
-          ? `rgba(200,220,240,${opacity})`
+          ? `rgba(227,215,181,${opacity})`
           : `rgba(255,255,255,${opacity})`
         ctx.beginPath()
         ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2)
@@ -90,7 +90,7 @@ export default function Stardust() {
           continue
         }
         const grad = ctx.createLinearGradient(sh.x - sh.vx * 22, sh.y - sh.vy * 22, sh.x, sh.y)
-        grad.addColorStop(0, 'rgba(200,220,255,0)')
+        grad.addColorStop(0, 'rgba(244,223,164,0)')
         grad.addColorStop(1, `rgba(255,255,255,${sh.life})`)
         ctx.strokeStyle = grad
         ctx.lineWidth = 1.6

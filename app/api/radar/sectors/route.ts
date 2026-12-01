@@ -4,7 +4,7 @@ const KEY = process.env.FINNHUB_API_KEY || ''
 
 // SPDR Sector ETFs — complete S&P 500 sector map
 const SECTORS = [
-  { symbol: 'XLK',  name: 'Technology',          color: '#5dade2' },
+  { symbol: 'XLK',  name: 'Technology',          color: '#d3b86c' },
   { symbol: 'XLC',  name: 'Communication',       color: '#af7ac5' },
   { symbol: 'XLY',  name: 'Consumer Disc.',      color: '#f1948a' },
   { symbol: 'XLP',  name: 'Consumer Staples',    color: '#f5b041' },
@@ -13,7 +13,7 @@ const SECTORS = [
   { symbol: 'XLV',  name: 'Healthcare',          color: '#48c9b0' },
   { symbol: 'XLI',  name: 'Industrials',         color: '#dc7633' },
   { symbol: 'XLB',  name: 'Materials',           color: '#bdc3c7' },
-  { symbol: 'XLU',  name: 'Utilities',           color: '#7fb3d5' },
+  { symbol: 'XLU',  name: 'Utilities',           color: '#ccba88' },
   { symbol: 'XLRE', name: 'Real Estate',         color: '#c39bd3' },
 ]
 

@@ -58,8 +58,8 @@ export default function Weather() {
 
   return (
     <div style={{
-      background: 'rgba(5, 10, 18, 0.75)',
-      border: '1px solid rgba(80, 140, 220, 0.15)',
+      background: 'rgba(5,31,21, 0.75)',
+      border: '1px solid rgba(205,175,95, 0.15)',
       borderRadius: 10,
       padding: '14px 16px',
       backdropFilter: 'blur(10px)',
@@ -70,13 +70,13 @@ export default function Weather() {
         alignItems: 'center',
         marginBottom: 12,
         paddingBottom: 10,
-        borderBottom: '1px solid rgba(80, 140, 220, 0.1)',
+        borderBottom: '1px solid rgba(205,175,95, 0.1)',
       }}>
         <div style={{
           fontFamily: 'monospace',
           fontSize: 11,
           letterSpacing: 2.5,
-          color: '#80c0ff',
+          color: '#f1d78e',
           fontWeight: 500,
         }}>
           ◇ WEATHER
@@ -85,7 +85,7 @@ export default function Weather() {
           fontFamily: 'monospace',
           fontSize: 9,
           letterSpacing: 2,
-          color: 'rgba(128, 192, 255, 0.5)',
+          color: 'rgba(241,215,142, 0.5)',
         }}>
           {subtitle}
         </div>
@@ -95,7 +95,7 @@ export default function Weather() {
         <div style={{
           fontFamily: 'monospace',
           fontSize: 11,
-          color: 'rgba(128, 192, 255, 0.4)',
+          color: 'rgba(241,215,142, 0.4)',
           padding: '12px 0',
           textAlign: 'center',
         }}>
@@ -112,8 +112,8 @@ export default function Weather() {
                 justifyContent: 'space-between',
                 gap: 10,
                 padding: '10px 12px',
-                background: city.home ? 'rgba(201, 169, 97, 0.06)' : 'rgba(10, 20, 35, 0.4)',
-                border: city.home ? '1px solid rgba(201, 169, 97, 0.3)' : '1px solid rgba(80, 140, 220, 0.08)',
+                background: city.home ? 'rgba(201, 169, 97, 0.06)' : 'rgba(10,56,38, 0.4)',
+                border: city.home ? '1px solid rgba(201, 169, 97, 0.3)' : '1px solid rgba(205,175,95, 0.08)',
                 borderRadius: 6,
                 boxSizing: 'border-box',
                 overflow: 'hidden',
@@ -124,7 +124,7 @@ export default function Weather() {
                   fontFamily: 'monospace',
                   fontSize: 10,
                   letterSpacing: 1.5,
-                  color: city.home ? '#c9a961' : 'rgba(128, 192, 255, 0.65)',
+                  color: city.home ? '#c9a961' : 'rgba(241,215,142, 0.65)',
                   fontWeight: 500,
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
@@ -145,7 +145,7 @@ export default function Weather() {
                 <div style={{
                   fontFamily: 'monospace',
                   fontSize: 10,
-                  color: 'rgba(180, 210, 240, 0.5)',
+                  color: 'rgba(231,216,177, 0.5)',
                   letterSpacing: 0.5,
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
@@ -169,7 +169,7 @@ export default function Weather() {
                   fontFamily: 'monospace',
                   fontSize: 10,
                   letterSpacing: 1.5,
-                  color: city.home ? 'rgba(201, 169, 97, 0.75)' : 'rgba(128, 192, 255, 0.55)',
+                  color: city.home ? 'rgba(201, 169, 97, 0.75)' : 'rgba(241,215,142, 0.55)',
                   lineHeight: 1,
                 }}>
                   {localTime(city.id, now)}

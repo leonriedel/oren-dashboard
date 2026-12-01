@@ -25,7 +25,7 @@ export default function BotStatus() {
     return () => clearInterval(id)
   }, [])
 
-  const col = s?.alive ? '#00ff41' : '#ff5555'
+  const col = s?.alive ? '#e3ae1c' : '#ff5555'
   const lastHb = s?.lastHeartbeat ? new Date(s.lastHeartbeat).toLocaleTimeString('en-US', { hour12: false }) : '—'
   const since = s?.lastHeartbeat ? Math.floor((Date.now() - new Date(s.lastHeartbeat).getTime()) / 1000) : null
 
@@ -33,10 +33,10 @@ export default function BotStatus() {
     <div style={{
       display: 'flex', alignItems: 'center', gap: 16,
       background: 'rgba(0, 10, 5, 0.78)',
-      border: '1px solid rgba(0, 255, 65, 0.28)',
+      border: '1px solid rgba(227,174,28, 0.28)',
       padding: '8px 14px',
       fontFamily: '"Space Mono", monospace',
-      fontSize: 10, color: '#a0ffa0',
+      fontSize: 10, color: '#f4dfa4',
     }}>
       <span style={{
         display: 'inline-flex', alignItems: 'center', gap: 6,
@@ -49,7 +49,7 @@ export default function BotStatus() {
       </span>
       <span style={{ letterSpacing: 2 }}>MODE · {(s?.mode || 'paper').toUpperCase()}</span>
       <span style={{ letterSpacing: 2 }}>HB · {lastHb}{since !== null ? ` (${since}s)` : ''}</span>
-      <span style={{ letterSpacing: 2, color: 'rgba(0,255,65,0.6)' }}>
+      <span style={{ letterSpacing: 2, color: 'rgba(227,174,28,0.6)' }}>
         UNIVERSE · {(s?.universe || []).join(' · ') || '—'}
       </span>
       {s?.lastError && (

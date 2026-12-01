@@ -332,7 +332,7 @@ export default function HUDCore({ orbState = 'idle', size = 540 }: { orbState?: 
       const ambient = ctx.createRadialGradient(cx, cy, 0, cx, cy, size * 0.36)
       ambient.addColorStop(0, `rgba(${DEEP.r}, ${DEEP.g}, ${DEEP.b}, ${0.13 + pulse * 0.08})`)
       ambient.addColorStop(0.3, `rgba(${MAGENTA.r}, 80, 180, ${0.04 + pulse * 0.03})`)
-      ambient.addColorStop(0.6, `rgba(40, 80, 140, ${0.05 + pulse * 0.02})`)
+      ambient.addColorStop(0.6, `rgba(129,108,51, ${0.05 + pulse * 0.02})`)
       ambient.addColorStop(1, 'rgba(0,0,0,0)')
       ctx.fillStyle = ambient
       ctx.fillRect(0, 0, size, size)
@@ -747,14 +747,14 @@ export default function HUDCore({ orbState = 'idle', size = 540 }: { orbState?: 
       // ═══ LAYER 9: CORE NUCLEUS ═══
       const coreR = size * 0.05 + Math.sin(t * 0.05) * 3 * stateMult
       const halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR * 8)
-      halo.addColorStop(0, `rgba(140, 210, 255, ${0.3 + pulse * 0.2 * stateMult})`)
-      halo.addColorStop(0.3, `rgba(80, 160, 240, ${0.15 + pulse * 0.1 * stateMult})`)
+      halo.addColorStop(0, `rgba(242,218,153, ${0.3 + pulse * 0.2 * stateMult})`)
+      halo.addColorStop(0.3, `rgba(222,189,98, ${0.15 + pulse * 0.1 * stateMult})`)
       halo.addColorStop(1, 'rgba(0,0,0,0)')
       ctx.fillStyle = halo
       ctx.beginPath(); ctx.arc(cx, cy, coreR * 8, 0, Math.PI * 2); ctx.fill()
       const core = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR)
       core.addColorStop(0, 'rgba(255,255,255,1)')
-      core.addColorStop(0.5, 'rgba(180,230,255,0.95)')
+      core.addColorStop(0.5, 'rgba(244,223,164,0.95)')
       core.addColorStop(1, `rgba(${CYAN.r}, ${CYAN.g}, ${CYAN.b}, 0.4)`)
       ctx.fillStyle = core
       ctx.beginPath(); ctx.arc(cx, cy, coreR, 0, Math.PI * 2); ctx.fill()
@@ -789,7 +789,7 @@ export default function HUDCore({ orbState = 'idle', size = 540 }: { orbState?: 
       const chroma = ctx.createRadialGradient(cx, cy, size * 0.28, cx, cy, size * 0.42)
       chroma.addColorStop(0, 'rgba(0,0,0,0)')
       chroma.addColorStop(0.7, `rgba(255, 60, 150, ${0.015 + pulseFast * 0.015})`)
-      chroma.addColorStop(1, `rgba(100, 220, 255, ${0.02 + pulseFast * 0.015})`)
+      chroma.addColorStop(1, `rgba(238,206,117, ${0.02 + pulseFast * 0.015})`)
       ctx.fillStyle = chroma
       ctx.fillRect(0, 0, size, size)
       ctx.restore()

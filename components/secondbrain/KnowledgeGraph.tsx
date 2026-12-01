@@ -17,7 +17,7 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js'
 export type GNote = { id: string; type: string; title: string; tags: string[]; related: string[]; pinned?: boolean }
 
 export const TYPE_COLORS: Record<string, string> = {
-  idea: '#ffd73c', note: '#64c8ff', link: '#b47cff', task: '#34d399', goal: '#ff9f43', person: '#ff6fae', quote: '#e6f5ff',
+  idea: '#ffd73c', note: '#eece75', link: '#b47cff', task: '#34d399', goal: '#ff9f43', person: '#ff6fae', quote: '#f4dfa4',
 }
 
 interface Props {
@@ -188,7 +188,7 @@ export default function KnowledgeGraph(props: Props) {
     {
       const n = 2600, a = new Float32Array(n * 3)
       for (let i = 0; i < n; i++) { const v = new THREE.Vector3().randomDirection().multiplyScalar(40 + Math.random() * 60); a.set([v.x, v.y, v.z], i * 3) }
-      scene.add(makePoints(a, 0xe6f5ff, 0.8, 2.6, 0.7))
+      scene.add(makePoints(a, 0xf4dfa4, 0.8, 2.6, 0.7))
     }
     const nebula = new THREE.Group(); world.add(nebula)
     {
@@ -197,21 +197,21 @@ export default function KnowledgeGraph(props: Props) {
         const r = 3 + Math.pow(Math.random(), 1.4) * 14, t = Math.random() * Math.PI * 2 + r * 0.35
         a[i * 3] = Math.cos(t) * r; a[i * 3 + 1] = (Math.random() - 0.5) * 0.12 * r; a[i * 3 + 2] = Math.sin(t) * r
       }
-      nebula.add(makePoints(a, 0x7fbfff, 0.6, 1.8, 0.4))
+      nebula.add(makePoints(a, 0xf1d68d, 0.6, 1.8, 0.4))
       nebula.rotation.x = 0.35
     }
 
     // OREN core
     const core = new THREE.Group(); world.add(core)
     const cA = new THREE.Group(), cB = new THREE.Group(); core.add(cA, cB)
-    cA.add(new THREE.LineSegments(track(latLong(1.1, 14, 10)), track(lineMat(0x64c8ff, 0.22))))
-    cA.add(makePoints(fibSphere(1600, 1.12), 0x9fd4ff, 1, 2.2, 0.65))
+    cA.add(new THREE.LineSegments(track(latLong(1.1, 14, 10)), track(lineMat(0xeece75, 0.22))))
+    cA.add(makePoints(fibSphere(1600, 1.12), 0xf4dfa4, 1, 2.2, 0.65))
     cB.add(new THREE.LineSegments(track(latLong(0.7, 8, 1)), track(lineMat(0xc864dc, 0.28))))
-    core.add(new THREE.Mesh(track(new THREE.SphereGeometry(1.16, 48, 48)), fresnel(0x4aa8ff, 0.5, 2.8)))
+    core.add(new THREE.Mesh(track(new THREE.SphereGeometry(1.16, 48, 48)), fresnel(0xebc55e, 0.5, 2.8)))
     core.add(new THREE.Mesh(track(new THREE.SphereGeometry(0.1, 24, 24)), track(new THREE.MeshBasicMaterial({ color: 0xffffff }))))
-    const corona = new THREE.Mesh(track(new THREE.SphereGeometry(0.38, 32, 32)), fresnel(0x8fd0ff, 0.9, 1.4)); core.add(corona)
+    const corona = new THREE.Mesh(track(new THREE.SphereGeometry(0.38, 32, 32)), fresnel(0xf3db9b, 0.9, 1.4)); core.add(corona)
     const gyros = [1.4, 1.55, 1.7].map((r, i) => {
-      const g = new THREE.LineLoop(track(circle(r, 140)), track(lineMat(i === 1 ? 0xffd73c : 0x64c8ff, 0.3)))
+      const g = new THREE.LineLoop(track(circle(r, 140)), track(lineMat(i === 1 ? 0xffd73c : 0xeece75, 0.3)))
       g.rotation.set(Math.random() * 3, Math.random() * 3, 0); core.add(g); return g
     })
     const halo = new THREE.Group(); core.add(halo)
@@ -222,7 +222,7 @@ export default function KnowledgeGraph(props: Props) {
     }
     // burst rings
     const bursts = Array.from({ length: 3 }, () => {
-      const mat = track(lineMat(0x8fe0ff, 0)); const m = new THREE.LineLoop(track(circle(1, 160)), mat)
+      const mat = track(lineMat(0xf3db9b, 0)); const m = new THREE.LineLoop(track(circle(1, 160)), mat)
       m.rotation.x = Math.PI / 2 - 0.35; core.add(m); return { m, mat, t: 0, on: false }
     })
 
@@ -262,7 +262,7 @@ export default function KnowledgeGraph(props: Props) {
         const p = mem ? mem.clone() : (seed ? seed.clone().add(new THREE.Vector3().randomDirection().multiplyScalar(0.6)) : new THREE.Vector3().randomDirection().multiplyScalar(0.5))
         index.set(n.id, nodes.length); nodes.push({ ...n, p, v: new THREE.Vector3(), deg: 0 })
       }
-      add({ id: '__core', kind: 'core', label: 'OREN', color: new THREE.Color(0x8fd0ff) })
+      add({ id: '__core', kind: 'core', label: 'OREN', color: new THREE.Color(0xf3db9b) })
       nodes[0].p.set(0, 0, 0)
       const tagCount = new Map<string, number>()
       list.forEach(n => n.tags.forEach(t => tagCount.set(t, (tagCount.get(t) || 0) + 1)))
@@ -270,7 +270,7 @@ export default function KnowledgeGraph(props: Props) {
       tags.forEach((t, i) => {
         const a = (i / Math.max(tags.length, 1)) * Math.PI * 2
         const seed = new THREE.Vector3(Math.cos(a) * 6, (Math.random() - 0.5) * 3, Math.sin(a) * 6)
-        add({ id: 'tag:' + t, kind: 'tag', label: '#' + t, color: new THREE.Color(0xbfe0ff) }, seed)
+        add({ id: 'tag:' + t, kind: 'tag', label: '#' + t, color: new THREE.Color(0xf4dfa4) }, seed)
         edges.push([0, index.get('tag:' + t)!, 4.6 + Math.min(tagCount.get(t)!, 8) * 0.2])
       })
       list.forEach(n => {
@@ -306,14 +306,14 @@ export default function KnowledgeGraph(props: Props) {
 
       nodes.forEach(n => {
         if (n.kind === 'tag') {
-          const ring = new THREE.LineLoop(circle(0.42, 48), lineMat(0xbfe0ff, 0.35)); ring.rotation.x = Math.random() * 3
+          const ring = new THREE.LineLoop(circle(0.42, 48), lineMat(0xf4dfa4, 0.35)); ring.rotation.x = Math.random() * 3
           world.add(ring); hubRings.push({ ring, node: n })
         }
         if (n.kind === 'core') return
         const el = document.createElement('div')
         el.textContent = n.label
         el.style.cssText = `position:absolute;left:0;top:0;white-space:nowrap;pointer-events:none;will-change:transform;font-family:Space Mono,monospace;letter-spacing:1px;transition:opacity .25s;max-width:220px;overflow:hidden;text-overflow:ellipsis;`
-        if (n.kind === 'tag') { el.style.fontSize = '10px'; el.style.fontWeight = '700'; el.style.color = 'rgba(200,230,255,0.85)'; el.style.textShadow = '0 0 10px rgba(120,200,255,0.8)' }
+        if (n.kind === 'tag') { el.style.fontSize = '10px'; el.style.fontWeight = '700'; el.style.color = 'rgba(244,223,164,0.85)'; el.style.textShadow = '0 0 10px rgba(240,212,135,0.8)' }
         else { el.style.fontSize = '10.5px'; el.style.color = '#' + n.color.getHexString(); el.style.textShadow = '0 0 8px rgba(0,0,0,0.95)' }
         el.style.opacity = '0'
         labels.appendChild(el); n.el = el
@@ -534,7 +534,7 @@ export default function KnowledgeGraph(props: Props) {
   useEffect(() => { if (props.burstId) engineRef.current?.burst() }, [props.burstId])
 
   if (failed) {
-    return <div style={{ height, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(160,200,240,0.6)', fontFamily: 'Space Mono, monospace', fontSize: 11 }}>WebGL not available</div>
+    return <div style={{ height, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(231,215,169,0.6)', fontFamily: 'Space Mono, monospace', fontSize: 11 }}>WebGL not available</div>
   }
 
   return (
@@ -543,15 +543,15 @@ export default function KnowledgeGraph(props: Props) {
       <div ref={labelsRef} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }} />
       <div ref={tipRef} style={{
         position: 'absolute', left: 0, top: 0, pointerEvents: 'none', opacity: 0, transition: 'opacity .15s',
-        padding: '8px 11px', borderRadius: 8, maxWidth: 260, fontSize: 12, color: '#e8f3ff', lineHeight: 1.35,
-        background: 'rgba(6,16,38,0.85)', border: '1px solid rgba(120,200,255,0.25)', backdropFilter: 'blur(8px)',
+        padding: '8px 11px', borderRadius: 8, maxWidth: 260, fontSize: 12, color: '#f4dfa4', lineHeight: 1.35,
+        background: 'rgba(9,56,37,0.85)', border: '1px solid rgba(240,212,135,0.25)', backdropFilter: 'blur(8px)',
         fontFamily: 'DM Sans, system-ui, sans-serif', zIndex: 5,
       }} />
       <div style={{ position: 'absolute', right: 14, bottom: 14, display: 'flex', flexDirection: 'column', gap: 6, zIndex: 4 }}>
         {[['+', 0.8], ['−', 1.25]].map(([l, d]) => (
           <button key={l as string} onClick={() => engineRef.current?.zoom(d as number)} style={{
-            width: 30, height: 30, borderRadius: 8, cursor: 'pointer', fontSize: 15, color: '#cfe8ff',
-            background: 'rgba(10,24,54,0.6)', border: '1px solid rgba(120,200,255,0.25)',
+            width: 30, height: 30, borderRadius: 8, cursor: 'pointer', fontSize: 15, color: '#f4dfa4',
+            background: 'rgba(14,78,52,0.6)', border: '1px solid rgba(240,212,135,0.25)',
           }}>{l}</button>
         ))}
       </div>

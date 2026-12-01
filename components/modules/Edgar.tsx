@@ -218,7 +218,7 @@ export default function Edgar({ user, onBack }: Props) {
               gridTemplateColumns: '80px 60px 80px 100px 1fr 120px 80px',
               gap: 12, padding: '10px 14px',
               fontFamily: 'var(--mono)', fontSize: 11,
-              borderBottom: '1px solid rgba(80,180,255,0.06)', alignItems: 'center',
+              borderBottom: '1px solid rgba(236,199,99,0.06)', alignItems: 'center',
             }}>
               <span style={{ color: '#fff', fontWeight: 700 }}>{t.symbol}</span>
               <span style={{ color: t.side === 'BUY' ? '#34d399' : '#f87171', fontSize: 10 }}>{t.side}</span>

@@ -32,25 +32,25 @@ export default function SectorHeat() {
   return (
     <div style={{
       background: 'rgba(0, 10, 5, 0.78)',
-      border: '1px solid rgba(0, 255, 65, 0.28)',
+      border: '1px solid rgba(227,174,28, 0.28)',
       borderRadius: 2,
       fontFamily: '"Space Mono", monospace',
-      color: '#00ff41',
+      color: '#e3ae1c',
       display: 'flex', flexDirection: 'column',
       height: '100%',
     }}>
       <div style={{
         display: 'flex', justifyContent: 'space-between', alignItems: 'center',
         padding: '8px 12px',
-        borderBottom: '1px solid rgba(0, 255, 65, 0.28)',
-        background: 'rgba(0, 255, 65, 0.08)',
+        borderBottom: '1px solid rgba(227,174,28, 0.28)',
+        background: 'rgba(227,174,28, 0.08)',
       }}>
-        <span style={{ fontSize: 10, letterSpacing: 2.5, color: '#80ff80', fontWeight: 700 }}>▸ SECTOR HEATMAP · S&P 500</span>
+        <span style={{ fontSize: 10, letterSpacing: 2.5, color: '#f1d78e', fontWeight: 700 }}>▸ SECTOR HEATMAP · S&P 500</span>
         <span style={{
           fontSize: 8, letterSpacing: 2, padding: '2px 8px',
-          background: live ? 'rgba(0, 255, 65, 0.15)' : 'rgba(255, 170, 0, 0.15)',
-          border: live ? '1px solid rgba(0, 255, 65, 0.4)' : '1px solid rgba(255, 170, 0, 0.4)',
-          color: live ? '#a0ffa0' : '#ffd080',
+          background: live ? 'rgba(227,174,28, 0.15)' : 'rgba(255, 170, 0, 0.15)',
+          border: live ? '1px solid rgba(227,174,28, 0.4)' : '1px solid rgba(255, 170, 0, 0.4)',
+          color: live ? '#f4dfa4' : '#ffd080',
         }}>{live ? 'SPDR LIVE' : 'WAIT'}</span>
       </div>
 
@@ -61,15 +61,15 @@ export default function SectorHeat() {
         gap: 4, minHeight: 170,
       }}>
         {sectors.length === 0 ? (
-          <div style={{ gridColumn: '1 / -1', textAlign: 'center', color: 'rgba(0,255,65,0.4)', fontSize: 10, padding: 20 }}>
+          <div style={{ gridColumn: '1 / -1', textAlign: 'center', color: 'rgba(227,174,28,0.4)', fontSize: 10, padding: 20 }}>
             fetching sector ETFs…
           </div>
         ) : sectors.map(s => <SectorTile key={s.symbol} s={s} />)}
       </div>
 
       <div style={{
-        padding: '4px 12px', borderTop: '1px solid rgba(0, 255, 65, 0.15)',
-        fontSize: 8, letterSpacing: 2, color: 'rgba(0, 255, 65, 0.5)',
+        padding: '4px 12px', borderTop: '1px solid rgba(227,174,28, 0.15)',
+        fontSize: 8, letterSpacing: 2, color: 'rgba(227,174,28, 0.5)',
         display: 'flex', justifyContent: 'space-between',
       }}>
         <span>XLK XLC XLY XLP XLE XLF XLV XLI XLB XLU XLRE</span>
@@ -84,12 +84,12 @@ function SectorTile({ s }: { s: Sector }) {
   // Heat intensity 0..1 based on |%|, cap at ~4%
   const intensity = Math.min(1, Math.abs(s.changePct) / 4)
   const bg = up
-    ? `rgba(0, 255, 65, ${0.08 + intensity * 0.25})`
+    ? `rgba(227,174,28, ${0.08 + intensity * 0.25})`
     : `rgba(255, 85, 85, ${0.08 + intensity * 0.25})`
   const border = up
-    ? `rgba(0, 255, 65, ${0.3 + intensity * 0.4})`
+    ? `rgba(227,174,28, ${0.3 + intensity * 0.4})`
     : `rgba(255, 85, 85, ${0.3 + intensity * 0.4})`
-  const color = up ? '#00ff41' : '#ff6060'
+  const color = up ? '#e3ae1c' : '#ff6060'
   return (
     <div style={{
       background: bg,
@@ -97,10 +97,10 @@ function SectorTile({ s }: { s: Sector }) {
       padding: '8px 10px',
       display: 'flex', flexDirection: 'column', gap: 3,
     }}>
-      <div style={{ fontSize: 9, letterSpacing: 1.5, color: 'rgba(224, 255, 224, 0.75)' }}>
+      <div style={{ fontSize: 9, letterSpacing: 1.5, color: 'rgba(244,223,164, 0.75)' }}>
         {s.symbol}
       </div>
-      <div style={{ fontSize: 9, color: 'rgba(160, 255, 160, 0.6)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+      <div style={{ fontSize: 9, color: 'rgba(244,223,164, 0.6)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
         {s.name}
       </div>
       <div style={{ fontSize: 13, color, fontWeight: 700 }}>

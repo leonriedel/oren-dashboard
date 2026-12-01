@@ -28,7 +28,7 @@ export default function LiveSourcesPanel({ sources, grandTotal }: Props) {
         : 'offline',
       daily: sources.ibkr.dailyPnl_eur,
       available: sources.ibkr.available,
-      color: '#5db8ff',
+      color: '#edcb6f',
     },
     {
       key: 'edgar',
@@ -67,21 +67,21 @@ export default function LiveSourcesPanel({ sources, grandTotal }: Props) {
 
   return (
     <div style={{
-      background: 'rgba(0,10,25,0.5)',
-      border: '1px solid rgba(80,180,255,0.12)',
+      background: 'rgba(1,38,23,0.5)',
+      border: '1px solid rgba(236,199,99,0.12)',
       borderRadius: 4,
       fontFamily: 'Space Mono, monospace',
     }}>
       <div style={{
         padding: '10px 14px',
-        borderBottom: '1px solid rgba(80,180,255,0.08)',
+        borderBottom: '1px solid rgba(236,199,99,0.08)',
         display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-        background: 'rgba(80,180,255,0.04)',
+        background: 'rgba(236,199,99,0.04)',
       }}>
-        <span style={{ fontSize: 10, letterSpacing: 3, color: '#7ea6d5', fontWeight: 700 }}>
+        <span style={{ fontSize: 10, letterSpacing: 3, color: '#cbb988', fontWeight: 700 }}>
           ▸ LIVE SOURCES · AUTO-PULL
         </span>
-        <span style={{ fontSize: 10, color: 'rgba(126,166,213,0.6)' }}>
+        <span style={{ fontSize: 10, color: 'rgba(203,185,136,0.6)' }}>
           Total: {fmt(sources.total)} · {pct(sources.total)}% of NAV
         </span>
       </div>
@@ -94,28 +94,28 @@ export default function LiveSourcesPanel({ sources, grandTotal }: Props) {
             gridTemplateColumns: '140px 1fr 110px 100px 60px',
             gap: 12, alignItems: 'center',
             padding: '10px 14px',
-            borderBottom: '1px solid rgba(80,180,255,0.04)',
+            borderBottom: '1px solid rgba(236,199,99,0.04)',
             fontSize: 11,
             opacity: r.available ? 1 : 0.4,
           }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span style={{
                 width: 6, height: 6, borderRadius: '50%',
-                background: r.available ? r.color : 'rgba(126,166,213,0.3)',
+                background: r.available ? r.color : 'rgba(203,185,136,0.3)',
                 boxShadow: r.available ? `0 0 4px ${r.color}` : 'none',
               }} />
               <span style={{ color: r.color, fontWeight: 700, letterSpacing: 1.5, fontSize: 10 }}>
                 {r.label}
               </span>
             </span>
-            <span style={{ color: 'rgba(126,166,213,0.7)', fontSize: 10 }}>{r.sub}</span>
-            <span style={{ textAlign: 'right', color: '#d8e9ff', fontWeight: 700 }}>
+            <span style={{ color: 'rgba(203,185,136,0.7)', fontSize: 10 }}>{r.sub}</span>
+            <span style={{ textAlign: 'right', color: '#f4dfa4', fontWeight: 700 }}>
               {fmt(r.value)}
             </span>
             <span style={{ textAlign: 'right', color: col(r.daily), fontSize: 10 }}>
               {r.daily !== 0 ? `${sign(r.daily)}€${Math.abs(r.daily).toFixed(0)} today` : ''}
             </span>
-            <span style={{ textAlign: 'right', color: 'rgba(126,166,213,0.55)', fontSize: 10 }}>
+            <span style={{ textAlign: 'right', color: 'rgba(203,185,136,0.55)', fontSize: 10 }}>
               {pct(r.value)}%
             </span>
           </div>

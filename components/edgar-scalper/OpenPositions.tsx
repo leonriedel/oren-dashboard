@@ -32,33 +32,33 @@ export default function OpenPositions() {
   return (
     <div style={{
       background: 'rgba(0, 10, 5, 0.78)',
-      border: '1px solid rgba(0, 255, 65, 0.28)',
+      border: '1px solid rgba(227,174,28, 0.28)',
       borderRadius: 2,
       fontFamily: '"Space Mono", monospace',
-      color: '#00ff41',
+      color: '#e3ae1c',
     }}>
       <div style={{
         display: 'flex', justifyContent: 'space-between',
         padding: '8px 12px',
-        borderBottom: '1px solid rgba(0, 255, 65, 0.28)',
-        background: 'rgba(0, 255, 65, 0.08)',
+        borderBottom: '1px solid rgba(227,174,28, 0.28)',
+        background: 'rgba(227,174,28, 0.08)',
       }}>
-        <span style={{ fontSize: 10, letterSpacing: 2.5, color: '#80ff80', fontWeight: 700 }}>
+        <span style={{ fontSize: 10, letterSpacing: 2.5, color: '#f1d78e', fontWeight: 700 }}>
           ▸ OPEN POSITIONS
         </span>
-        <span style={{ fontSize: 9, letterSpacing: 2, color: 'rgba(0,255,65,0.5)' }}>
+        <span style={{ fontSize: 9, letterSpacing: 2, color: 'rgba(227,174,28,0.5)' }}>
           {positions.length}
         </span>
       </div>
 
       <div style={{ padding: '2px 0' }}>
         {loading && (
-          <div style={{ padding: 16, textAlign: 'center', color: 'rgba(0,255,65,0.4)', fontSize: 10 }}>
+          <div style={{ padding: 16, textAlign: 'center', color: 'rgba(227,174,28,0.4)', fontSize: 10 }}>
             loading…
           </div>
         )}
         {!loading && positions.length === 0 && (
-          <div style={{ padding: 16, textAlign: 'center', color: 'rgba(0,255,65,0.4)', fontSize: 10 }}>
+          <div style={{ padding: 16, textAlign: 'center', color: 'rgba(227,174,28,0.4)', fontSize: 10 }}>
             flat · no open positions
           </div>
         )}
@@ -70,17 +70,17 @@ export default function OpenPositions() {
               gridTemplateColumns: '80px 60px 70px 1fr 50px',
               gap: 8,
               padding: '6px 12px',
-              borderBottom: '1px solid rgba(0,255,65,0.06)',
+              borderBottom: '1px solid rgba(227,174,28,0.06)',
               fontSize: 10,
               alignItems: 'center',
             }}>
-              <span style={{ color: '#a0ffa0', fontWeight: 700 }}>{p.symbol}</span>
-              <span style={{ color: long ? '#00ff41' : '#ff5555', fontWeight: 700 }}>{p.side}</span>
-              <span style={{ color: 'rgba(224,255,224,0.7)' }}>{p.size} u</span>
-              <span style={{ color: 'rgba(0,255,65,0.6)', fontSize: 9 }}>
+              <span style={{ color: '#f4dfa4', fontWeight: 700 }}>{p.symbol}</span>
+              <span style={{ color: long ? '#e3ae1c' : '#ff5555', fontWeight: 700 }}>{p.side}</span>
+              <span style={{ color: 'rgba(244,223,164,0.7)' }}>{p.size} u</span>
+              <span style={{ color: 'rgba(227,174,28,0.6)', fontSize: 9 }}>
                 E {p.entry.toFixed(5)} · SL {p.sl?.toFixed(5) || '—'} · TP {p.tp?.toFixed(5) || '—'}
               </span>
-              <span style={{ textAlign: 'right', fontSize: 8, color: p.dry_run ? '#ffd080' : '#00ff41' }}>
+              <span style={{ textAlign: 'right', fontSize: 8, color: p.dry_run ? '#ffd080' : '#e3ae1c' }}>
                 {p.dry_run ? 'SIM' : 'LIVE'}
               </span>
             </div>

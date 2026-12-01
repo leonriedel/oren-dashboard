@@ -41,32 +41,32 @@ export default function EquityTrend({ currentTotal }: { currentTotal: number }) 
 
   return (
     <div style={{
-      background: 'rgba(0,10,25,0.5)',
-      border: '1px solid rgba(80,180,255,0.12)',
+      background: 'rgba(1,38,23,0.5)',
+      border: '1px solid rgba(236,199,99,0.12)',
       borderRadius: 4,
       fontFamily: 'Space Mono, monospace',
     }}>
       <div style={{
         padding: '10px 14px',
-        borderBottom: '1px solid rgba(80,180,255,0.08)',
+        borderBottom: '1px solid rgba(236,199,99,0.08)',
         display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-        background: 'rgba(80,180,255,0.04)',
+        background: 'rgba(236,199,99,0.04)',
       }}>
-        <span style={{ fontSize: 10, letterSpacing: 3, color: '#7ea6d5', fontWeight: 700 }}>
+        <span style={{ fontSize: 10, letterSpacing: 3, color: '#cbb988', fontWeight: 700 }}>
           ▸ EQUITY TREND · 90D
         </span>
-        <span style={{ fontSize: 10, color: 'rgba(126,166,213,0.6)' }}>
+        <span style={{ fontSize: 10, color: 'rgba(203,185,136,0.6)' }}>
           {augmented.length} snapshots
         </span>
       </div>
 
       <div style={{ padding: 16 }}>
         {loading ? (
-          <div style={{ textAlign: 'center', padding: 40, color: 'rgba(126,166,213,0.5)', fontSize: 10 }}>
+          <div style={{ textAlign: 'center', padding: 40, color: 'rgba(203,185,136,0.5)', fontSize: 10 }}>
             loading snapshots…
           </div>
         ) : augmented.length < 2 ? (
-          <div style={{ textAlign: 'center', padding: 40, color: 'rgba(126,166,213,0.5)', fontSize: 10 }}>
+          <div style={{ textAlign: 'center', padding: 40, color: 'rgba(203,185,136,0.5)', fontSize: 10 }}>
             noch nicht genug snapshots · sammelt sich täglich an
           </div>
         ) : (
@@ -104,10 +104,10 @@ export default function EquityTrend({ currentTotal }: { currentTotal: number }) 
               />
 
               {/* min/max labels */}
-              <text x={6} y={14} fill="rgba(126,166,213,0.55)" fontSize={10}>
+              <text x={6} y={14} fill="rgba(203,185,136,0.55)" fontSize={10}>
                 €{max.toLocaleString('en-US', { maximumFractionDigits: 0 })}
               </text>
-              <text x={6} y={H - 6} fill="rgba(126,166,213,0.55)" fontSize={10}>
+              <text x={6} y={H - 6} fill="rgba(203,185,136,0.55)" fontSize={10}>
                 €{min.toLocaleString('en-US', { maximumFractionDigits: 0 })}
               </text>
             </svg>
@@ -117,13 +117,13 @@ export default function EquityTrend({ currentTotal }: { currentTotal: number }) 
               display: 'flex', justifyContent: 'space-between', alignItems: 'center',
               fontSize: 11,
             }}>
-              <span style={{ color: 'rgba(126,166,213,0.6)' }}>
+              <span style={{ color: 'rgba(203,185,136,0.6)' }}>
                 {first && new Date(first.ts).toLocaleDateString()}
               </span>
               <span style={{ color: up ? '#34d399' : '#f87171', fontWeight: 700 }}>
                 {up ? '+' : ''}€{delta.toLocaleString('en-US', { maximumFractionDigits: 0 })} · {up ? '+' : ''}{deltaPct.toFixed(2)}%
               </span>
-              <span style={{ color: 'rgba(126,166,213,0.6)' }}>
+              <span style={{ color: 'rgba(203,185,136,0.6)' }}>
                 {last && new Date(last.ts).toLocaleDateString()}
               </span>
             </div>

@@ -11,18 +11,18 @@ export default function CalendarPage() {
   const src = `https://calendar.google.com/calendar/embed?src=${encodeURIComponent(email)}&ctz=Asia%2FMakassar&mode=WEEK&bgcolor=%23000000&color=%2380c0ff&showTitle=0&showPrint=0&showCalendars=0&showTz=1`
 
   return (
-    <div style={{ minHeight: '100vh', background: '#000', color: '#d0e5ff', padding: isMobile ? '12px 10px' : '20px 28px', fontFamily: 'Space Mono, monospace' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18, paddingBottom: 14, borderBottom: '1px solid rgba(80,180,255,0.15)' }}>
+    <div style={{ minHeight: '100vh', background: '#000', color: '#f4dfa4', padding: isMobile ? '12px 10px' : '20px 28px', fontFamily: 'Space Mono, monospace' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18, paddingBottom: 14, borderBottom: '1px solid rgba(236,199,99,0.15)' }}>
         <div>
-          <div style={{ fontSize: 10, letterSpacing: 3, color: '#80c0ff', marginBottom: 4 }}>◉ CALENDAR</div>
+          <div style={{ fontSize: 10, letterSpacing: 3, color: '#f1d78e', marginBottom: 4 }}>◉ CALENDAR</div>
           <div style={{ fontSize: 18, letterSpacing: 1, color: '#f5f5f5', fontFamily: 'Inter, sans-serif', fontWeight: 300 }}>Google Calendar · Live Sync</div>
         </div>
         <button
           onClick={() => router.push('/dashboard')}
           style={{
-            background: 'rgba(10,20,35,0.6)',
-            border: '1px solid rgba(80,180,255,0.2)',
-            color: '#80c0ff',
+            background: 'rgba(10,56,38,0.6)',
+            border: '1px solid rgba(236,199,99,0.2)',
+            color: '#f1d78e',
             padding: '8px 16px',
             fontFamily: 'inherit',
             fontSize: 10,
@@ -35,7 +35,7 @@ export default function CalendarPage() {
         </button>
       </div>
 
-      <div style={{ background: 'rgba(5,10,18,0.75)', border: '1px solid rgba(80,180,255,0.15)', borderRadius: 8, padding: 2, overflow: 'hidden' }}>
+      <div style={{ background: 'rgba(5,31,21,0.75)', border: '1px solid rgba(236,199,99,0.15)', borderRadius: 8, padding: 2, overflow: 'hidden' }}>
         <iframe
           src={src}
           style={{ border: 0, width: '100%', height: isMobile ? 'calc(100vh - 160px)' : 'calc(100vh - 140px)', background: '#000', borderRadius: 6 }}
@@ -43,7 +43,7 @@ export default function CalendarPage() {
         />
       </div>
 
-      <div style={{ marginTop: 10, fontSize: 9, letterSpacing: 1.5, color: 'rgba(128,192,255,0.4)', textAlign: 'center' }}>
+      <div style={{ marginTop: 10, fontSize: 9, letterSpacing: 1.5, color: 'rgba(241,215,142,0.4)', textAlign: 'center' }}>
         Oren can create events via chat · Changes here write back to Google Calendar
       </div>
     </div>

@@ -101,9 +101,9 @@ export default function TalkToOren(props: any) {
       // Central orb glow
       const orbRadius = 50 + Math.sin(pulse * 1.2) * 4 * stateMultiplier
       const gradient = ctx.createRadialGradient(cx(), cy(), 0, cx(), cy(), orbRadius * 3.5)
-      gradient.addColorStop(0, `rgba(120, 180, 255, ${0.45 + intensityBoost * 0.2})`)
-      gradient.addColorStop(0.3, `rgba(80, 140, 240, ${0.25 + intensityBoost * 0.15})`)
-      gradient.addColorStop(0.6, 'rgba(60, 100, 200, 0.08)')
+      gradient.addColorStop(0, `rgba(240,212,135, ${0.45 + intensityBoost * 0.2})`)
+      gradient.addColorStop(0.3, `rgba(222,189,98, ${0.25 + intensityBoost * 0.15})`)
+      gradient.addColorStop(0.6, 'rgba(185,155,75, 0.08)')
       gradient.addColorStop(1, 'rgba(0,0,0,0)')
       ctx.fillStyle = gradient
       ctx.beginPath()
@@ -112,9 +112,9 @@ export default function TalkToOren(props: any) {
 
       // Inner core
       const coreGrad = ctx.createRadialGradient(cx(), cy(), 0, cx(), cy(), orbRadius)
-      coreGrad.addColorStop(0, `rgba(200, 230, 255, ${0.9 + intensityBoost * 0.1})`)
-      coreGrad.addColorStop(0.5, `rgba(100, 160, 255, ${0.6 + intensityBoost * 0.2})`)
-      coreGrad.addColorStop(1, 'rgba(40, 80, 180, 0.2)')
+      coreGrad.addColorStop(0, `rgba(244,223,164, ${0.9 + intensityBoost * 0.1})`)
+      coreGrad.addColorStop(0.5, `rgba(238,206,117, ${0.6 + intensityBoost * 0.2})`)
+      coreGrad.addColorStop(1, 'rgba(165,135,55, 0.2)')
       ctx.fillStyle = coreGrad
       ctx.beginPath()
       ctx.arc(cx(), cy(), orbRadius, 0, Math.PI * 2)
@@ -129,14 +129,14 @@ export default function TalkToOren(props: any) {
         const y = cy() + Math.sin(p.angle) * r * 0.6 // ellipse
 
         const alpha = p.opacity * (0.7 + Math.sin(pulse + p.angle) * 0.3) * (1 + intensityBoost * 0.3)
-        ctx.fillStyle = `rgba(150, 200, 255, ${Math.min(1, alpha)})`
+        ctx.fillStyle = `rgba(243,222,162, ${Math.min(1, alpha)})`
         ctx.beginPath()
         ctx.arc(x, y, p.size * (1 + intensityBoost * 0.4), 0, Math.PI * 2)
         ctx.fill()
 
         // glow trail for some particles
         if (p.size > 1.5) {
-          ctx.fillStyle = `rgba(180, 220, 255, ${alpha * 0.15})`
+          ctx.fillStyle = `rgba(244,223,164, ${alpha * 0.15})`
           ctx.beginPath()
           ctx.arc(x, y, p.size * 4, 0, Math.PI * 2)
           ctx.fill()
@@ -299,8 +299,8 @@ export default function TalkToOren(props: any) {
   return (
     <div style={{
       minHeight: '100vh',
-      background: 'radial-gradient(ellipse at center, #0a1530 0%, #050810 70%, #000 100%)',
-      color: '#e0e8ff',
+      background: 'radial-gradient(ellipse at center, #0d4730 0%, #051c13 70%, #000 100%)',
+      color: '#f4dfa4',
       position: 'relative',
       overflow: 'hidden',
       fontFamily: 'DM Sans, system-ui, sans-serif'
@@ -319,15 +319,15 @@ export default function TalkToOren(props: any) {
         alignItems: 'center',
         padding: '20px 24px'
       }}>
-        <div style={{ fontSize: '14px', letterSpacing: '0.3em', color: '#7a9fdc', fontFamily: 'Space Mono, monospace' }}>
+        <div style={{ fontSize: '14px', letterSpacing: '0.3em', color: '#d1bd85', fontFamily: 'Space Mono, monospace' }}>
           OREN
         </div>
         <button
           onClick={() => props.onBack && props.onBack()}
           style={{
-            background: 'rgba(120,180,255,0.08)',
-            border: '1px solid rgba(120,180,255,0.2)',
-            color: '#a0c0ff',
+            background: 'rgba(240,212,135,0.08)',
+            border: '1px solid rgba(240,212,135,0.2)',
+            color: '#f4dfa4',
             padding: '8px 14px',
             borderRadius: '999px',
             fontSize: '12px',
@@ -355,7 +355,7 @@ export default function TalkToOren(props: any) {
           marginTop: '40px',
           fontSize: '12px',
           letterSpacing: '0.4em',
-          color: '#5a7ab5',
+          color: '#b59d5a',
           fontFamily: 'Space Mono, monospace',
           textTransform: 'uppercase'
         }}>
@@ -387,23 +387,23 @@ export default function TalkToOren(props: any) {
                 padding: '12px 16px',
                 borderRadius: '16px',
                 background: m.role === 'user'
-                  ? 'rgba(120,180,255,0.15)'
-                  : 'rgba(20,30,60,0.6)',
+                  ? 'rgba(240,212,135,0.15)'
+                  : 'rgba(17,96,64,0.6)',
                 border: m.role === 'user'
-                  ? '1px solid rgba(120,180,255,0.3)'
-                  : '1px solid rgba(120,180,255,0.15)',
+                  ? '1px solid rgba(240,212,135,0.3)'
+                  : '1px solid rgba(240,212,135,0.15)',
                 backdropFilter: 'blur(20px)',
                 fontSize: '14px',
                 lineHeight: 1.55,
                 whiteSpace: 'pre-wrap',
-                color: '#dde7ff'
+                color: '#f4dfa4'
               }}>
                 {m.content}
                 {m.executedActions && m.executedActions.length > 0 && (
                   <div style={{
                     marginTop: '10px',
                     paddingTop: '10px',
-                    borderTop: '1px solid rgba(120,180,255,0.2)',
+                    borderTop: '1px solid rgba(240,212,135,0.2)',
                     fontSize: '12px',
                     color: '#7dd3a0',
                     fontFamily: 'Space Mono, monospace'
@@ -429,11 +429,11 @@ export default function TalkToOren(props: any) {
         display: 'flex',
         gap: '10px',
         padding: '10px',
-        background: 'rgba(15,25,50,0.7)',
-        border: '1px solid rgba(120,180,255,0.2)',
+        background: 'rgba(14,79,53,0.7)',
+        border: '1px solid rgba(240,212,135,0.2)',
         borderRadius: '999px',
         backdropFilter: 'blur(24px)',
-        boxShadow: '0 8px 40px rgba(0,30,80,0.5)'
+        boxShadow: '0 8px 40px rgba(3,110,67,0.5)'
       }}>
         <input
           value={input}
@@ -445,7 +445,7 @@ export default function TalkToOren(props: any) {
             background: 'transparent',
             border: 'none',
             outline: 'none',
-            color: '#e0e8ff',
+            color: '#f4dfa4',
             fontSize: '15px',
             padding: '8px 14px',
             fontFamily: 'inherit'
@@ -454,9 +454,9 @@ export default function TalkToOren(props: any) {
         <button
           onClick={toggleListen}
           style={{
-            background: listening ? 'rgba(255,100,100,0.25)' : 'rgba(120,180,255,0.15)',
-            border: listening ? '1px solid rgba(255,100,100,0.5)' : '1px solid rgba(120,180,255,0.3)',
-            color: listening ? '#ff8080' : '#a0c0ff',
+            background: listening ? 'rgba(255,100,100,0.25)' : 'rgba(240,212,135,0.15)',
+            border: listening ? '1px solid rgba(255,100,100,0.5)' : '1px solid rgba(240,212,135,0.3)',
+            color: listening ? '#ff8080' : '#f4dfa4',
             width: '40px',
             height: '40px',
             borderRadius: '50%',
@@ -477,7 +477,7 @@ export default function TalkToOren(props: any) {
           onClick={() => sendMessage(input)}
           disabled={loading || !input.trim()}
           style={{
-            background: loading || !input.trim() ? 'rgba(120,180,255,0.1)' : 'linear-gradient(135deg, #6090ff, #a060ff)',
+            background: loading || !input.trim() ? 'rgba(240,212,135,0.1)' : 'linear-gradient(135deg, #eecc71, #a060ff)',
             border: 'none',
             color: '#fff',
             width: '40px',

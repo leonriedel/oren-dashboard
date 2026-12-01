@@ -21,8 +21,8 @@ export default function ModuleLayout({ onBack, icon, title, titleColor, sub, ico
       {!calm && <HUDBackground />}
       <div style={{
         minHeight: '100vh',
-        background: 'radial-gradient(ellipse at center, #051022 0%, #020610 60%, #000 100%)',
-        color: '#bfdbfe',
+        background: 'radial-gradient(ellipse at center, #073221 0%, #031a11 60%, #000 100%)',
+        color: '#f3dea5',
         fontFamily: 'DM Sans, system-ui, sans-serif',
         position: 'relative',
         overflow: 'hidden',
@@ -30,7 +30,7 @@ export default function ModuleLayout({ onBack, icon, title, titleColor, sub, ico
         {/* tactical grid */}
         {!calm && <div style={{
           position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 1, opacity: 0.4,
-          backgroundImage: `linear-gradient(rgba(80,180,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(80,180,255,0.035) 1px, transparent 1px)`,
+          backgroundImage: `linear-gradient(rgba(236,199,99,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(236,199,99,0.035) 1px, transparent 1px)`,
           backgroundSize: '48px 48px',
         }} />}
 
@@ -38,8 +38,8 @@ export default function ModuleLayout({ onBack, icon, title, titleColor, sub, ico
         <div style={{
           position: 'sticky', top: 0, zIndex: 20,
           backdropFilter: 'blur(14px)',
-          background: 'linear-gradient(180deg, rgba(0,8,24,0.92) 0%, rgba(0,8,24,0.4) 100%)',
-          borderBottom: '1px solid rgba(80,180,255,0.12)',
+          background: 'linear-gradient(180deg, rgba(1,37,22,0.92) 0%, rgba(1,37,22,0.4) 100%)',
+          borderBottom: '1px solid rgba(236,199,99,0.12)',
           padding: '16px clamp(14px, 4vw, 40px)',
         }}>
           <div style={{
@@ -48,10 +48,10 @@ export default function ModuleLayout({ onBack, icon, title, titleColor, sub, ico
           }}>
             <button onClick={onBack} style={{
               width: 36, height: 36, borderRadius: 3,
-              background: 'rgba(20,40,80,0.55)',
-              border: '1px solid rgba(80,180,255,0.28)',
+              background: 'rgba(21,119,80,0.55)',
+              border: '1px solid rgba(236,199,99,0.28)',
               cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
-              color: '#a0d0ff', fontSize: 18, flexShrink: 0,
+              color: '#f4dfa4', fontSize: 18, flexShrink: 0,
               fontFamily: 'Space Mono, monospace',
             }}>‹</button>
 
@@ -72,7 +72,7 @@ export default function ModuleLayout({ onBack, icon, title, titleColor, sub, ico
               }}>{title}</div>
               <div style={{
                 fontFamily: 'Space Mono, monospace', fontSize: 9.5, letterSpacing: 3,
-                color: 'rgba(120,180,230,0.55)', textTransform: 'uppercase', marginTop: 2,
+                color: 'rgba(218,195,132,0.55)', textTransform: 'uppercase', marginTop: 2,
               }}>{sub}</div>
             </div>
 

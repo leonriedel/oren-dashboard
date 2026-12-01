@@ -27,7 +27,7 @@ type Block = {
   updated_by?: string | null
 }
 
-const PRESET_COLORS = ['#80c0ff', '#34d399', '#fbbf24', '#f97316', '#a78bfa', '#ff6b6b', '#38bdf8']
+const PRESET_COLORS = ['#f1d78e', '#34d399', '#fbbf24', '#f97316', '#a78bfa', '#ff6b6b', '#e3bb4d']
 const PRESET_EMOJIS = ['📋','💡','🎯','🚀','📊','✍️','🌱','🧠','📅','🛠','🏝','🏡','🎨']
 
 export default function ThinkSpace({ onBack }: any) {
@@ -95,10 +95,10 @@ export default function ThinkSpace({ onBack }: any) {
 
   // ─── BOARDS GRID ──────────────────────────────────────────────
   return (
-    <div style={{ minHeight:'100vh', background:'#000', color:'#d0e5ff', padding: isMobile ? '14px 14px 80px' : '20px 28px', fontFamily:'Space Mono, monospace' }}>
-      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:22, paddingBottom:14, borderBottom:'1px solid rgba(80,180,255,0.15)' }}>
+    <div style={{ minHeight:'100vh', background:'#000', color:'#f4dfa4', padding: isMobile ? '14px 14px 80px' : '20px 28px', fontFamily:'Space Mono, monospace' }}>
+      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:22, paddingBottom:14, borderBottom:'1px solid rgba(236,199,99,0.15)' }}>
         <div>
-          <div style={{ fontSize:10, letterSpacing:3, color:'#80c0ff', marginBottom:4 }}>◇ THINKSPACE</div>
+          <div style={{ fontSize:10, letterSpacing:3, color:'#f1d78e', marginBottom:4 }}>◇ THINKSPACE</div>
           <div style={{ fontSize:18, letterSpacing:1, color:'#f5f5f5', fontFamily:'Inter, sans-serif', fontWeight:300 }}>Shared Notes & Boards</div>
         </div>
         <div style={{ display:'flex', gap:10 }}>
@@ -110,9 +110,9 @@ export default function ThinkSpace({ onBack }: any) {
       {showNew && <NewBoardForm onCancel={() => setShowNew(false)} onCreate={createBoard} />}
 
       {loading ? (
-        <div style={{ fontSize:11, color:'rgba(128,192,255,0.4)', textAlign:'center', padding:40 }}>Loading boards...</div>
+        <div style={{ fontSize:11, color:'rgba(241,215,142,0.4)', textAlign:'center', padding:40 }}>Loading boards...</div>
       ) : boards.length === 0 && !showNew ? (
-        <div style={{ textAlign:'center', padding:60, color:'rgba(128,192,255,0.5)', border:'1px dashed rgba(80,180,255,0.2)', borderRadius:8 }}>
+        <div style={{ textAlign:'center', padding:60, color:'rgba(241,215,142,0.5)', border:'1px dashed rgba(236,199,99,0.2)', borderRadius:8 }}>
           <div style={{ fontSize:14, marginBottom:8 }}>No boards yet</div>
           <div style={{ fontSize:11, letterSpacing:1 }}>Click "+ NEW BOARD" to start</div>
         </div>
@@ -139,8 +139,8 @@ function BoardTile({ board, onOpen, onDelete }: any) {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{
-        background: hovered ? 'rgba(15,30,55,0.75)' : 'rgba(8,20,48,0.55)',
-        border: '1px solid rgba(80,180,255,0.18)',
+        background: hovered ? 'rgba(15,85,57,0.75)' : 'rgba(12,69,46,0.55)',
+        border: '1px solid rgba(236,199,99,0.18)',
         borderLeft: `3px solid ${board.color}`,
         borderRadius: 6, padding:'18px 16px',
         cursor:'pointer', transition:'all 0.2s ease',
@@ -166,7 +166,7 @@ function BoardTile({ board, onOpen, onDelete }: any) {
         }}>{board.title}{isMikha(board.created_by) && <MBadge />}</div>
       </div>
       <div style={{
-        marginTop:14, fontSize:9, letterSpacing:1.5, color:'rgba(128,192,255,0.45)',
+        marginTop:14, fontSize:9, letterSpacing:1.5, color:'rgba(241,215,142,0.45)',
         display:'flex', justifyContent:'space-between',
       }}>
         <span>{board.blockCount || 0} ITEMS{board.mikhaCount ? <span style={{ color: '#ff5fb7', marginLeft: 8 }}>● M {board.mikhaCount}</span> : null}</span>
@@ -183,11 +183,11 @@ function BoardTile({ board, onOpen, onDelete }: any) {
 function NewBoardForm({ onCancel, onCreate }: any) {
   const [title, setTitle] = useState('')
   const [emoji, setEmoji] = useState('📋')
-  const [color, setColor] = useState('#80c0ff')
+  const [color, setColor] = useState('#f1d78e')
 
   return (
-    <div style={{ background:'rgba(10,20,35,0.7)', border:'1px solid rgba(80,180,255,0.3)', borderRadius:8, padding:18, marginBottom:18 }}>
-      <div style={{ fontSize:10, letterSpacing:2.5, color:'#80c0ff', marginBottom:14 }}>◇ NEW BOARD</div>
+    <div style={{ background:'rgba(10,56,38,0.7)', border:'1px solid rgba(236,199,99,0.3)', borderRadius:8, padding:18, marginBottom:18 }}>
+      <div style={{ fontSize:10, letterSpacing:2.5, color:'#f1d78e', marginBottom:14 }}>◇ NEW BOARD</div>
 
       <input
         value={title}
@@ -195,7 +195,7 @@ function NewBoardForm({ onCancel, onCreate }: any) {
         placeholder="Board title (e.g. Content Ideas, Q4 Planning, Design Notes)"
         autoFocus
         style={{
-          width:'100%', background:'rgba(0,0,0,0.5)', border:'1px solid rgba(80,180,255,0.2)',
+          width:'100%', background:'rgba(0,0,0,0.5)', border:'1px solid rgba(236,199,99,0.2)',
           borderRadius:4, padding:'10px 12px', color:'#f5f5f5', fontFamily:'Inter, sans-serif',
           fontSize:15, outline:'none', boxSizing:'border-box', marginBottom:14,
         }}
@@ -204,8 +204,8 @@ function NewBoardForm({ onCancel, onCreate }: any) {
       <div style={{ display:'flex', gap:6, flexWrap:'wrap', marginBottom:14 }}>
         {PRESET_EMOJIS.map(e => (
           <button key={e} onClick={() => setEmoji(e)} style={{
-            background: emoji === e ? 'rgba(128,192,255,0.2)' : 'rgba(0,0,0,0.3)',
-            border: emoji === e ? '1px solid rgba(128,192,255,0.6)' : '1px solid rgba(80,180,255,0.15)',
+            background: emoji === e ? 'rgba(241,215,142,0.2)' : 'rgba(0,0,0,0.3)',
+            border: emoji === e ? '1px solid rgba(241,215,142,0.6)' : '1px solid rgba(236,199,99,0.15)',
             borderRadius:4, padding:'8px 10px', cursor:'pointer', fontSize:16,
           }}>{e}</button>
         ))}
@@ -240,7 +240,7 @@ const btnPrimary: any = {
   fontSize:10, letterSpacing:2, cursor:'pointer', borderRadius:4, fontWeight:700,
 }
 const btnGhost: any = {
-  background:'transparent', border:'1px solid rgba(80,180,255,0.3)',
-  color:'rgba(128,192,255,0.85)', padding:'8px 14px', fontFamily:'Space Mono, monospace',
+  background:'transparent', border:'1px solid rgba(236,199,99,0.3)',
+  color:'rgba(241,215,142,0.85)', padding:'8px 14px', fontFamily:'Space Mono, monospace',
   fontSize:10, letterSpacing:2, cursor:'pointer', borderRadius:4,
 }

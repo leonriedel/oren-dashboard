@@ -1,16 +1,16 @@
 :root {
-  --bg: #020610;
-  --bg2: #051022;
-  --bg3: #081632;
-  --card: rgba(8,20,48,0.55);
-  --card2: rgba(20,40,80,0.45);
-  --border: rgba(80,180,255,0.14);
-  --border2: rgba(80,180,255,0.28);
-  --text: #d8eaff;
-  --muted: #5a80b5;
-  --muted2: #7ea6d5;
-  --cyan: #80c0ff;
-  --cyan2: #60a5fa;
+  --bg: #031a11;
+  --bg2: #073221;
+  --bg3: #0c4830;
+  --card: rgba(12,69,46,0.55);
+  --card2: rgba(21,119,80,0.45);
+  --border: rgba(236,199,99,0.14);
+  --border2: rgba(236,199,99,0.28);
+  --text: #f4dfa4;
+  --muted: #b59d5a;
+  --muted2: #cbb988;
+  --cyan: #f1d78e;
+  --cyan2: #e9c971;
   --green: #34d399;
   --amber: #fbbf24;
   --red: #f87171;
@@ -24,7 +24,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  background: radial-gradient(ellipse at center, #051022 0%, #020610 60%, #000 100%);
+  background: radial-gradient(ellipse at center, #073221 0%, #031a11 60%, #000 100%);
   color: var(--text);
   font-family: var(--sans);
   min-height: 100vh;
@@ -33,15 +33,15 @@ body {
 
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: rgba(0,0,0,0.3); }
-::-webkit-scrollbar-thumb { background: rgba(80,180,255,0.25); border-radius: 2px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(80,180,255,0.45); }
+::-webkit-scrollbar-thumb { background: rgba(236,199,99,0.25); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(236,199,99,0.45); }
 
 input, textarea, select {
   font-family: var(--sans);
 }
 
 input::placeholder, textarea::placeholder {
-  color: rgba(120,180,230,0.4);
+  color: rgba(218,195,132,0.4);
 }
 
 @keyframes pulse {

@@ -14,7 +14,7 @@ type Props = {
 }
 
 const BUCKET_META = {
-  liquid:      { label: 'LIQUID',      color: '#5db8ff', icon: '◇' },
+  liquid:      { label: 'LIQUID',      color: '#edcb6f', icon: '◇' },
   investments: { label: 'INVESTMENTS', color: '#34d399', icon: '◆' },
   physical:    { label: 'PHYSICAL',    color: '#c9a961', icon: '◊' },
   other:       { label: 'OTHER',       color: '#a78bfa', icon: '◈' },
@@ -36,29 +36,29 @@ export default function BucketCards({ buckets, total }: Props) {
         const bucket = buckets[key]
         return (
           <div key={key} style={{
-            background: 'rgba(0,10,25,0.5)',
-            border: '1px solid rgba(80,180,255,0.12)',
+            background: 'rgba(1,38,23,0.5)',
+            border: '1px solid rgba(236,199,99,0.12)',
             borderRadius: 4,
             fontFamily: 'Space Mono, monospace',
             overflow: 'hidden',
           }}>
             <div style={{
               padding: '8px 14px',
-              borderBottom: '1px solid rgba(80,180,255,0.08)',
+              borderBottom: '1px solid rgba(236,199,99,0.08)',
               display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-              background: 'rgba(80,180,255,0.04)',
+              background: 'rgba(236,199,99,0.04)',
             }}>
               <span style={{ fontSize: 10, letterSpacing: 3, color: meta.color, fontWeight: 700 }}>
                 {meta.icon} {meta.label}
               </span>
-              <span style={{ fontSize: 9, color: 'rgba(126,166,213,0.6)' }}>
+              <span style={{ fontSize: 9, color: 'rgba(203,185,136,0.6)' }}>
                 {pct(bucket.total)}%
               </span>
             </div>
 
             <div style={{ padding: '10px 14px', minHeight: 100 }}>
               {bucket.items.length === 0 && (
-                <div style={{ fontSize: 10, color: 'rgba(126,166,213,0.4)', padding: '8px 0' }}>
+                <div style={{ fontSize: 10, color: 'rgba(203,185,136,0.4)', padding: '8px 0' }}>
                   — empty —
                 </div>
               )}
@@ -66,21 +66,21 @@ export default function BucketCards({ buckets, total }: Props) {
                 <div key={item.label + i} style={{
                   display: 'flex', justifyContent: 'space-between',
                   padding: '4px 0', fontSize: 11,
-                  borderBottom: i < bucket.items.length - 1 ? '1px solid rgba(80,180,255,0.04)' : 'none',
+                  borderBottom: i < bucket.items.length - 1 ? '1px solid rgba(236,199,99,0.04)' : 'none',
                 }}>
-                  <span style={{ color: 'rgba(216,233,255,0.75)' }}>{item.label}</span>
-                  <span style={{ color: '#d8e9ff', fontWeight: 700 }}>{fmt(item.amount_eur)}</span>
+                  <span style={{ color: 'rgba(244,223,164,0.75)' }}>{item.label}</span>
+                  <span style={{ color: '#f4dfa4', fontWeight: 700 }}>{fmt(item.amount_eur)}</span>
                 </div>
               ))}
             </div>
 
             <div style={{
               padding: '8px 14px',
-              borderTop: '1px solid rgba(80,180,255,0.12)',
+              borderTop: '1px solid rgba(236,199,99,0.12)',
               display: 'flex', justifyContent: 'space-between', alignItems: 'baseline',
-              background: 'rgba(80,180,255,0.03)',
+              background: 'rgba(236,199,99,0.03)',
             }}>
-              <span style={{ fontSize: 9, letterSpacing: 2, color: 'rgba(126,166,213,0.6)' }}>
+              <span style={{ fontSize: 9, letterSpacing: 2, color: 'rgba(203,185,136,0.6)' }}>
                 SUBTOTAL
               </span>
               <span style={{ fontSize: 15, fontWeight: 700, color: meta.color }}>

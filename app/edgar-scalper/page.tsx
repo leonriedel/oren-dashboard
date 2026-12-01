@@ -25,7 +25,7 @@ export default function EdgarScalperPage() {
     <div style={{
       minHeight: '100vh',
       background: '#000503',
-      color: '#00ff41',
+      color: '#e3ae1c',
       position: 'relative',
       overflow: 'hidden',
     }}>
@@ -43,19 +43,19 @@ export default function EdgarScalperPage() {
           fontFamily: '"Space Mono", monospace',
         }}>
           <div>
-            <div style={{ fontSize: 10, letterSpacing: 4, color: 'rgba(0,255,65,0.5)' }}>
+            <div style={{ fontSize: 10, letterSpacing: 4, color: 'rgba(227,174,28,0.5)' }}>
               ▸ MODULE 09
             </div>
-            <div style={{ fontSize: 28, fontWeight: 700, color: '#80ff80', letterSpacing: 2, marginTop: 4 }}>
+            <div style={{ fontSize: 28, fontWeight: 700, color: '#f1d78e', letterSpacing: 2, marginTop: 4 }}>
               EDGAR SCALPER
             </div>
-            <div style={{ fontSize: 10, color: 'rgba(0,255,65,0.6)', letterSpacing: 2, marginTop: 4 }}>
+            <div style={{ fontSize: 10, color: 'rgba(227,174,28,0.6)', letterSpacing: 2, marginTop: 4 }}>
               BOUNCE · LONG-ONLY · IBKR · BOLLINGER MEAN REVERSION
             </div>
           </div>
           <a href="/dashboard" style={{
-            fontSize: 10, letterSpacing: 2, color: 'rgba(0,255,65,0.6)',
-            textDecoration: 'none', border: '1px solid rgba(0,255,65,0.3)',
+            fontSize: 10, letterSpacing: 2, color: 'rgba(227,174,28,0.6)',
+            textDecoration: 'none', border: '1px solid rgba(227,174,28,0.3)',
             padding: '6px 14px', fontFamily: '"Space Mono", monospace',
           }}>
             ← DASHBOARD

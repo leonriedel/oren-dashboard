@@ -17,7 +17,7 @@ type Project = {
 
 const STATUSES = ['concept', 'purchase', 'build', 'rented', 'sold']
 const STATUS_COLORS: Record<string, string> = {
-  concept:  '#80c0ff',
+  concept:  '#f1d78e',
   purchase: '#fbbf24',
   build:    '#f97316',
   rented:   '#34d399',
@@ -73,10 +73,10 @@ export default function RealEstate({ onBack }: any) {
   const fmt = (n: number) => new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 }).format(n)
 
   return (
-    <div style={{ minHeight:'100vh', background:'#000', color:'#d0e5ff', padding: isMobile ? '14px 14px 80px' : '20px 28px', fontFamily:'Space Mono, monospace' }}>
-      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:18, paddingBottom:14, borderBottom:'1px solid rgba(80,180,255,0.15)' }}>
+    <div style={{ minHeight:'100vh', background:'#000', color:'#f4dfa4', padding: isMobile ? '14px 14px 80px' : '20px 28px', fontFamily:'Space Mono, monospace' }}>
+      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:18, paddingBottom:14, borderBottom:'1px solid rgba(236,199,99,0.15)' }}>
         <div>
-          <div style={{ fontSize:10, letterSpacing:3, color:'#80c0ff', marginBottom:4 }}>◆ REAL ESTATE</div>
+          <div style={{ fontSize:10, letterSpacing:3, color:'#f1d78e', marginBottom:4 }}>◆ REAL ESTATE</div>
           <div style={{ fontSize:18, letterSpacing:1, color:'#f5f5f5', fontFamily:'Inter, sans-serif', fontWeight:300 }}>Projects & Portfolio</div>
         </div>
         <div style={{ display:'flex', gap:10 }}>
@@ -103,9 +103,9 @@ export default function RealEstate({ onBack }: any) {
 
       {/* PROJECT LIST */}
       {loading ? (
-        <div style={{ fontSize:11, color:'rgba(128,192,255,0.4)', textAlign:'center', padding:40 }}>Loading projects...</div>
+        <div style={{ fontSize:11, color:'rgba(241,215,142,0.4)', textAlign:'center', padding:40 }}>Loading projects...</div>
       ) : projects.length === 0 && !showNew ? (
-        <div style={{ textAlign:'center', padding:60, color:'rgba(128,192,255,0.5)', border:'1px dashed rgba(80,180,255,0.2)', borderRadius:8 }}>
+        <div style={{ textAlign:'center', padding:60, color:'rgba(241,215,142,0.5)', border:'1px dashed rgba(236,199,99,0.2)', borderRadius:8 }}>
           <div style={{ fontSize:14, marginBottom:8 }}>No projects yet</div>
           <div style={{ fontSize:11, letterSpacing:1 }}>Click "+ NEW PROJECT" to add the first one</div>
         </div>
@@ -136,19 +136,19 @@ export default function RealEstate({ onBack }: any) {
 
 function Stat({ label, value, color = '#f5f5f5' }: any) {
   return (
-    <div style={{ background:'rgba(10,20,35,0.5)', border:'1px solid rgba(80,180,255,0.12)', borderRadius:6, padding:'12px 14px' }}>
-      <div style={{ fontSize:9, letterSpacing:2, color:'rgba(128,192,255,0.5)', marginBottom:6 }}>{label}</div>
+    <div style={{ background:'rgba(10,56,38,0.5)', border:'1px solid rgba(236,199,99,0.12)', borderRadius:6, padding:'12px 14px' }}>
+      <div style={{ fontSize:9, letterSpacing:2, color:'rgba(241,215,142,0.5)', marginBottom:6 }}>{label}</div>
       <div style={{ fontSize:16, fontWeight:400, color, fontFamily:'Space Mono, monospace' }}>{value}</div>
     </div>
   )
 }
 
 function ProjectCard({ project, onEdit, onDelete }: any) {
-  const color = STATUS_COLORS[project.status] || '#80c0ff'
+  const color = STATUS_COLORS[project.status] || '#f1d78e'
   const gain = (Number(project.current_value) || 0) - (Number(project.invested) || 0)
   const fmt = (n: number) => new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 }).format(n)
   return (
-    <div style={{ background:'rgba(5,10,18,0.6)', border:'1px solid rgba(80,180,255,0.15)', borderRadius:8, padding:'14px 18px' }}>
+    <div style={{ background:'rgba(5,31,21,0.6)', border:'1px solid rgba(236,199,99,0.15)', borderRadius:8, padding:'14px 18px' }}>
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:10 }}>
         <div style={{ flex:1 }}>
           <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:4 }}>
@@ -159,7 +159,7 @@ function ProjectCard({ project, onEdit, onDelete }: any) {
             }}>{project.status.toUpperCase()}</div>
           </div>
           {project.location && (
-            <div style={{ fontSize:11, color:'rgba(128,192,255,0.55)', marginBottom:2 }}>📍 {project.location}</div>
+            <div style={{ fontSize:11, color:'rgba(241,215,142,0.55)', marginBottom:2 }}>📍 {project.location}</div>
           )}
         </div>
         <div style={{ display:'flex', gap:6 }}>
@@ -168,23 +168,23 @@ function ProjectCard({ project, onEdit, onDelete }: any) {
         </div>
       </div>
 
-      <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:12, marginTop:8, paddingTop:10, borderTop:'1px solid rgba(80,180,255,0.08)' }}>
+      <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:12, marginTop:8, paddingTop:10, borderTop:'1px solid rgba(236,199,99,0.08)' }}>
         <div>
-          <div style={{ fontSize:8, letterSpacing:1.5, color:'rgba(128,192,255,0.4)', marginBottom:2 }}>INVESTIERT</div>
-          <div style={{ fontSize:13, color:'#d0e5ff' }}>€ {fmt(Number(project.invested) || 0)}</div>
+          <div style={{ fontSize:8, letterSpacing:1.5, color:'rgba(241,215,142,0.4)', marginBottom:2 }}>INVESTIERT</div>
+          <div style={{ fontSize:13, color:'#f4dfa4' }}>€ {fmt(Number(project.invested) || 0)}</div>
         </div>
         <div>
-          <div style={{ fontSize:8, letterSpacing:1.5, color:'rgba(128,192,255,0.4)', marginBottom:2 }}>AKTUELL</div>
-          <div style={{ fontSize:13, color:'#d0e5ff' }}>€ {fmt(Number(project.current_value) || 0)}</div>
+          <div style={{ fontSize:8, letterSpacing:1.5, color:'rgba(241,215,142,0.4)', marginBottom:2 }}>AKTUELL</div>
+          <div style={{ fontSize:13, color:'#f4dfa4' }}>€ {fmt(Number(project.current_value) || 0)}</div>
         </div>
         <div>
-          <div style={{ fontSize:8, letterSpacing:1.5, color:'rgba(128,192,255,0.4)', marginBottom:2 }}>GEWINN</div>
+          <div style={{ fontSize:8, letterSpacing:1.5, color:'rgba(241,215,142,0.4)', marginBottom:2 }}>GEWINN</div>
           <div style={{ fontSize:13, color: gain >= 0 ? '#34d399' : '#ff6b6b' }}>{gain >= 0 ? '+' : ''}€ {fmt(gain)}</div>
         </div>
       </div>
 
       {project.notes && (
-        <div style={{ marginTop:10, paddingTop:10, borderTop:'1px solid rgba(80,180,255,0.08)', fontSize:12, color:'rgba(208,229,255,0.75)', fontFamily:'Inter, sans-serif', lineHeight:1.5 }}>
+        <div style={{ marginTop:10, paddingTop:10, borderTop:'1px solid rgba(236,199,99,0.08)', fontSize:12, color:'rgba(244,223,164,0.75)', fontFamily:'Inter, sans-serif', lineHeight:1.5 }}>
           {project.notes}
         </div>
       )}
@@ -213,8 +213,8 @@ function ProjectForm({ initial, onCancel, onSave }: any) {
   }
 
   return (
-    <div style={{ background:'rgba(10,20,35,0.7)', border:'1px solid rgba(80,180,255,0.3)', borderRadius:8, padding:18, marginBottom:12 }}>
-      <div style={{ fontSize:10, letterSpacing:2.5, color:'#80c0ff', marginBottom:14 }}>
+    <div style={{ background:'rgba(10,56,38,0.7)', border:'1px solid rgba(236,199,99,0.3)', borderRadius:8, padding:18, marginBottom:12 }}>
+      <div style={{ fontSize:10, letterSpacing:2.5, color:'#f1d78e', marginBottom:14 }}>
         {initial ? '◆ EDIT PROJECT' : '◆ NEW PROJECT'}
       </div>
 
@@ -246,13 +246,13 @@ function ProjectForm({ initial, onCancel, onSave }: any) {
 
 function Field({ label, value, onChange, placeholder, type = 'text', asSelect, asTextarea, options }: any) {
   const baseStyle: any = {
-    width:'100%', background:'rgba(0,0,0,0.5)', border:'1px solid rgba(80,180,255,0.2)',
-    borderRadius:4, padding:'8px 10px', color:'#d0e5ff',
+    width:'100%', background:'rgba(0,0,0,0.5)', border:'1px solid rgba(236,199,99,0.2)',
+    borderRadius:4, padding:'8px 10px', color:'#f4dfa4',
     fontFamily:'Inter, sans-serif', fontSize:13, outline:'none', boxSizing:'border-box',
   }
   return (
     <div>
-      <div style={{ fontSize:9, letterSpacing:2, color:'rgba(128,192,255,0.6)', marginBottom:5 }}>{label}</div>
+      <div style={{ fontSize:9, letterSpacing:2, color:'rgba(241,215,142,0.6)', marginBottom:5 }}>{label}</div>
       {asSelect ? (
         <select value={value} onChange={e => onChange(e.target.value)} style={baseStyle}>
           {options.map((o: string) => <option key={o} value={o}>{o.toUpperCase()}</option>)}
@@ -272,12 +272,12 @@ const btnPrimary: any = {
   fontSize:10, letterSpacing:2, cursor:'pointer', borderRadius:4, fontWeight:700,
 }
 const btnGhost: any = {
-  background:'transparent', border:'1px solid rgba(80,180,255,0.3)',
-  color:'rgba(128,192,255,0.85)', padding:'8px 16px', fontFamily:'Space Mono, monospace',
+  background:'transparent', border:'1px solid rgba(236,199,99,0.3)',
+  color:'rgba(241,215,142,0.85)', padding:'8px 16px', fontFamily:'Space Mono, monospace',
   fontSize:10, letterSpacing:2, cursor:'pointer', borderRadius:4,
 }
 const btnMini: any = {
-  background:'transparent', border:'1px solid rgba(80,180,255,0.2)',
-  color:'rgba(128,192,255,0.7)', padding:'4px 10px', fontFamily:'Space Mono, monospace',
+  background:'transparent', border:'1px solid rgba(236,199,99,0.2)',
+  color:'rgba(241,215,142,0.7)', padding:'4px 10px', fontFamily:'Space Mono, monospace',
   fontSize:9, letterSpacing:1.5, cursor:'pointer', borderRadius:3,
 }

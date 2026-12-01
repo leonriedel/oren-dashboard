@@ -11,8 +11,8 @@ export type InboxNote = {
 type Note = InboxNote
 
 const MONO = 'Space Mono, monospace'
-const BLUE = '#80c0ff', GOLD = '#fbbf24', MINT = '#34d399', RED = '#f87171'
-const DIM = 'rgba(120,180,230,0.5)'
+const BLUE = '#f1d78e', GOLD = '#fbbf24', MINT = '#34d399', RED = '#f87171'
+const DIM = 'rgba(218,195,132,0.5)'
 const TYPE_ICON: Record<string, string> = { idea: '✦', note: '▤', link: '↗', task: '◉', goal: '◎', person: '☺', quote: '❝' }
 const ago = (iso: string) => {
   const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000)
@@ -23,8 +23,8 @@ function fmtDue(d: string) {
   return new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short' })
 }
 const field: React.CSSProperties = {
-  width: '100%', boxSizing: 'border-box', background: 'rgba(6,16,38,0.6)', border: '1px solid rgba(80,180,255,0.16)', borderRadius: 9,
-  padding: '9px 12px', color: '#d8eaff', fontSize: 12.5, outline: 'none', fontFamily: 'DM Sans, system-ui, sans-serif',
+  width: '100%', boxSizing: 'border-box', background: 'rgba(9,56,37,0.6)', border: '1px solid rgba(236,199,99,0.16)', borderRadius: 9,
+  padding: '9px 12px', color: '#f4dfa4', fontSize: 12.5, outline: 'none', fontFamily: 'DM Sans, system-ui, sans-serif',
 }
 
 // ─── process inbox (focus mode) ───
@@ -70,10 +70,10 @@ export default function ProcessInbox({ items, projectNames, onClose, onToday, on
   const suggestedKey = n?.suggestion === 'reference' ? 'keep' : n?.suggestion
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'radial-gradient(ellipse at center, rgba(4,14,34,0.88), rgba(0,0,0,0.94))', backdropFilter: 'blur(10px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, animation: 'sbFade .2s' }}>
+    <div style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'radial-gradient(ellipse at center, rgba(6,50,33,0.88), rgba(0,0,0,0.94))', backdropFilter: 'blur(10px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, animation: 'sbFade .2s' }}>
       <div style={{ position: 'absolute', top: 20, left: 24, right: 24, display: 'flex', alignItems: 'center', gap: 14 }}>
         <span style={{ fontFamily: MONO, fontSize: 10, letterSpacing: 3, color: GOLD }}>PROCESS INBOX</span>
-        <div style={{ flex: 1, height: 3, borderRadius: 2, background: 'rgba(80,180,255,0.1)', overflow: 'hidden' }}>
+        <div style={{ flex: 1, height: 3, borderRadius: 2, background: 'rgba(236,199,99,0.1)', overflow: 'hidden' }}>
           <div style={{ width: `${(Math.min(i, queue.length) / Math.max(queue.length, 1)) * 100}%`, height: '100%', background: GOLD, boxShadow: `0 0 8px ${GOLD}`, transition: 'width .3s' }} />
         </div>
         <span style={{ fontFamily: MONO, fontSize: 10, color: DIM }}>{Math.min(i + 1, queue.length)}/{queue.length}</span>
@@ -84,15 +84,15 @@ export default function ProcessInbox({ items, projectNames, onClose, onToday, on
         <div key={n.id} style={{ width: '100%', maxWidth: 600, animation: 'sbCardIn .3s ease' }}>
           <div style={{
             padding: '24px 26px', borderRadius: 20, position: 'relative', overflow: 'hidden',
-            background: `linear-gradient(160deg, ${c}1c, rgba(8,20,46,0.92) 50%)`, border: `1px solid ${c}55`,
+            background: `linear-gradient(160deg, ${c}1c, rgba(12,66,44,0.92) 50%)`, border: `1px solid ${c}55`,
             boxShadow: `0 30px 80px rgba(0,0,0,0.5), 0 0 60px ${c}22`,
           }}>
             <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: 2, color: c }}>{TYPE_ICON[n.type]} {n.type.toUpperCase()} · {ago(n.created_at)} AGO{n.due ? ` · DUE ${fmtDue(n.due).toUpperCase()}` : ''}</div>
-            <div style={{ fontSize: 24, fontWeight: 600, color: '#f4f9ff', marginTop: 10, lineHeight: 1.25 }}>{n.title}</div>
-            {n.summary && <div style={{ fontSize: 14, color: 'rgba(205,228,250,0.78)', marginTop: 10, lineHeight: 1.55 }}>{n.summary}</div>}
-            {n.body && n.body !== n.title && <div style={{ fontSize: 12.5, color: 'rgba(200,225,250,0.5)', marginTop: 10, lineHeight: 1.5, maxHeight: 90, overflow: 'auto', whiteSpace: 'pre-wrap' }}>{n.body}</div>}
+            <div style={{ fontSize: 24, fontWeight: 600, color: '#f4dfa4', marginTop: 10, lineHeight: 1.25 }}>{n.title}</div>
+            {n.summary && <div style={{ fontSize: 14, color: 'rgba(237,219,171,0.78)', marginTop: 10, lineHeight: 1.55 }}>{n.summary}</div>}
+            {n.body && n.body !== n.title && <div style={{ fontSize: 12.5, color: 'rgba(237,219,171,0.5)', marginTop: 10, lineHeight: 1.5, maxHeight: 90, overflow: 'auto', whiteSpace: 'pre-wrap' }}>{n.body}</div>}
             {n.next_action && <div style={{ marginTop: 14, fontSize: 13, color: '#fff3d0' }}><span style={{ fontFamily: MONO, fontSize: 9, letterSpacing: 2, color: GOLD, marginRight: 8 }}>NEXT</span>{n.next_action}</div>}
-            {n.tags.length > 0 && <div style={{ fontFamily: MONO, fontSize: 10, color: 'rgba(190,225,255,0.55)', marginTop: 12 }}>{n.tags.map(t => '#' + t).join('  ')}</div>}
+            {n.tags.length > 0 && <div style={{ fontFamily: MONO, fontSize: 10, color: 'rgba(244,223,164,0.55)', marginTop: 12 }}>{n.tags.map(t => '#' + t).join('  ')}</div>}
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 16 }}>
               <span style={{ fontFamily: MONO, fontSize: 9, letterSpacing: 2, color: DIM }}>PROJECT</span>
               <input list="sb-projects" value={project} onChange={e => setProject(e.target.value)} placeholder="none" style={{ ...field, flex: 1, padding: '6px 10px' }} />
@@ -106,18 +106,18 @@ export default function ProcessInbox({ items, projectNames, onClose, onToday, on
               return (
                 <button key={a.k} onClick={() => act(a.k)} style={{
                   padding: '12px 6px', borderRadius: 14, cursor: 'pointer', position: 'relative',
-                  background: sug ? `${a.color}26` : 'rgba(8,20,46,0.7)', border: `1px solid ${sug ? a.color : a.color + '40'}`,
-                  boxShadow: sug ? `0 0 26px ${a.color}33` : 'none', color: '#eef6ff',
+                  background: sug ? `${a.color}26` : 'rgba(12,66,44,0.7)', border: `1px solid ${sug ? a.color : a.color + '40'}`,
+                  boxShadow: sug ? `0 0 26px ${a.color}33` : 'none', color: '#f4dfa4',
                 }}>
-                  {sug && <span style={{ position: 'absolute', top: -9, left: '50%', transform: 'translateX(-50%)', fontFamily: MONO, fontSize: 8, letterSpacing: 1.5, color: '#04101f', background: a.color, padding: '1px 7px', borderRadius: 8, whiteSpace: 'nowrap' }}>OREN</span>}
+                  {sug && <span style={{ position: 'absolute', top: -9, left: '50%', transform: 'translateX(-50%)', fontFamily: MONO, fontSize: 8, letterSpacing: 1.5, color: '#062e1e', background: a.color, padding: '1px 7px', borderRadius: 8, whiteSpace: 'nowrap' }}>OREN</span>}
                   <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: 1.5, fontWeight: 700, color: a.color }}>{a.label}</div>
                   <div style={{ fontSize: 10.5, color: DIM, marginTop: 3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{a.sub}</div>
-                  <div style={{ fontFamily: MONO, fontSize: 9, color: 'rgba(120,180,230,0.35)', marginTop: 4 }}>{a.key}</div>
+                  <div style={{ fontFamily: MONO, fontSize: 9, color: 'rgba(218,195,132,0.35)', marginTop: 4 }}>{a.key}</div>
                 </button>
               )
             })}
           </div>
-          <div style={{ textAlign: 'center', marginTop: 12, fontFamily: MONO, fontSize: 9, letterSpacing: 1.5, color: 'rgba(120,180,230,0.35)' }}>
+          <div style={{ textAlign: 'center', marginTop: 12, fontFamily: MONO, fontSize: 9, letterSpacing: 1.5, color: 'rgba(218,195,132,0.35)' }}>
             KEYS 1–4 · → SKIP · ESC CLOSE
           </div>
         </div>
@@ -125,7 +125,7 @@ export default function ProcessInbox({ items, projectNames, onClose, onToday, on
         <div style={{ textAlign: 'center', animation: 'sbCardIn .4s ease' }}>
           <div style={{ fontSize: 64, filter: 'drop-shadow(0 0 30px rgba(52,211,153,0.8))' }}>✓</div>
           <div style={{ fontFamily: MONO, fontSize: 14, letterSpacing: 4, color: MINT, marginTop: 10 }}>INBOX ZERO</div>
-          <div style={{ fontSize: 14, color: 'rgba(200,225,250,0.7)', marginTop: 8 }}>{done} items processed. Your head is clear.</div>
+          <div style={{ fontSize: 14, color: 'rgba(237,219,171,0.7)', marginTop: 8 }}>{done} items processed. Your head is clear.</div>
           <button onClick={onClose} style={{ marginTop: 22, padding: '10px 26px', borderRadius: 12, cursor: 'pointer', background: 'rgba(52,211,153,0.15)', border: '1px solid rgba(52,211,153,0.5)', color: MINT, fontFamily: MONO, fontSize: 11, letterSpacing: 2 }}>BACK TO FLOW</button>
         </div>
       )}

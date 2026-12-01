@@ -39,9 +39,9 @@ export default function EquityStrip() {
   const dayPct = navStart ? (dayPnl / navStart) * 100 : 0
 
   const Cell = ({ label, value, color }: any) => (
-    <div style={{ padding: '10px 14px', borderRight: '1px solid rgba(0,255,65,0.1)', flex: 1 }}>
-      <div style={{ fontSize: 8, letterSpacing: 2, color: 'rgba(0,255,65,0.55)' }}>{label}</div>
-      <div style={{ fontSize: 15, color: color || '#e0ffe0', fontWeight: 700, marginTop: 3 }}>{value}</div>
+    <div style={{ padding: '10px 14px', borderRight: '1px solid rgba(227,174,28,0.1)', flex: 1 }}>
+      <div style={{ fontSize: 8, letterSpacing: 2, color: 'rgba(227,174,28,0.55)' }}>{label}</div>
+      <div style={{ fontSize: 15, color: color || '#f4dfa4', fontWeight: 700, marginTop: 3 }}>{value}</div>
     </div>
   )
 
@@ -49,7 +49,7 @@ export default function EquityStrip() {
     <div style={{
       display: 'flex',
       background: 'rgba(0, 10, 5, 0.78)',
-      border: '1px solid rgba(0, 255, 65, 0.28)',
+      border: '1px solid rgba(227,174,28, 0.28)',
       borderRadius: 2,
       fontFamily: '"Space Mono", monospace',
     }}>
@@ -57,7 +57,7 @@ export default function EquityStrip() {
       <Cell
         label="DAILY P&L"
         value={`${dayPnl >= 0 ? '+' : ''}$${dayPnl.toFixed(0)} · ${dayPct >= 0 ? '+' : ''}${dayPct.toFixed(2)}%`}
-        color={dayPnl >= 0 ? '#00ff41' : '#ff5555'}
+        color={dayPnl >= 0 ? '#e3ae1c' : '#ff5555'}
       />
       <Cell
         label="WIN RATE"
@@ -66,7 +66,7 @@ export default function EquityStrip() {
       <Cell
         label="PROFIT FACTOR"
         value={stats && stats.profitFactor ? stats.profitFactor.toFixed(2) : '—'}
-        color={(stats?.profitFactor || 0) >= 1.5 ? '#00ff41' : (stats?.profitFactor || 0) >= 1 ? '#e0ffe0' : '#ff5555'}
+        color={(stats?.profitFactor || 0) >= 1.5 ? '#e3ae1c' : (stats?.profitFactor || 0) >= 1 ? '#f4dfa4' : '#ff5555'}
       />
       <Cell label="TRADES" value={stats ? String(stats.count) : '—'} />
     </div>

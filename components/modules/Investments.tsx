@@ -133,12 +133,12 @@ export default function Investments({ user, onBack }: Props) {
       title="INVESTMENTS"
       titleColor="var(--cyan)"
       sub="Wealth & Portfolio"
-      iconBg="linear-gradient(135deg, rgba(60,120,200,0.4), rgba(100,180,255,0.2))"
+      iconBg="linear-gradient(135deg, rgba(185,155,75,0.4), rgba(238,206,117,0.2))"
     >
       {/* HERO */}
       <div style={{
-        background: 'linear-gradient(135deg, rgba(80,160,255,0.06), rgba(40,100,200,0.10))',
-        border: '1px solid rgba(80,180,255,0.20)',
+        background: 'linear-gradient(135deg, rgba(236,199,99,0.06), rgba(182,149,58,0.10))',
+        border: '1px solid rgba(236,199,99,0.20)',
         borderLeft: '2px solid var(--cyan)',
         borderRadius: 4, padding: isMobile ? 16 : 24, marginBottom: 18,
       }}>
@@ -215,7 +215,7 @@ export default function Investments({ user, onBack }: Props) {
                 display: 'grid', gridTemplateColumns: '1.6fr 1fr 1fr 1fr 1fr 60px',
                 gap: 14, padding: '8px 14px',
                 fontFamily: 'var(--mono)', fontSize: 9, letterSpacing: 1.5,
-                color: 'var(--muted)', borderBottom: '1px solid rgba(80,180,255,0.10)',
+                color: 'var(--muted)', borderBottom: '1px solid rgba(236,199,99,0.10)',
               }}>
                 <span>NAME</span><span>INVESTED</span><span>CURRENT</span><span>MONTH</span><span>YEAR</span><span></span>
               </div>
@@ -230,7 +230,7 @@ export default function Investments({ user, onBack }: Props) {
                 <div key={i.id} style={{
                   display: 'grid', gridTemplateColumns: '1.6fr 1fr 1fr 1fr 1fr 60px',
                   gap: 14, padding: '10px 14px', alignItems: 'center',
-                  borderBottom: '1px solid rgba(80,180,255,0.06)',
+                  borderBottom: '1px solid rgba(236,199,99,0.06)',
                   fontFamily: 'var(--mono)', fontSize: 12,
                 }}>
                   {editId === i.id ? (
@@ -265,8 +265,8 @@ export default function Investments({ user, onBack }: Props) {
                 <div style={{
                   display: 'grid', gridTemplateColumns: '1.6fr 1fr 1fr 1fr 1fr 60px',
                   gap: 14, padding: '12px 14px', marginTop: 8,
-                  background: 'rgba(80,180,255,0.05)',
-                  border: '1px solid rgba(80,180,255,0.20)',
+                  background: 'rgba(236,199,99,0.05)',
+                  border: '1px solid rgba(236,199,99,0.20)',
                   borderRadius: 3,
                 }}>
                   <input placeholder="Name (z.B. NVDA)" value={addDraft.name as string ?? ''} onChange={e => setAddDraft(p => ({ ...p, name: e.target.value }))} style={editInput} />
@@ -296,7 +296,7 @@ export default function Investments({ user, onBack }: Props) {
         ) : (
           <button onClick={() => setAddingCat(true)} style={{
             width: '100%', padding: 14, borderRadius: 3,
-            border: '1px dashed rgba(80,180,255,0.30)',
+            border: '1px dashed rgba(236,199,99,0.30)',
             background: 'transparent', color: 'var(--cyan)',
             fontFamily: 'var(--mono)', fontSize: 11, letterSpacing: 2, cursor: 'pointer',
           }}>+ NEW CATEGORY</button>
@@ -307,8 +307,8 @@ export default function Investments({ user, onBack }: Props) {
 }
 
 const editInput: React.CSSProperties = {
-  background: 'rgba(8,20,48,0.7)',
-  border: '1px solid rgba(80,180,255,0.30)',
+  background: 'rgba(12,69,46,0.7)',
+  border: '1px solid rgba(236,199,99,0.30)',
   borderRadius: 3, padding: '6px 10px',
   color: '#fff', fontSize: 12, outline: 'none',
   fontFamily: 'var(--mono)', width: '100%',
@@ -316,10 +316,10 @@ const editInput: React.CSSProperties = {
 
 function btn(c: 'cyan' | 'green' | 'red' | 'muted'): React.CSSProperties {
   const map = {
-    cyan:   { bg: 'rgba(80,180,255,0.15)', border: 'rgba(80,180,255,0.40)', color: 'var(--cyan)' },
+    cyan:   { bg: 'rgba(236,199,99,0.15)', border: 'rgba(236,199,99,0.40)', color: 'var(--cyan)' },
     green:  { bg: 'rgba(52,211,153,0.15)', border: 'rgba(52,211,153,0.40)', color: 'var(--green)' },
     red:    { bg: 'rgba(248,113,113,0.10)', border: 'rgba(248,113,113,0.40)', color: 'var(--red)' },
-    muted:  { bg: 'rgba(120,180,230,0.10)', border: 'rgba(120,180,230,0.30)', color: 'var(--muted2)' },
+    muted:  { bg: 'rgba(218,195,132,0.10)', border: 'rgba(218,195,132,0.30)', color: 'var(--muted2)' },
   }[c]
   return {
     padding: '5px 10px',

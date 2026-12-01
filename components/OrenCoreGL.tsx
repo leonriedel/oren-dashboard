@@ -62,7 +62,7 @@ const NODE_FRAG = `
 varying float vAct;
 varying float vTw;
 void main() {
-  vec3 base = vec3(0.75, 0.88, 1.0);
+  vec3 base = vec3(0.96, 0.87, 0.64);
   vec3 hot = vec3(1.0, 0.86, 0.38);
   vec3 c = mix(base, hot, smoothstep(0.45, 1.0, vAct));
   float d = length(gl_PointCoord - 0.5);
@@ -227,7 +227,7 @@ export default function OrenCoreGL({ orbState = 'idle', size = 860 }: { orbState
     tilt.add(mainSpin)
 
     // Main wireframe
-    mainSpin.add(new THREE.LineSegments(track(latLongGeometry(R, 18, 12)), track(lineMat(0x64c8ff, 0.165))))
+    mainSpin.add(new THREE.LineSegments(track(latLongGeometry(R, 18, 12)), track(lineMat(0xeece75, 0.165))))
 
     // Vertex stars at intersections
     {
@@ -239,15 +239,15 @@ export default function OrenCoreGL({ orbState = 'idle', size = 860 }: { orbState
           v.push(R * Math.cos(lat) * Math.cos(lon), R * Math.sin(lat), R * Math.cos(lat) * Math.sin(lon))
         }
       }
-      mainSpin.add(makePoints(new Float32Array(v), 0xe6f5ff, 2.5, 3.5, 0.56))
+      mainSpin.add(makePoints(new Float32Array(v), 0xf4dfa4, 2.5, 3.5, 0.56))
     }
 
     // Surface particle skin
-    mainSpin.add(makePoints(fibSphere(2600, R * 1.005), 0x9fd4ff, 0.9, 1.8, 0.32))
+    mainSpin.add(makePoints(fibSphere(2600, R * 1.005), 0xf4dfa4, 0.9, 1.8, 0.32))
 
     // Fresnel energy shell
     const shellMat = track(new THREE.ShaderMaterial({
-      uniforms: { uColor: { value: new THREE.Color(0x4aa8ff) }, uIntensity: { value: 0.36 }, uPower: { value: 3.2 } },
+      uniforms: { uColor: { value: new THREE.Color(0xebc55e) }, uIntensity: { value: 0.36 }, uPower: { value: 3.2 } },
       vertexShader: FRESNEL_VERT, fragmentShader: FRESNEL_FRAG,
       transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
     }))
@@ -271,7 +271,7 @@ export default function OrenCoreGL({ orbState = 'idle', size = 860 }: { orbState
       const gb = track(new THREE.BufferGeometry()); gb.setAttribute('position', new THREE.Float32BufferAttribute(b, 3))
       const gr = track(new THREE.BufferGeometry()); gr.setAttribute('position', new THREE.Float32BufferAttribute(rungs, 3))
       mainSpin.add(new THREE.Line(ga, track(lineMat(0xffd73c, 0.55))))
-      mainSpin.add(new THREE.Line(gb, track(lineMat(0xb464ff, 0.55))))
+      mainSpin.add(new THREE.Line(gb, track(lineMat(0x5fe0a8, 0.55))))
       mainSpin.add(new THREE.LineSegments(gr, track(lineMat(0xffffff, 0.12))))
     }
 
@@ -279,7 +279,7 @@ export default function OrenCoreGL({ orbState = 'idle', size = 860 }: { orbState
     const crossMats: THREE.LineBasicMaterial[] = []
     for (let i = 0; i < 5; i++) {
       const lat = -Math.PI / 2 + ((i + 0.5) / 5) * Math.PI
-      const m = track(lineMat(0x64c8ff, 0.2))
+      const m = track(lineMat(0xeece75, 0.2))
       crossMats.push(m)
       const loop = new THREE.LineLoop(track(circlePoints(R * Math.cos(lat), 96)), m)
       loop.position.y = R * Math.sin(lat)
@@ -288,9 +288,9 @@ export default function OrenCoreGL({ orbState = 'idle', size = 860 }: { orbState
 
     // ═══ NESTED SPHERES ═══
     const midSpin = new THREE.Group(); midSpin.rotation.x = 0.3; tilt.add(midSpin)
-    midSpin.add(new THREE.LineSegments(track(latLongGeometry(R * 0.68, 10, 1)), track(lineMat(0xc864dc, 0.28))))
+    midSpin.add(new THREE.LineSegments(track(latLongGeometry(R * 0.68, 10, 1)), track(lineMat(0x5fe0a8, 0.28))))
     const deepSpin = new THREE.Group(); deepSpin.rotation.x = -0.6; tilt.add(deepSpin)
-    deepSpin.add(new THREE.LineSegments(track(latLongGeometry(R * 0.45, 8, 1)), track(lineMat(0xe6f5ff, 0.3))))
+    deepSpin.add(new THREE.LineSegments(track(latLongGeometry(R * 0.45, 8, 1)), track(lineMat(0xf4dfa4, 0.3))))
 
     // ═══ NEURAL NETWORK ═══
     const N = 140, NR = R * 0.78
@@ -366,10 +366,10 @@ export default function OrenCoreGL({ orbState = 'idle', size = 860 }: { orbState
     }
 
     // ═══ CORE ═══
-    const core = new THREE.Mesh(track(new THREE.SphereGeometry(0.16, 32, 32)), track(new THREE.MeshBasicMaterial({ color: 0xcfeaff })))
+    const core = new THREE.Mesh(track(new THREE.SphereGeometry(0.16, 32, 32)), track(new THREE.MeshBasicMaterial({ color: 0xf4dfa4 })))
     tilt.add(core)
     const coronaMat = track(new THREE.ShaderMaterial({
-      uniforms: { uColor: { value: new THREE.Color(0x8fd0ff) }, uIntensity: { value: 0.62 }, uPower: { value: 2.0 } },
+      uniforms: { uColor: { value: new THREE.Color(0xf3db9b) }, uIntensity: { value: 0.62 }, uPower: { value: 2.0 } },
       vertexShader: FRESNEL_VERT, fragmentShader: FRESNEL_FRAG,
       transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
     }))
@@ -391,7 +391,7 @@ export default function OrenCoreGL({ orbState = 'idle', size = 860 }: { orbState
     const gyro = new THREE.Group(); tilt.add(gyro)
     const gyroRings: THREE.LineLoop[] = []
     for (let i = 0; i < 3; i++) {
-      const ring = new THREE.LineLoop(track(circlePoints(R * 1.08, 128)), track(lineMat(0x64c8ff, 0.26)))
+      const ring = new THREE.LineLoop(track(circlePoints(R * 1.08, 128)), track(lineMat(0xeece75, 0.26)))
       if (i === 1) ring.rotation.x = Math.PI / 2
       if (i === 2) ring.rotation.z = Math.PI / 2
       gyro.add(ring); gyroRings.push(ring)
@@ -403,7 +403,7 @@ export default function OrenCoreGL({ orbState = 'idle', size = 860 }: { orbState
       const r = R * (1.16 + i * 0.05)
       const group = new THREE.Group()
       group.rotation.set((Math.random() - 0.5) * 2.2, 0, (Math.random() - 0.5) * 2.2)
-      group.add(new THREE.LineLoop(track(circlePoints(r, 160)), track(lineMat(0x64c8ff, 0.14))))
+      group.add(new THREE.LineLoop(track(circlePoints(r, 160)), track(lineMat(0xeece75, 0.14))))
       const traveler = makePoints(new Float32Array([r, 0, 0]), 0xffd73c, 5, 5, 0.8)
       group.add(traveler)
       tilt.add(group)
@@ -416,10 +416,10 @@ export default function OrenCoreGL({ orbState = 'idle', size = 860 }: { orbState
       const r = R * (1.22 + i * 0.07)
       const g = new THREE.Group()
       g.rotation.set((Math.random() - 0.5) * 1.8, 0, (Math.random() - 0.5) * 1.8)
-      g.add(new THREE.LineLoop(track(circlePoints(r, sides)), track(lineMat(0xbfe0ff, 0.16))))
+      g.add(new THREE.LineLoop(track(circlePoints(r, sides)), track(lineMat(0xf4dfa4, 0.16))))
       const v: number[] = []
       for (let s = 0; s < sides; s++) { const a = (s / sides) * Math.PI * 2; v.push(Math.cos(a) * r, 0, Math.sin(a) * r) }
-      g.add(makePoints(new Float32Array(v), 0xe6f5ff, 4, 4, 1))
+      g.add(makePoints(new Float32Array(v), 0xf4dfa4, 4, 4, 1))
       tilt.add(g); polys.push(g)
     })
 
@@ -427,7 +427,7 @@ export default function OrenCoreGL({ orbState = 'idle', size = 860 }: { orbState
     const halos = new THREE.Group(); scene.add(halos)
     const haloMats: THREE.LineBasicMaterial[] = []
     for (let i = 0; i < 6; i++) {
-      const m = track(lineMat(0x64c8ff, 0.14 - i * 0.018))
+      const m = track(lineMat(0xeece75, 0.14 - i * 0.018))
       haloMats.push(m)
       const loop = new THREE.LineLoop(track(circlePoints(R * (1.1 + i * 0.1), 180)), m)
       loop.rotation.x = Math.PI / 2
@@ -444,7 +444,7 @@ export default function OrenCoreGL({ orbState = 'idle', size = 860 }: { orbState
         v.randomDirection().multiplyScalar(R * (1.12 + Math.pow(Math.random(), 0.7) * 0.5))
         a.set([v.x, v.y, v.z], i * 3)
       }
-      field.add(makePoints(a, 0xbfe0ff, 0.7, 1.8, 0.4, R * 1.62))
+      field.add(makePoints(a, 0xf4dfa4, 0.7, 1.8, 0.4, R * 1.62))
     }
 
     // Free-floating line fragments
@@ -466,7 +466,7 @@ export default function OrenCoreGL({ orbState = 'idle', size = 860 }: { orbState
     // Comets with trails
     const COMETS = 4, CTRAIL = 22
     const cometPos = new Float32Array(COMETS * CTRAIL * 3)
-    const cometPts = makePoints(cometPos, 0xe6f5ff, 2, 2, 1)
+    const cometPts = makePoints(cometPos, 0xf4dfa4, 2, 2, 1)
     const cSizes = cometPts.geometry.getAttribute('aSize') as THREE.BufferAttribute
     for (let c = 0; c < COMETS; c++) for (let k = 0; k < CTRAIL; k++) cSizes.setX(c * CTRAIL + k, 6 * Math.pow(1 - k / CTRAIL, 1.6))
     cSizes.needsUpdate = true
@@ -484,7 +484,7 @@ export default function OrenCoreGL({ orbState = 'idle', size = 860 }: { orbState
     // Energy pulse rings (camera-facing)
     const pulseRings: { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; t: number; active: boolean }[] = []
     for (let i = 0; i < 4; i++) {
-      const mat = track(new THREE.MeshBasicMaterial({ color: 0x8fd0ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }))
+      const mat = track(new THREE.MeshBasicMaterial({ color: 0xf3db9b, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }))
       const mesh = new THREE.Mesh(track(new THREE.RingGeometry(0.985, 1.0, 160)), mat)
       scene.add(mesh)
       pulseRings.push({ mesh, mat, t: 0, active: false })
@@ -558,7 +558,7 @@ export default function OrenCoreGL({ orbState = 'idle', size = 860 }: { orbState
       for (let k = 0; k < edges.length; k++) {
         edgeStrength[k] = Math.max(0, edgeStrength[k] - 0.03)
         const st = edgeStrength[k]
-        const r = 0.12 + st * 0.8, g = 0.32 + st * 0.65, b = 0.6 + st * 0.4
+        const r = 0.40 + st * 0.60, g = 0.30 + st * 0.60, b = 0.08 + st * 0.50
         eCol[k * 6] = r; eCol[k * 6 + 1] = g; eCol[k * 6 + 2] = b
         eCol[k * 6 + 3] = r; eCol[k * 6 + 4] = g; eCol[k * 6 + 5] = b
       }
@@ -626,7 +626,7 @@ export default function OrenCoreGL({ orbState = 'idle', size = 860 }: { orbState
         const i6 = i * 6
         fPos[i6] = f.c.x - tmpA.x; fPos[i6 + 1] = f.c.y - tmpA.y; fPos[i6 + 2] = f.c.z - tmpA.z
         fPos[i6 + 3] = f.c.x + tmpA.x; fPos[i6 + 4] = f.c.y + tmpA.y; fPos[i6 + 5] = f.c.z + tmpA.z
-        for (let k = 0; k < 2; k++) { fCol[i6 + k * 3] = 0.6 * fade; fCol[i6 + k * 3 + 1] = 0.82 * fade; fCol[i6 + k * 3 + 2] = 1.0 * fade }
+        for (let k = 0; k < 2; k++) { fCol[i6 + k * 3] = 0.95 * fade; fCol[i6 + k * 3 + 1] = 0.82 * fade; fCol[i6 + k * 3 + 2] = 0.50 * fade }
       })
       ;(freeGeo.getAttribute('position') as THREE.BufferAttribute).needsUpdate = true
       ;(freeGeo.getAttribute('color') as THREE.BufferAttribute).needsUpdate = true

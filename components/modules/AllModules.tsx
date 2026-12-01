@@ -99,7 +99,7 @@ const NEWS_DATA = {
 
 export function News({ user, onBack }: Props) {
   return (
-    <ModuleLayout onBack={onBack} icon="📰" title="NEWS" titleColor="#4a9edd" sub="Intel & Headlines" iconBg="linear-gradient(135deg, #0a3a5c, #1466a0)">
+    <ModuleLayout onBack={onBack} icon="📰" title="NEWS" titleColor="#cdae5a" sub="Intel & Headlines" iconBg="linear-gradient(135deg, #0e8153, #917323)">
       {Object.entries(NEWS_DATA).map(([key, items]) => (
         <Card key={key}>
           <SectionTitle color="var(--cyan)">{key === 'general' ? 'INTEL · NEWS' : '🏎️ F1'}</SectionTitle>
@@ -454,7 +454,7 @@ export function TalkToOren({ user, onBack }: Props) {
     <div style={{ minHeight:'100vh', background:'var(--bg)', display:'flex', flexDirection:'column' }}>
       <div style={{ display:'flex', alignItems:'center', gap:14, padding:'20px 20px 16px', borderBottom:'1px solid var(--border)', background:'var(--bg)' }}>
         <button onClick={onBack} style={{ width:34, height:34, borderRadius:'50%', background:'var(--card)', border:'1px solid var(--border)', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', color:'var(--muted2)', fontSize:18 }}>‹</button>
-        <div style={{ width:40, height:40, borderRadius:11, background:'linear-gradient(135deg, #006688, #00aadd)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:18 }}>🎙️</div>
+        <div style={{ width:40, height:40, borderRadius:11, background:'linear-gradient(135deg, #049f61, #c59718)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:18 }}>🎙️</div>
         <div>
           <div style={{ fontFamily:'var(--mono)', fontSize:15, fontWeight:700, letterSpacing:2, color:'var(--cyan)' }}>TALK TO OREN</div>
           <div style={{ fontSize:10, letterSpacing:3, color:'var(--muted)' }}>AI · REAL-TIME</div>

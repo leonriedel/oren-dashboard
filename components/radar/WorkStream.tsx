@@ -51,7 +51,7 @@ export default function WorkStream({
       if (useNews) {
         const n = news[Math.floor(Math.random() * Math.min(news.length, 20))]
         prefix = 'NEWS'
-        color = '#80ff80'
+        color = '#f1d78e'
         const headline = n.headline.length > 100 ? n.headline.slice(0, 98) + '…' : n.headline
         text = `${n.source} · ${headline}`
       } else {
@@ -81,12 +81,12 @@ export default function WorkStream({
   return (
     <div style={{
       background: 'rgba(0, 10, 5, 0.75)',
-      border: '1px solid rgba(0, 255, 65, 0.25)',
+      border: '1px solid rgba(227,174,28, 0.25)',
       borderRadius: 2,
       padding: 0,
       fontFamily: '"Space Mono", monospace',
       fontSize: 10.5,
-      color: '#00ff41',
+      color: '#e3ae1c',
       overflow: 'hidden',
       display: 'flex', flexDirection: 'column',
       height: '100%',
@@ -95,16 +95,16 @@ export default function WorkStream({
       <div style={{
         display: 'flex', justifyContent: 'space-between', alignItems: 'center',
         padding: '6px 10px',
-        borderBottom: '1px solid rgba(0, 255, 65, 0.25)',
-        background: 'rgba(0, 255, 65, 0.06)',
-        fontSize: 9, letterSpacing: 2, color: '#60ff80',
+        borderBottom: '1px solid rgba(227,174,28, 0.25)',
+        background: 'rgba(227,174,28, 0.06)',
+        fontSize: 9, letterSpacing: 2, color: '#eecc71',
       }}>
         <span>▸ {label}</span>
         <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <span style={{
             width: 6, height: 6, borderRadius: '50%',
-            background: news.length > 0 ? '#00ff41' : '#ffaa00',
-            boxShadow: `0 0 8px ${news.length > 0 ? '#00ff41' : '#ffaa00'}`,
+            background: news.length > 0 ? '#e3ae1c' : '#ffaa00',
+            boxShadow: `0 0 8px ${news.length > 0 ? '#e3ae1c' : '#ffaa00'}`,
             animation: 'radar-pulse 1s infinite',
           }} />
           {news.length > 0 ? 'LIVE' : 'SIM'}
@@ -120,16 +120,16 @@ export default function WorkStream({
       >
         {lines.map(l => (
           <div key={l.id} style={{ marginBottom: 2, textShadow: `0 0 4px ${l.color}60` }}>
-            <span style={{ color: 'rgba(0,255,65,0.4)' }}>{l.time} </span>
+            <span style={{ color: 'rgba(227,174,28,0.4)' }}>{l.time} </span>
             <span style={{ color: l.color, fontWeight: 700 }}>[{l.prefix}] </span>
-            <span style={{ color: '#a0ffa0' }}>{l.text}</span>
+            <span style={{ color: '#f4dfa4' }}>{l.text}</span>
           </div>
         ))}
       </div>
 
       <div style={{
         position: 'absolute', bottom: 0, left: 0, right: 0,
-        height: 1, background: 'linear-gradient(90deg, transparent, #00ff41, transparent)',
+        height: 1, background: 'linear-gradient(90deg, transparent, #e3ae1c, transparent)',
         opacity: 0.4,
       }} />
     </div>

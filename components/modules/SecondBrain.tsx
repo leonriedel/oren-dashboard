@@ -25,18 +25,18 @@ type Prio = { id: string; text: string; done: boolean; sort_order?: number }
 const TABLES: EditorTables = { boards: 'brain_pages', blocks: 'brain_blocks', bucket: 'brain' }
 const MONO = 'Space Mono, monospace'
 const SANS = 'DM Sans, Inter, system-ui, sans-serif'
-const BLUE = '#64c8ff', MINT = '#34d399', DIM = 'rgba(150,185,225,0.55)', TXT = '#e8f1fb', LINE = 'rgba(120,190,255,0.13)'
-const PRIO: Record<number, { label: string; color: string }> = { 1: { label: 'P1', color: '#ff6b6b' }, 2: { label: 'P2', color: '#fbbf24' }, 3: { label: 'P3', color: '#64c8ff' } }
+const BLUE = '#eece75', MINT = '#34d399', DIM = 'rgba(217,201,158,0.55)', TXT = '#e8d9b0', LINE = 'rgba(240,212,135,0.13)'
+const PRIO: Record<number, { label: string; color: string }> = { 1: { label: 'P1', color: '#ff6b6b' }, 2: { label: 'P2', color: '#fbbf24' }, 3: { label: 'P3', color: '#eece75' } }
 const STATUS: { key: string; label: string; color: string }[] = [
   { key: 'active', label: 'ACTIVE', color: MINT },
   { key: 'someday', label: 'SOMEDAY', color: '#b47cff' },
-  { key: 'done', label: 'DONE', color: 'rgba(160,200,240,0.6)' },
-  { key: 'archived', label: 'ARCHIVED', color: 'rgba(140,160,190,0.45)' },
+  { key: 'done', label: 'DONE', color: 'rgba(231,215,169,0.6)' },
+  { key: 'archived', label: 'ARCHIVED', color: 'rgba(199,181,131,0.45)' },
 ]
 const FILTERS = [
   { key: 'open', label: 'All' }, { key: 'p1', label: 'P1' }, { key: 'someday', label: 'Someday' }, { key: 'done', label: 'Done' }, { key: 'archived', label: 'Archive' },
 ]
-const COLORS = ['#80c0ff', '#34d399', '#fbbf24', '#f97316', '#a78bfa', '#ff6b6b', '#38bdf8', '#ff6fae']
+const COLORS = ['#f1d78e', '#34d399', '#fbbf24', '#f97316', '#a78bfa', '#ff6b6b', '#e3bb4d', '#ff6fae']
 const PAGE_SUGGESTIONS = ['Goals', 'Ideas', 'Next steps', 'Research', 'Notes', 'People']
 
 function weekStart(d = new Date()): string {
@@ -120,7 +120,7 @@ export default function SecondBrain({ user, onBack }: { user: User; onBack: () =
   // ─── page mutations ───
   async function createPage(fields: Partial<Page>, open = true): Promise<Page | null> {
     const siblings = childrenOf(fields.parent_id ?? null)
-    const row = { title: 'Untitled', emoji: '', color: '#80c0ff', status: 'active', position: siblings.length, ...fields }
+    const row = { title: 'Untitled', emoji: '', color: '#f1d78e', status: 'active', position: siblings.length, ...fields }
     const { data, error } = await supabase.from('brain_pages').insert(row).select().single()
     if (error) { if (/relation|does not exist/i.test(error.message)) setNeedsSql(true); else alert('Create failed: ' + error.message); return null }
     setPages(prev => [...prev, data as Page])
@@ -252,12 +252,12 @@ export default function SecondBrain({ user, onBack }: { user: User; onBack: () =
           <div style={{ marginTop: 14, display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             {subs.map(s => <SubChip key={s.id} page={s} count={countDeep(s.id)} onOpen={() => setOpenId(s.id)} />)}
             <button onClick={() => createPage({ parent_id: openPage.id, color: openPage.color })} className="sb-chip" style={{
-              padding: '9px 14px', borderRadius: 4, cursor: 'pointer', fontFamily: MONO, fontSize: 10, letterSpacing: 1.5, color: 'rgba(128,192,255,0.7)',
-              background: 'transparent', border: '1px dashed rgba(80,180,255,0.28)', transition: 'border-color .15s, background .15s',
+              padding: '9px 14px', borderRadius: 4, cursor: 'pointer', fontFamily: MONO, fontSize: 10, letterSpacing: 1.5, color: 'rgba(241,215,142,0.7)',
+              background: 'transparent', border: '1px dashed rgba(236,199,99,0.28)', transition: 'border-color .15s, background .15s',
             }}>+ SUB-PAGE</button>
           </div>
           <div style={{ height: 1, margin: '18px 0 0', background: LINE }} />
-          <style>{`.sb-chip:hover { border-color: rgba(140,200,255,0.35) !important; background: rgba(16,34,68,0.8) !important }`}</style>
+          <style>{`.sb-chip:hover { border-color: rgba(242,218,153,0.35) !important; background: rgba(18,101,68,0.8) !important }`}</style>
         </div>
       </BoardEditor>
     )
@@ -266,12 +266,12 @@ export default function SecondBrain({ user, onBack }: { user: User; onBack: () =
   // ═══ HOME ═══
   const doneGoals = goals.filter(g => g.done).length
   return (
-    <div style={{ minHeight: '100vh', background: '#000', color: '#d0e5ff', fontFamily: SANS }}>
+    <div style={{ minHeight: '100vh', background: '#000', color: '#f4dfa4', fontFamily: SANS }}>
       <div style={{ maxWidth: 1240, margin: '0 auto', padding: isMobile ? '16px 14px 80px' : '22px 32px 80px' }}>
         {/* header — same language as ThinkSpace */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 26, paddingBottom: 16, borderBottom: '1px solid rgba(80,180,255,0.15)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 26, paddingBottom: 16, borderBottom: '1px solid rgba(236,199,99,0.15)' }}>
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: 3, color: '#80c0ff', marginBottom: 5 }}>◇ SECONDBRAIN</div>
+            <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: 3, color: '#f1d78e', marginBottom: 5 }}>◇ SECONDBRAIN</div>
             <div style={{ fontFamily: 'Inter, sans-serif', fontSize: isMobile ? 17 : 20, fontWeight: 300, letterSpacing: 0.5, color: '#f5f5f5' }}>Pages, Goals & Priorities</div>
           </div>
           <div style={{ display: 'flex', gap: 10, flexShrink: 0 }}>
@@ -290,7 +290,7 @@ export default function SecondBrain({ user, onBack }: { user: User; onBack: () =
         <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'minmax(0,1fr)' : 'minmax(0,1fr) minmax(0,1fr)', gap: 14, animation: 'sbRise .4s both' }}>
           <div style={tsPanel}>
             <PanelHead label={`WEEK ${isoWeek()} · WEEKLY GOALS`} right={goals.length ? `${doneGoals}/${goals.length}` : weekRange().toUpperCase()} />
-            <div style={{ height: 2, background: 'rgba(80,180,255,0.12)', margin: '12px 0 4px', overflow: 'hidden' }}>
+            <div style={{ height: 2, background: 'rgba(236,199,99,0.12)', margin: '12px 0 4px', overflow: 'hidden' }}>
               <div style={{ height: '100%', width: `${goals.length ? (doneGoals / goals.length) * 100 : 0}%`, background: MINT, transition: 'width .5s cubic-bezier(.2,.8,.2,1)' }} />
             </div>
             <GoalsList goals={goals} pagesById={byId} onSave={saveGoals} onAdd={t => addGoal(t)} onOpen={id => setOpenId(id)} />
@@ -304,7 +304,7 @@ export default function SecondBrain({ user, onBack }: { user: User; onBack: () =
 
         {/* ═══ PAGES ═══ */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', margin: '38px 0 16px' }}>
-          <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: 3, color: '#80c0ff' }}>◇ PAGES</div>
+          <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: 3, color: '#f1d78e' }}>◇ PAGES</div>
           <span style={{ fontFamily: MONO, fontSize: 9.5, letterSpacing: 1.5, color: DIM }}>{rootCount} AREAS · {pages.length} PAGES</span>
           <div style={{ marginLeft: isMobile ? 0 : 'auto', display: 'flex', gap: 8, alignItems: 'center', flex: isMobile ? '1 1 100%' : '0 0 auto', minWidth: 0 }}>
             {!q && (
@@ -312,14 +312,14 @@ export default function SecondBrain({ user, onBack }: { user: User; onBack: () =
                 {FILTERS.map(f => (
                   <button key={f.key} onClick={() => setFilter(f.key)} style={{
                     fontFamily: MONO, fontSize: 9.5, letterSpacing: 1.5, padding: '7px 11px', borderRadius: 4, cursor: 'pointer', whiteSpace: 'nowrap',
-                    color: filter === f.key ? '#f5f5f5' : 'rgba(128,192,255,0.6)', background: filter === f.key ? 'rgba(128,192,255,0.14)' : 'transparent',
-                    border: `1px solid ${filter === f.key ? 'rgba(128,192,255,0.45)' : 'rgba(80,180,255,0.15)'}`,
+                    color: filter === f.key ? '#f5f5f5' : 'rgba(241,215,142,0.6)', background: filter === f.key ? 'rgba(241,215,142,0.14)' : 'transparent',
+                    border: `1px solid ${filter === f.key ? 'rgba(241,215,142,0.45)' : 'rgba(236,199,99,0.15)'}`,
                   }}>{f.label.toUpperCase()}</button>
                 ))}
               </div>
             )}
             <input value={q} onChange={e => setQ(e.target.value)} placeholder="SEARCH" style={{
-              width: isMobile ? (q ? '100%' : 90) : 180, boxSizing: 'border-box', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(80,180,255,0.2)',
+              width: isMobile ? (q ? '100%' : 90) : 180, boxSizing: 'border-box', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(236,199,99,0.2)',
               borderRadius: 4, padding: '7px 11px', color: '#f5f5f5', fontFamily: MONO, fontSize: 10.5, letterSpacing: 1, outline: 'none',
             }} />
           </div>
@@ -328,9 +328,9 @@ export default function SecondBrain({ user, onBack }: { user: User; onBack: () =
         {showNew && <NewPageForm onCancel={() => setShowNew(false)} onCreate={async f => { setShowNew(false); await createPage(f) }} />}
 
         {!loaded ? (
-          <div style={{ fontFamily: MONO, fontSize: 11, color: 'rgba(128,192,255,0.4)', textAlign: 'center', padding: 40 }}>Loading pages…</div>
+          <div style={{ fontFamily: MONO, fontSize: 11, color: 'rgba(241,215,142,0.4)', textAlign: 'center', padding: 40 }}>Loading pages…</div>
         ) : visible.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '56px 20px', color: 'rgba(128,192,255,0.5)', border: '1px dashed rgba(80,180,255,0.2)', borderRadius: 8 }}>
+          <div style={{ textAlign: 'center', padding: '56px 20px', color: 'rgba(241,215,142,0.5)', border: '1px dashed rgba(236,199,99,0.2)', borderRadius: 8 }}>
             {q ? <div style={{ fontSize: 14 }}>No page matches “{q}”.</div> : rootCount === 0 ? (
               <>
                 <div style={{ fontSize: 15, color: '#f5f5f5', marginBottom: 8 }}>No pages yet</div>
@@ -361,25 +361,25 @@ export default function SecondBrain({ user, onBack }: { user: User; onBack: () =
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: 60 }}>
           <button onClick={() => setBrainOpen(true)} aria-label="open your brain" className="sb-orb" style={{ position: 'relative', width: 170, height: 170, borderRadius: '50%', cursor: 'pointer', padding: 0, border: 'none', background: 'transparent' }}>
             <div style={{ position: 'absolute', inset: -50, pointerEvents: 'none' }}><OrenCoreGL orbState="idle" size={270} /></div>
-            <span className="sb-orb-ring" style={{ position: 'absolute', inset: 16, borderRadius: '50%', border: '1px solid rgba(120,200,255,0.22)', pointerEvents: 'none' }} />
+            <span className="sb-orb-ring" style={{ position: 'absolute', inset: 16, borderRadius: '50%', border: '1px solid rgba(240,212,135,0.22)', pointerEvents: 'none' }} />
           </button>
           <div style={{ fontFamily: MONO, fontSize: 9.5, letterSpacing: 3, color: DIM, marginTop: 40, position: 'relative', zIndex: 2 }}>
-            <span style={{ color: BLUE }}>●</span> YOUR BRAIN · <b style={{ color: '#cfe8ff' }}>{pages.length}</b> PAGES · <b style={{ color: '#cfe8ff' }}>{rootCount}</b> AREAS
+            <span style={{ color: BLUE }}>●</span> YOUR BRAIN · <b style={{ color: '#f4dfa4' }}>{pages.length}</b> PAGES · <b style={{ color: '#f4dfa4' }}>{rootCount}</b> AREAS
           </div>
-          <div style={{ fontFamily: MONO, fontSize: 8.5, letterSpacing: 2.5, color: 'rgba(120,180,230,0.35)', marginTop: 4 }}>TAP TO ENTER</div>
+          <div style={{ fontFamily: MONO, fontSize: 8.5, letterSpacing: 2.5, color: 'rgba(218,195,132,0.35)', marginTop: 4 }}>TAP TO ENTER</div>
         </div>
       </div>
 
       {brainOpen && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 88, background: 'radial-gradient(ellipse at 50% 60%, #0a1a3c 0%, #030915 60%, #000 100%)', animation: 'sbBrainIn .75s cubic-bezier(.2,.8,.2,1) both' }}>
+        <div style={{ position: 'fixed', inset: 0, zIndex: 88, background: 'radial-gradient(ellipse at 50% 60%, #0e5539 0%, #052116 60%, #000 100%)', animation: 'sbBrainIn .75s cubic-bezier(.2,.8,.2,1) both' }}>
           <KnowledgeGraph notes={graphNotes} selectedId={null} highlight={null} height={winH}
             onSelect={id => { if (id) { setBrainOpen(false); setOpenId(id) } }}
             onTag={tag => { const r = pages.find(p => !p.parent_id && p.title === tag); if (r) { setBrainOpen(false); setOpenId(r.id) } }} />
           <div style={{ position: 'absolute', top: 24, left: 28, pointerEvents: 'none', animation: 'sbRise .6s .3s both' }}>
-            <div style={{ fontFamily: MONO, fontSize: 11, letterSpacing: 4, color: '#dff0ff', fontWeight: 700 }}>YOUR BRAIN</div>
+            <div style={{ fontFamily: MONO, fontSize: 11, letterSpacing: 4, color: '#f4dfa4', fontWeight: 700 }}>YOUR BRAIN</div>
             <div style={{ fontFamily: MONO, fontSize: 9.5, letterSpacing: 2, color: DIM, marginTop: 4 }}>{pages.length} PAGES · DRAG TO ROTATE · CLICK TO OPEN</div>
             <div style={{ display: 'flex', gap: 14, marginTop: 10, fontFamily: MONO, fontSize: 9, letterSpacing: 1.2, color: DIM }}>
-              {[['#ff9f43', 'P1'], ['#ffd73c', 'P2'], ['#64c8ff', 'P3 / NONE'], ['#b47cff', 'SOMEDAY'], ['#34d399', 'DONE']].map(([c, l]) => <span key={l}><span style={{ color: c }}>●</span> {l}</span>)}
+              {[['#ff9f43', 'P1'], ['#ffd73c', 'P2'], ['#eece75', 'P3 / NONE'], ['#b47cff', 'SOMEDAY'], ['#34d399', 'DONE']].map(([c, l]) => <span key={l}><span style={{ color: c }}>●</span> {l}</span>)}
             </div>
           </div>
           <button onClick={() => setBrainOpen(false)} style={{ position: 'absolute', top: 22, right: 26, ...tsGhost, animation: 'sbRise .6s .3s both' }}>✕ CLOSE</button>
@@ -393,14 +393,14 @@ export default function SecondBrain({ user, onBack }: { user: User; onBack: () =
         @keyframes sbBrainIn { from { clip-path: circle(0% at 50% 92%); opacity: .4 } to { clip-path: circle(150% at 50% 92%); opacity: 1 } }
         .sb-orb { transition: transform .35s cubic-bezier(.2,.8,.2,1) }
         .sb-orb:hover { transform: scale(1.05) }
-        .sb-orb:hover .sb-orb-ring { border-color: rgba(120,200,255,0.5) !important; box-shadow: 0 0 40px rgba(80,170,255,0.2) }
+        .sb-orb:hover .sb-orb-ring { border-color: rgba(240,212,135,0.5) !important; box-shadow: 0 0 40px rgba(236,199,99,0.2) }
         .sb-tile { transition: background .2s ease, border-color .2s ease }
-        .sb-tile:hover { background: rgba(15,30,55,0.78) !important; border-color: rgba(80,180,255,0.32) !important }
+        .sb-tile:hover { background: rgba(15,85,57,0.78) !important; border-color: rgba(236,199,99,0.32) !important }
         .sb-tile .sb-act { opacity: 0; transition: opacity .15s }
         .sb-tile:hover .sb-act { opacity: 1 }
         @media (hover: none) { .sb-tile .sb-act { opacity: .6 } }
         .sb-row:hover .sb-x { opacity: 1 !important }
-        .sb-chip:hover { background: rgba(15,30,55,0.8) !important; border-color: rgba(80,180,255,0.35) !important }
+        .sb-chip:hover { background: rgba(15,85,57,0.8) !important; border-color: rgba(236,199,99,0.35) !important }
       `}</style>
     </div>
   )
@@ -410,7 +410,7 @@ export default function SecondBrain({ user, onBack }: { user: User; onBack: () =
 function PanelHead({ label, right }: { label: string; right?: string }) {
   return (
     <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 }}>
-      <span style={{ fontFamily: MONO, fontSize: 10, letterSpacing: 2.5, color: '#80c0ff' }}>◇ {label}</span>
+      <span style={{ fontFamily: MONO, fontSize: 10, letterSpacing: 2.5, color: '#f1d78e' }}>◇ {label}</span>
       {right && <span style={{ fontFamily: MONO, fontSize: 9.5, letterSpacing: 1.5, color: DIM, whiteSpace: 'nowrap' }}>{right}</span>}
     </div>
   )
@@ -472,7 +472,7 @@ function PageTile({ page, index, count, path, onOpen, onPrio, onPin, onDelete }:
   return (
     <div onClick={onOpen} className="sb-tile" style={{
       position: 'relative', minHeight: 176, minWidth: 0, boxSizing: 'border-box', padding: '20px 20px 18px', borderRadius: 6, cursor: 'pointer',
-      background: 'rgba(8,20,48,0.55)', border: '1px solid rgba(80,180,255,0.18)', borderLeft: `3px solid ${page.color}`,
+      background: 'rgba(12,69,46,0.55)', border: '1px solid rgba(236,199,99,0.18)', borderLeft: `3px solid ${page.color}`,
       display: 'flex', flexDirection: 'column', justifyContent: 'space-between', animation: `sbCardIn .35s ${Math.min(index, 12) * 0.03}s both`,
       opacity: page.status === 'done' || page.status === 'archived' ? 0.55 : 1,
     }}>
@@ -484,7 +484,7 @@ function PageTile({ page, index, count, path, onOpen, onPrio, onPin, onDelete }:
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: MONO, fontSize: 9.5, letterSpacing: 1.5 }}>
           <button onClick={e => { e.stopPropagation(); onPrio() }} title="priority — click to change" style={{
             fontFamily: MONO, fontSize: 9.5, fontWeight: 700, letterSpacing: 1, padding: '2px 7px', borderRadius: 3, cursor: 'pointer',
-            color: pr ? pr.color : 'rgba(128,192,255,0.45)', background: pr ? pr.color + '18' : 'transparent', border: `1px solid ${pr ? pr.color + '66' : 'rgba(80,180,255,0.2)'}`,
+            color: pr ? pr.color : 'rgba(241,215,142,0.45)', background: pr ? pr.color + '18' : 'transparent', border: `1px solid ${pr ? pr.color + '66' : 'rgba(236,199,99,0.2)'}`,
           }}>{pr ? pr.label : 'P–'}</button>
           <span style={{ color: st.color }}>{st.label}</span>
         </div>
@@ -492,7 +492,7 @@ function PageTile({ page, index, count, path, onOpen, onPrio, onPin, onDelete }:
         <div style={{ fontFamily: 'Inter, sans-serif', fontSize: 21, fontWeight: 600, color: '#f5f5f5', letterSpacing: 0.2, lineHeight: 1.22, marginTop: path ? 4 : 16,
           display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{page.title}</div>
       </div>
-      <div style={{ marginTop: 18, display: 'flex', justifyContent: 'space-between', fontFamily: MONO, fontSize: 9, letterSpacing: 1.5, color: 'rgba(128,192,255,0.45)' }}>
+      <div style={{ marginTop: 18, display: 'flex', justifyContent: 'space-between', fontFamily: MONO, fontSize: 9, letterSpacing: 1.5, color: 'rgba(241,215,142,0.45)' }}>
         <span>{count ? `${count} SUB-PAGE${count === 1 ? '' : 'S'} · ` : ''}{ago(page.updated_at).toUpperCase()}</span>
         <span>OPEN →</span>
       </div>
@@ -505,7 +505,7 @@ function SubChip({ page, count, onOpen }: { page: Page; count: number; onOpen: (
   return (
     <button onClick={onOpen} className="sb-chip" style={{
       display: 'inline-flex', alignItems: 'center', gap: 10, padding: '9px 14px 9px 12px', borderRadius: 4, cursor: 'pointer', maxWidth: '100%',
-      background: 'rgba(8,20,48,0.55)', border: '1px solid rgba(80,180,255,0.18)', borderLeft: `3px solid ${page.color}`,
+      background: 'rgba(12,69,46,0.55)', border: '1px solid rgba(236,199,99,0.18)', borderLeft: `3px solid ${page.color}`,
       opacity: page.status === 'done' || page.status === 'archived' ? 0.55 : 1, transition: 'border-color .15s, background .15s',
     }}>
       <span style={{ fontFamily: 'Inter, sans-serif', fontSize: 14, fontWeight: 600, color: '#f5f5f5', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{page.title}</span>
@@ -528,23 +528,23 @@ function PageControls({ page, isMobile, inWeek, onPrio, onPatch, onDelete, onWee
   const st = STATUS.find(s => s.key === page.status) || STATUS[0]
   return (
     <div ref={ref} style={{ position: 'relative', display: 'flex', gap: 6, alignItems: 'center', flexShrink: 0 }}>
-      <button onClick={onPrio} title="priority" style={{ ...hdrBtn, color: pr ? pr.color : DIM, borderColor: pr ? pr.color + '66' : 'rgba(120,190,255,0.25)' }}>{pr ? pr.label : 'P–'}</button>
-      {!isMobile && <button onClick={onWeek} title="add to this week's goals" style={{ ...hdrBtn, color: inWeek ? MINT : DIM, borderColor: inWeek ? MINT + '66' : 'rgba(120,190,255,0.25)' }}>{inWeek ? '✓ THIS WEEK' : '+ WEEK GOAL'}</button>}
+      <button onClick={onPrio} title="priority" style={{ ...hdrBtn, color: pr ? pr.color : DIM, borderColor: pr ? pr.color + '66' : 'rgba(240,212,135,0.25)' }}>{pr ? pr.label : 'P–'}</button>
+      {!isMobile && <button onClick={onWeek} title="add to this week's goals" style={{ ...hdrBtn, color: inWeek ? MINT : DIM, borderColor: inWeek ? MINT + '66' : 'rgba(240,212,135,0.25)' }}>{inWeek ? '✓ THIS WEEK' : '+ WEEK GOAL'}</button>}
       <button onClick={() => setMenu(m => !m)} style={{ ...hdrBtn, color: st.color }}>{isMobile ? '⋯' : `● ${st.label} ⋯`}</button>
       {menu && (
-        <div style={{ position: 'absolute', top: '120%', right: 0, zIndex: 40, width: 260, padding: 12, borderRadius: 14, background: 'rgba(8,18,40,0.98)', border: '1px solid rgba(120,190,255,0.25)', boxShadow: '0 20px 50px rgba(0,0,0,0.6)' }}>
+        <div style={{ position: 'absolute', top: '120%', right: 0, zIndex: 40, width: 260, padding: 12, borderRadius: 14, background: 'rgba(10,59,40,0.98)', border: '1px solid rgba(240,212,135,0.25)', boxShadow: '0 20px 50px rgba(0,0,0,0.6)' }}>
           <div style={menuLabel}>STATUS</div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-            {STATUS.map(s => <button key={s.key} onClick={() => onPatch({ status: s.key })} style={{ ...hdrBtn, color: s.color, background: page.status === s.key ? 'rgba(80,180,255,0.14)' : 'transparent' }}>{s.label}</button>)}
+            {STATUS.map(s => <button key={s.key} onClick={() => onPatch({ status: s.key })} style={{ ...hdrBtn, color: s.color, background: page.status === s.key ? 'rgba(236,199,99,0.14)' : 'transparent' }}>{s.label}</button>)}
           </div>
-          {isMobile && <><div style={menuLabel}>WEEK</div><button onClick={onWeek} style={{ ...hdrBtn, color: inWeek ? MINT : '#cfe8ff' }}>{inWeek ? '✓ IN THIS WEEK — REMOVE' : '+ ADD AS WEEK GOAL'}</button></>}
+          {isMobile && <><div style={menuLabel}>WEEK</div><button onClick={onWeek} style={{ ...hdrBtn, color: inWeek ? MINT : '#f4dfa4' }}>{inWeek ? '✓ IN THIS WEEK — REMOVE' : '+ ADD AS WEEK GOAL'}</button></>}
           <div style={menuLabel}>COLOR</div>
           <div style={{ display: 'flex', gap: 6 }}>
             {COLORS.map(c => <button key={c} onClick={() => onPatch({ color: c })} style={{ width: 20, height: 20, borderRadius: 10, cursor: 'pointer', background: c, border: page.color === c ? '2px solid #fff' : '2px solid transparent' }} />)}
           </div>
           <div style={menuLabel}>PIN</div>
-          <button onClick={() => onPatch({ pinned: !page.pinned })} style={{ ...hdrBtn, color: page.pinned ? '#fbbf24' : '#cfe8ff' }}>{page.pinned ? '★ PINNED — UNPIN' : '☆ PIN TO TOP'}</button>
-          <div style={{ height: 1, background: 'rgba(120,190,255,0.15)', margin: '12px 0' }} />
+          <button onClick={() => onPatch({ pinned: !page.pinned })} style={{ ...hdrBtn, color: page.pinned ? '#fbbf24' : '#f4dfa4' }}>{page.pinned ? '★ PINNED — UNPIN' : '☆ PIN TO TOP'}</button>
+          <div style={{ height: 1, background: 'rgba(240,212,135,0.15)', margin: '12px 0' }} />
           <button onClick={() => { setMenu(false); onDelete() }} style={{ ...hdrBtn, color: '#ff8a8a', borderColor: 'rgba(255,120,120,0.35)', width: '100%' }}>DELETE PAGE</button>
         </div>
       )}
@@ -555,19 +555,19 @@ function PageControls({ page, isMobile, inWeek, onPrio, onPatch, onDelete, onWee
 // ═══ NEW PAGE ═══
 function NewPageForm({ onCancel, onCreate }: { onCancel: () => void; onCreate: (f: Partial<Page>) => void }) {
   const [title, setTitle] = useState('')
-  const [color, setColor] = useState('#80c0ff')
+  const [color, setColor] = useState('#f1d78e')
   const [priority, setPriority] = useState<number | null>(null)
   const go = () => title.trim() && onCreate({ title: title.trim(), color, priority })
   return (
-    <div style={{ background: 'rgba(10,20,35,0.7)', border: '1px solid rgba(80,180,255,0.3)', borderRadius: 8, padding: 18, marginBottom: 18, animation: 'sbRise .3s both' }}>
-      <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: 2.5, color: '#80c0ff' }}>◇ NEW PAGE</div>
+    <div style={{ background: 'rgba(10,56,38,0.7)', border: '1px solid rgba(236,199,99,0.3)', borderRadius: 8, padding: 18, marginBottom: 18, animation: 'sbRise .3s both' }}>
+      <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: 2.5, color: '#f1d78e' }}>◇ NEW PAGE</div>
       <input value={title} autoFocus onChange={e => setTitle(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') go(); if (e.key === 'Escape') onCancel() }}
         placeholder="e.g. AI Dev, Shemagi land, Q1 Business plan"
-        style={{ width: '100%', boxSizing: 'border-box', margin: '12px 0', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(120,190,255,0.22)', borderRadius: 10, padding: '11px 13px', color: '#f5f9ff', fontFamily: SANS, fontSize: 15, outline: 'none' }} />
+        style={{ width: '100%', boxSizing: 'border-box', margin: '12px 0', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(240,212,135,0.22)', borderRadius: 10, padding: '11px 13px', color: '#f4dfa4', fontFamily: SANS, fontSize: 15, outline: 'none' }} />
       <div style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap', marginTop: 12 }}>
         <div style={{ display: 'flex', gap: 6 }}>{COLORS.map(c => <button key={c} onClick={() => setColor(c)} style={{ width: 22, height: 22, borderRadius: 11, cursor: 'pointer', background: c, border: color === c ? '2px solid #fff' : '2px solid transparent' }} />)}</div>
         <div style={{ display: 'flex', gap: 6 }}>
-          {[1, 2, 3].map(n => <button key={n} onClick={() => setPriority(priority === n ? null : n)} style={{ ...hdrBtn, color: PRIO[n].color, background: priority === n ? PRIO[n].color + '22' : 'transparent', borderColor: priority === n ? PRIO[n].color : 'rgba(120,190,255,0.25)' }}>{PRIO[n].label}</button>)}
+          {[1, 2, 3].map(n => <button key={n} onClick={() => setPriority(priority === n ? null : n)} style={{ ...hdrBtn, color: PRIO[n].color, background: priority === n ? PRIO[n].color + '22' : 'transparent', borderColor: priority === n ? PRIO[n].color : 'rgba(240,212,135,0.25)' }}>{PRIO[n].label}</button>)}
         </div>
         <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
           <button onClick={onCancel} style={tsGhost}>CANCEL</button>
@@ -580,7 +580,7 @@ function NewPageForm({ onCancel, onCreate }: { onCancel: () => void; onCreate: (
 
 // ═══ small parts ═══
 function Check({ on, color, onClick }: { on: boolean; color: string; onClick: () => void }) {
-  return <button onClick={onClick} style={{ width: 18, height: 18, borderRadius: 6, flexShrink: 0, cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, color: '#04121f', background: on ? color : 'transparent', border: `1.5px solid ${on ? color : 'rgba(140,190,240,0.4)'}`, transition: 'all .15s' }}>{on ? '✓' : ''}</button>
+  return <button onClick={onClick} style={{ width: 18, height: 18, borderRadius: 6, flexShrink: 0, cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, color: '#062e1e', background: on ? color : 'transparent', border: `1.5px solid ${on ? color : 'rgba(229,208,151,0.4)'}`, transition: 'all .15s' }}>{on ? '✓' : ''}</button>
 }
 function InlineText({ value, done, onSave }: { value: string; done: boolean; onSave: (v: string) => void }) {
   const [v, setV] = useState(value)
@@ -589,21 +589,21 @@ function InlineText({ value, done, onSave }: { value: string; done: boolean; onS
     style={{ flex: 1, minWidth: 0, background: 'transparent', border: 'none', outline: 'none', fontFamily: SANS, fontSize: 14, color: done ? DIM : TXT, textDecoration: done ? 'line-through' : 'none', padding: 0 }} />
 }
 
-const tsPanel: React.CSSProperties = { minWidth: 0, padding: '18px 20px 12px', borderRadius: 6, background: 'rgba(8,20,48,0.55)', border: '1px solid rgba(80,180,255,0.18)' }
+const tsPanel: React.CSSProperties = { minWidth: 0, padding: '18px 20px 12px', borderRadius: 6, background: 'rgba(12,69,46,0.55)', border: '1px solid rgba(236,199,99,0.18)' }
 const tsPrimary: React.CSSProperties = { background: 'rgba(52,211,153,0.15)', border: '1px solid rgba(52,211,153,0.5)', color: '#34d399', padding: '8px 16px', fontFamily: MONO, fontSize: 10, letterSpacing: 2, cursor: 'pointer', borderRadius: 4, fontWeight: 700 }
-const tsGhost: React.CSSProperties = { background: 'transparent', border: '1px solid rgba(80,180,255,0.3)', color: 'rgba(128,192,255,0.85)', padding: '8px 14px', fontFamily: MONO, fontSize: 10, letterSpacing: 2, cursor: 'pointer', borderRadius: 4 }
-const card: React.CSSProperties = { minWidth: 0, padding: '18px 20px 16px', borderRadius: 16, background: 'rgba(10,24,52,0.55)', border: `1px solid ${LINE}` }
-const panel: React.CSSProperties = { borderRadius: 16, background: 'rgba(10,24,52,0.55)', border: `1px solid ${LINE}`, overflow: 'hidden' }
-const label: React.CSSProperties = { fontFamily: SANS, fontSize: 12, letterSpacing: 0.6, textTransform: 'uppercase', color: '#9cc4ea', fontWeight: 600 }
+const tsGhost: React.CSSProperties = { background: 'transparent', border: '1px solid rgba(236,199,99,0.3)', color: 'rgba(241,215,142,0.85)', padding: '8px 14px', fontFamily: MONO, fontSize: 10, letterSpacing: 2, cursor: 'pointer', borderRadius: 4 }
+const card: React.CSSProperties = { minWidth: 0, padding: '18px 20px 16px', borderRadius: 16, background: 'rgba(13,75,51,0.55)', border: `1px solid ${LINE}` }
+const panel: React.CSSProperties = { borderRadius: 16, background: 'rgba(13,75,51,0.55)', border: `1px solid ${LINE}`, overflow: 'hidden' }
+const label: React.CSSProperties = { fontFamily: SANS, fontSize: 12, letterSpacing: 0.6, textTransform: 'uppercase', color: '#e1d1a5', fontWeight: 600 }
 const menuLabel: React.CSSProperties = { fontFamily: MONO, fontSize: 8.5, letterSpacing: 2, color: DIM, margin: '12px 0 6px' }
-const rowStyle: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 12, minHeight: 38, borderBottom: `1px solid ${'rgba(120,190,255,0.07)'}` }
-const addInput: React.CSSProperties = { width: '100%', boxSizing: 'border-box', marginTop: 8, background: 'transparent', border: 'none', borderBottom: '1px dashed rgba(120,190,255,0.22)', outline: 'none', padding: '8px 2px', color: '#e6f2ff', fontFamily: SANS, fontSize: 13.5 }
+const rowStyle: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 12, minHeight: 38, borderBottom: `1px solid ${'rgba(240,212,135,0.07)'}` }
+const addInput: React.CSSProperties = { width: '100%', boxSizing: 'border-box', marginTop: 8, background: 'transparent', border: 'none', borderBottom: '1px dashed rgba(240,212,135,0.22)', outline: 'none', padding: '8px 2px', color: '#f4dfa4', fontFamily: SANS, fontSize: 13.5 }
 const xBtn: React.CSSProperties = { opacity: 0, background: 'transparent', border: 'none', color: 'rgba(255,120,120,0.7)', cursor: 'pointer', fontSize: 12, padding: 2, transition: 'opacity .15s' }
-const chip: React.CSSProperties = { fontFamily: MONO, fontSize: 8.5, letterSpacing: 1, padding: '3px 7px', borderRadius: 6, cursor: 'pointer', color: '#cfe8ff', background: 'rgba(80,180,255,0.08)', border: '1px solid rgba(120,190,255,0.22)', whiteSpace: 'nowrap' }
+const chip: React.CSSProperties = { fontFamily: MONO, fontSize: 8.5, letterSpacing: 1, padding: '3px 7px', borderRadius: 6, cursor: 'pointer', color: '#f4dfa4', background: 'rgba(236,199,99,0.08)', border: '1px solid rgba(240,212,135,0.22)', whiteSpace: 'nowrap' }
 const iconBtn: React.CSSProperties = { background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 14, padding: 3 }
 const crumbBtn: React.CSSProperties = { background: 'transparent', border: 'none', cursor: 'pointer', fontFamily: MONO, fontSize: 9.5, letterSpacing: 1.5, color: DIM, padding: '2px 0' }
-const linkBtn: React.CSSProperties = { background: 'transparent', border: 'none', cursor: 'pointer', fontFamily: MONO, fontSize: 9, letterSpacing: 1.2, color: 'rgba(128,192,255,0.6)', padding: '2px 4px', whiteSpace: 'nowrap' }
-const hdrBtn: React.CSSProperties = { fontFamily: MONO, fontSize: 9.5, letterSpacing: 1.2, fontWeight: 700, padding: '6px 10px', borderRadius: 8, cursor: 'pointer', background: 'transparent', border: '1px solid rgba(120,190,255,0.25)', whiteSpace: 'nowrap' }
-const primaryBtn: React.CSSProperties = { fontFamily: SANS, fontSize: 13, fontWeight: 600, padding: '8px 14px', borderRadius: 10, cursor: 'pointer', color: '#04121f', background: '#8fd3ff', border: '1px solid #8fd3ff' }
-const ghostBtn: React.CSSProperties = { fontFamily: SANS, fontSize: 13, padding: '8px 14px', borderRadius: 10, cursor: 'pointer', color: '#cfe8ff', background: 'rgba(120,190,255,0.08)', border: `1px solid ${LINE}` }
-const suggBtn: React.CSSProperties = { fontFamily: SANS, fontSize: 13.5, padding: '9px 14px', borderRadius: 10, cursor: 'pointer', color: TXT, background: 'rgba(120,190,255,0.07)', border: `1px solid ${LINE}` }
+const linkBtn: React.CSSProperties = { background: 'transparent', border: 'none', cursor: 'pointer', fontFamily: MONO, fontSize: 9, letterSpacing: 1.2, color: 'rgba(241,215,142,0.6)', padding: '2px 4px', whiteSpace: 'nowrap' }
+const hdrBtn: React.CSSProperties = { fontFamily: MONO, fontSize: 9.5, letterSpacing: 1.2, fontWeight: 700, padding: '6px 10px', borderRadius: 8, cursor: 'pointer', background: 'transparent', border: '1px solid rgba(240,212,135,0.25)', whiteSpace: 'nowrap' }
+const primaryBtn: React.CSSProperties = { fontFamily: SANS, fontSize: 13, fontWeight: 600, padding: '8px 14px', borderRadius: 10, cursor: 'pointer', color: '#062e1e', background: '#f3db9b', border: '1px solid #f3db9b' }
+const ghostBtn: React.CSSProperties = { fontFamily: SANS, fontSize: 13, padding: '8px 14px', borderRadius: 10, cursor: 'pointer', color: '#f4dfa4', background: 'rgba(240,212,135,0.08)', border: `1px solid ${LINE}` }
+const suggBtn: React.CSSProperties = { fontFamily: SANS, fontSize: 13.5, padding: '9px 14px', borderRadius: 10, cursor: 'pointer', color: TXT, background: 'rgba(240,212,135,0.07)', border: `1px solid ${LINE}` }

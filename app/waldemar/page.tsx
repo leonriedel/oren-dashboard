@@ -12,8 +12,8 @@ import { authFetch } from '@/lib/authFetch'
 
 const MONO = 'Space Mono, monospace'
 const SANS = 'Inter, DM Sans, system-ui, sans-serif'
-const DIM = 'rgba(140,185,230,0.55)'
-const LINE = 'rgba(80,180,255,0.16)'
+const DIM = 'rgba(220,201,150,0.55)'
+const LINE = 'rgba(236,199,99,0.16)'
 const ORANGE = '#f7931a'
 const MINT = '#34d399'
 const RED = '#f87171'
@@ -21,7 +21,7 @@ const RED = '#f87171'
 const eur = (x: number, d = 0) => (x < 0 ? '−' : '') + '€' + Math.abs(x).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d })
 const signed = (x: number, d = 0) => (x > 0 ? '+' : '') + eur(x, d)
 const pct = (x: number | null | undefined, d = 1) => (x === null || x === undefined ? '—' : (x > 0 ? '+' : '') + (x * 100).toFixed(d) + '%')
-const col = (x: number) => (x > 0 ? MINT : x < 0 ? RED : '#cfe8ff')
+const col = (x: number) => (x > 0 ? MINT : x < 0 ? RED : '#f4dfa4')
 
 export default function WaldemarPage() {
   const router = useRouter()
@@ -54,10 +54,10 @@ export default function WaldemarPage() {
   })()
 
   return (
-    <div style={{ minHeight: '100vh', background: '#000', color: '#d0e5ff', fontFamily: SANS }}>
+    <div style={{ minHeight: '100vh', background: '#000', color: '#f4dfa4', fontFamily: SANS }}>
       <div style={{ maxWidth: 1240, margin: '0 auto', padding: isMobile ? '16px 14px 80px' : '22px 32px 80px' }}>
         {/* header */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 24, paddingBottom: 16, borderBottom: '1px solid rgba(80,180,255,0.15)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 24, paddingBottom: 16, borderBottom: '1px solid rgba(236,199,99,0.15)' }}>
           <div style={{ minWidth: 0 }}>
             <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: 3, color: ORANGE, marginBottom: 5 }}>◇ WALDEMAR</div>
             <div style={{ fontSize: isMobile ? 17 : 20, fontWeight: 300, letterSpacing: 0.5, color: '#f5f5f5' }}>Crypto Trend Bot · BTC & ETH</div>
@@ -104,7 +104,7 @@ export default function WaldemarPage() {
                   {d.months.length === 0 && <div style={emptyRow}>No full day recorded yet</div>}
                   {d.months.map((m: any) => (
                     <div key={m.month} style={row}>
-                      <span style={{ fontFamily: MONO, fontSize: 11, letterSpacing: 1, color: '#cfe8ff' }}>{new Date(m.month + '-01').toLocaleDateString('en-US', { month: 'short', year: 'numeric' }).toUpperCase()}</span>
+                      <span style={{ fontFamily: MONO, fontSize: 11, letterSpacing: 1, color: '#f4dfa4' }}>{new Date(m.month + '-01').toLocaleDateString('en-US', { month: 'short', year: 'numeric' }).toUpperCase()}</span>
                       <span style={{ color: col(m.pnl), fontWeight: 600 }}>{signed(m.pnl, 2)}</span>
                       <span style={{ color: DIM, fontSize: 12 }}>{m.start ? pct(m.pnl / m.start) : '—'}</span>
                       <span style={{ color: DIM, fontSize: 12, textAlign: 'right' }}>{eur(m.end)}</span>
@@ -122,7 +122,7 @@ export default function WaldemarPage() {
                 <div key={t.id} style={{ ...row, gridTemplateColumns: '140px 70px 90px 1fr 1fr 1fr', minWidth: 620 }}>
                   <span style={{ fontFamily: MONO, fontSize: 10.5, color: DIM }}>{new Date(t.ts).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
                   <span style={{ fontFamily: MONO, fontSize: 11, fontWeight: 700, color: t.side === 'buy' ? MINT : RED }}>{t.side.toUpperCase()}</span>
-                  <span style={{ fontFamily: MONO, fontSize: 11, color: '#cfe8ff' }}>{t.pair}</span>
+                  <span style={{ fontFamily: MONO, fontSize: 11, color: '#f4dfa4' }}>{t.pair}</span>
                   <span style={{ fontSize: 13 }}>{Number(t.amount).toFixed(6)}</span>
                   <span style={{ fontSize: 13, color: DIM }}>@ {eur(Number(t.price), 2)}</span>
                   <span style={{ fontSize: 13, textAlign: 'right' }}>{eur(Number(t.value_eur), 2)}{t.live ? '' : ' (dry)'}</span>
@@ -167,7 +167,7 @@ function Kpi({ label, value, sub, color }: { label: string; value: string; sub: 
 function Section({ title, right }: { title: string; right?: string }) {
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10, margin: '30px 0 12px' }}>
-      <span style={{ fontFamily: MONO, fontSize: 10, letterSpacing: 3, color: '#80c0ff' }}>◇ {title}</span>
+      <span style={{ fontFamily: MONO, fontSize: 10, letterSpacing: 3, color: '#f1d78e' }}>◇ {title}</span>
       {right && <span style={{ fontFamily: MONO, fontSize: 9.5, letterSpacing: 1.5, color: DIM, textAlign: 'right' }}>{right}</span>}
     </div>
   )
@@ -179,11 +179,11 @@ function CoinCard({ pair, x, ma }: { pair: string; x: any; ma: number }) {
   const avg = Number(x.ma) || 0
   const dist = avg ? live / avg - 1 : 0
   const holding = Number(x.value) || 0
-  const c = up ? MINT : '#9fb6d1'
+  const c = up ? MINT : '#d3c59d'
   // bar: position of the live price relative to the MA (±30 % range)
   const posPct = Math.max(0, Math.min(100, 50 + (dist / 0.3) * 50))
   return (
-    <div style={{ ...panel, borderLeft: `3px solid ${pair.startsWith('BTC') ? ORANGE : '#8c8cff'}`, padding: '18px 20px' }}>
+    <div style={{ ...panel, borderLeft: `3px solid ${pair.startsWith('BTC') ? ORANGE : '#f2da99'}`, padding: '18px 20px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
         <span style={{ fontSize: 20, fontWeight: 600, color: '#f5f5f5' }}>{pair.split('/')[0]}</span>
         <span style={{ fontFamily: MONO, fontSize: 10, letterSpacing: 1.5, fontWeight: 700, padding: '4px 9px', borderRadius: 3, color: c, border: `1px solid ${c}66`, background: `${c}14` }}>{up ? 'HOLD COIN' : 'HOLD EUR'}</span>
@@ -194,8 +194,8 @@ function CoinCard({ pair, x, ma }: { pair: string; x: any; ma: number }) {
         <Stat label="DISTANCE" value={pct(dist)} color={dist >= 0 ? MINT : RED} />
         <Stat label="HOLDING" value={eur(holding, 2)} />
       </div>
-      <div style={{ position: 'relative', height: 6, marginTop: 16, borderRadius: 3, background: `linear-gradient(90deg, ${RED}55, rgba(80,180,255,0.15) 50%, ${MINT}55)` }}>
-        <span style={{ position: 'absolute', left: '50%', top: -4, bottom: -4, width: 1, background: 'rgba(220,235,255,0.5)' }} />
+      <div style={{ position: 'relative', height: 6, marginTop: 16, borderRadius: 3, background: `linear-gradient(90deg, ${RED}55, rgba(236,199,99,0.15) 50%, ${MINT}55)` }}>
+        <span style={{ position: 'absolute', left: '50%', top: -4, bottom: -4, width: 1, background: 'rgba(244,223,164,0.5)' }} />
         <span style={{ position: 'absolute', left: `calc(${posPct}% - 6px)`, top: -3, width: 12, height: 12, borderRadius: 6, background: '#f5f5f5', boxShadow: '0 0 8px rgba(255,255,255,0.5)' }} />
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: MONO, fontSize: 9, letterSpacing: 1, color: DIM, marginTop: 7 }}>
@@ -210,7 +210,7 @@ function Stat({ label, value, color }: { label: string; value: string; color?: s
   return (
     <div>
       <div style={{ fontFamily: MONO, fontSize: 9, letterSpacing: 1.5, color: DIM }}>{label}</div>
-      <div style={{ fontSize: 15, fontWeight: 600, color: color || '#e8f1fb', marginTop: 3 }}>{value}</div>
+      <div style={{ fontSize: 15, fontWeight: 600, color: color || '#e8d9b0', marginTop: 3 }}>{value}</div>
     </div>
   )
 }
@@ -234,13 +234,13 @@ function EquityChart({ daily, bench }: { daily: { day: string; equity: number }[
   return (
     <div>
       <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto', display: 'block' }}>
-        {[0.25, 0.5, 0.75].map(f => <line key={f} x1={P} x2={W - P} y1={P + f * (H - 2 * P)} y2={P + f * (H - 2 * P)} stroke="rgba(80,180,255,0.08)" />)}
-        {pts.bh && <polyline points={pts.bh} fill="none" stroke="rgba(160,185,215,0.45)" strokeWidth={1.5} strokeDasharray="5 5" />}
+        {[0.25, 0.5, 0.75].map(f => <line key={f} x1={P} x2={W - P} y1={P + f * (H - 2 * P)} y2={P + f * (H - 2 * P)} stroke="rgba(236,199,99,0.08)" />)}
+        {pts.bh && <polyline points={pts.bh} fill="none" stroke="rgba(213,199,162,0.45)" strokeWidth={1.5} strokeDasharray="5 5" />}
         <polyline points={pts.eq} fill="none" stroke={ORANGE} strokeWidth={2.2} />
       </svg>
       <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: MONO, fontSize: 9.5, letterSpacing: 1, color: DIM, marginTop: 6 }}>
         <span>{pts.first}</span>
-        <span><span style={{ color: ORANGE }}>━</span> WALDEMAR &nbsp; <span style={{ color: 'rgba(160,185,215,0.8)' }}>┅</span> HOLD BTC/ETH</span>
+        <span><span style={{ color: ORANGE }}>━</span> WALDEMAR &nbsp; <span style={{ color: 'rgba(213,199,162,0.8)' }}>┅</span> HOLD BTC/ETH</span>
         <span>{pts.last}</span>
       </div>
     </div>
@@ -254,7 +254,7 @@ function DailyBars({ daily }: { daily: { day: string; pnl: number }[] }) {
   return (
     <div>
       <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto', display: 'block' }}>
-        <line x1={0} x2={W} y1={mid} y2={mid} stroke="rgba(80,180,255,0.18)" />
+        <line x1={0} x2={W} y1={mid} y2={mid} stroke="rgba(236,199,99,0.18)" />
         {daily.map((d, i) => {
           const h = (Math.abs(d.pnl) / max) * (mid - 6)
           return <rect key={d.day} x={i * bw + bw * 0.15} width={bw * 0.7} y={d.pnl >= 0 ? mid - h : mid} height={Math.max(h, 1)} fill={d.pnl >= 0 ? MINT : RED} opacity={0.8}><title>{`${d.day}: ${signed(d.pnl, 2)}`}</title></rect>
@@ -269,7 +269,7 @@ function DailyBars({ daily }: { daily: { day: string; pnl: number }[] }) {
 
 function Empty({ needsSql, error }: { needsSql?: boolean; error?: string }) {
   return (
-    <div style={{ textAlign: 'center', padding: '60px 20px', border: '1px dashed rgba(80,180,255,0.2)', borderRadius: 8, color: DIM }}>
+    <div style={{ textAlign: 'center', padding: '60px 20px', border: '1px dashed rgba(236,199,99,0.2)', borderRadius: 8, color: DIM }}>
       <div style={{ fontSize: 15, color: '#f5f5f5', marginBottom: 8 }}>{needsSql ? 'One-time setup missing' : 'Waldemar has not reported yet'}</div>
       <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: 1, lineHeight: 1.8 }}>
         {needsSql ? <>RUN lib/sql/waldemar.sql IN THE SUPABASE SQL EDITOR</> : <>UPDATE WALDEMAR ON THE SERVER (git pull + docker compose up -d --build waldemar)<br />HE REPORTS EVERY 15 MINUTES</>}
@@ -279,7 +279,7 @@ function Empty({ needsSql, error }: { needsSql?: boolean; error?: string }) {
   )
 }
 
-const panel: React.CSSProperties = { background: 'rgba(8,20,48,0.55)', border: `1px solid ${LINE}`, borderRadius: 6, padding: 16 }
-const row: React.CSSProperties = { display: 'grid', gridTemplateColumns: '110px 1fr 70px 90px', gap: 12, alignItems: 'center', padding: '11px 16px', borderBottom: '1px solid rgba(80,180,255,0.07)', fontSize: 13.5 }
+const panel: React.CSSProperties = { background: 'rgba(12,69,46,0.55)', border: `1px solid ${LINE}`, borderRadius: 6, padding: 16 }
+const row: React.CSSProperties = { display: 'grid', gridTemplateColumns: '110px 1fr 70px 90px', gap: 12, alignItems: 'center', padding: '11px 16px', borderBottom: '1px solid rgba(236,199,99,0.07)', fontSize: 13.5 }
 const emptyRow: React.CSSProperties = { padding: '22px 16px', textAlign: 'center', fontFamily: MONO, fontSize: 10.5, letterSpacing: 1, color: DIM }
-const ghost: React.CSSProperties = { background: 'transparent', border: '1px solid rgba(80,180,255,0.3)', color: 'rgba(128,192,255,0.85)', padding: '8px 14px', fontFamily: MONO, fontSize: 10, letterSpacing: 2, borderRadius: 4, textDecoration: 'none' }
+const ghost: React.CSSProperties = { background: 'transparent', border: '1px solid rgba(236,199,99,0.3)', color: 'rgba(241,215,142,0.85)', padding: '8px 14px', fontFamily: MONO, fontSize: 10, letterSpacing: 2, borderRadius: 4, textDecoration: 'none' }

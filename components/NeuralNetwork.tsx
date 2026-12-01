@@ -141,13 +141,13 @@ export default function NeuralNetwork({ active = false }: { active?: boolean }) 
         const y = a.y + (b.y - a.y) * pk.t
         // glow
         const pg = ctx.createRadialGradient(x, y, 0, x, y, 5)
-        pg.addColorStop(0, 'rgba(160, 220, 255, 0.7)')
-        pg.addColorStop(1, 'rgba(80, 160, 255, 0)')
+        pg.addColorStop(0, 'rgba(244,223,164, 0.7)')
+        pg.addColorStop(1, 'rgba(236,199,99, 0)')
         ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2)
         ctx.fillStyle = pg; ctx.fill()
         // core
         ctx.beginPath(); ctx.arc(x, y, 1.4, 0, Math.PI * 2)
-        ctx.fillStyle = 'rgba(220, 235, 255, 0.95)'; ctx.fill()
+        ctx.fillStyle = 'rgba(244,223,164, 0.95)'; ctx.fill()
       }
 
       // draw nodes
@@ -158,8 +158,8 @@ export default function NeuralNetwork({ active = false }: { active?: boolean }) 
         // halo for bigger nodes
         if (n.tier <= 1) {
           const g = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, r * 5)
-          g.addColorStop(0, `rgba(120, 180, 255, ${alpha * 0.35})`)
-          g.addColorStop(1, 'rgba(80, 140, 255, 0)')
+          g.addColorStop(0, `rgba(240,212,135, ${alpha * 0.35})`)
+          g.addColorStop(1, 'rgba(236,199,99, 0)')
           ctx.beginPath(); ctx.arc(n.x, n.y, r * 5, 0, Math.PI * 2)
           ctx.fillStyle = g; ctx.fill()
         }

@@ -24,7 +24,7 @@ export default function News({ user, onBack }: Props) {
   }, [])
 
   const categories = [
-    { key: 'general',  label: 'INTEL · NEWS',  icon: '◉', color: '#80c0ff' },
+    { key: 'general',  label: 'INTEL · NEWS',  icon: '◉', color: '#f1d78e' },
     { key: 'business', label: 'BUSINESS',      icon: '◈', color: '#34d399' },
     { key: 'f1',       label: 'FORMULA 1',     icon: '🏎', color: '#f87171' },
   ] as const
@@ -36,18 +36,18 @@ export default function News({ user, onBack }: Props) {
       onBack={onBack}
       icon="📰"
       title="NEWS"
-      titleColor="#80c0ff"
+      titleColor="#f1d78e"
       sub="Intel & Headlines"
-      iconBg="linear-gradient(135deg, rgba(80,160,255,0.4), rgba(40,100,180,0.2))"
+      iconBg="linear-gradient(135deg, rgba(236,199,99,0.4), rgba(165,135,55,0.2))"
       rightAction={
         <div style={{ display: 'flex', gap: 8 }}>
           {(['all','general','business','f1'] as const).map(f => (
             <button key={f} onClick={() => setActiveFilter(f)} style={{
               padding: '6px 12px',
-              background: activeFilter === f ? 'rgba(80,180,255,0.20)' : 'rgba(20,40,80,0.55)',
-              border: `1px solid ${activeFilter === f ? 'rgba(120,200,255,0.55)' : 'rgba(80,180,255,0.20)'}`,
+              background: activeFilter === f ? 'rgba(236,199,99,0.20)' : 'rgba(21,119,80,0.55)',
+              border: `1px solid ${activeFilter === f ? 'rgba(240,212,135,0.55)' : 'rgba(236,199,99,0.20)'}`,
               borderRadius: 3,
-              color: activeFilter === f ? '#fff' : 'rgba(160,210,255,0.7)',
+              color: activeFilter === f ? '#fff' : 'rgba(244,223,164,0.7)',
               fontFamily: 'Space Mono, monospace',
               fontSize: 9, letterSpacing: 1.5,
               cursor: 'pointer',
@@ -60,7 +60,7 @@ export default function News({ user, onBack }: Props) {
     >
       {loading ? (
         <Card>
-          <div style={{ padding: 40, textAlign: 'center', color: 'rgba(120,180,230,0.55)', fontFamily: 'Space Mono, monospace', fontSize: 11, letterSpacing: 2 }}>
+          <div style={{ padding: 40, textAlign: 'center', color: 'rgba(218,195,132,0.55)', fontFamily: 'Space Mono, monospace', fontSize: 11, letterSpacing: 2 }}>
             ◌ LOADING FEEDS...
           </div>
         </Card>
@@ -73,14 +73,14 @@ export default function News({ user, onBack }: Props) {
               return (
                 <Card key={cat.key}>
                   <SectionTitle color={cat.color} action={
-                    <span style={{ fontFamily: 'Space Mono, monospace', fontSize: 9, color: 'rgba(120,180,230,0.55)' }}>
+                    <span style={{ fontFamily: 'Space Mono, monospace', fontSize: 9, color: 'rgba(218,195,132,0.55)' }}>
                       {items.length} ITEMS
                     </span>
                   }>
                     {cat.icon} {cat.label}
                   </SectionTitle>
                   {items.length === 0 ? (
-                    <div style={{ color: 'rgba(120,180,230,0.5)', fontSize: 13, padding: '12px 0' }}>
+                    <div style={{ color: 'rgba(218,195,132,0.5)', fontSize: 13, padding: '12px 0' }}>
                       No news available
                     </div>
                   ) : (
@@ -93,12 +93,12 @@ export default function News({ user, onBack }: Props) {
                         style={{
                           display: 'block',
                           padding: '12px 0',
-                          borderBottom: i < items.length - 1 ? '1px solid rgba(80,180,255,0.06)' : 'none',
+                          borderBottom: i < items.length - 1 ? '1px solid rgba(236,199,99,0.06)' : 'none',
                           cursor: 'pointer',
                           textDecoration: 'none',
                           transition: 'all 0.2s ease',
                         }}
-                        onMouseEnter={(e: any) => { e.currentTarget.style.background = 'rgba(80,180,255,0.04)'; e.currentTarget.style.paddingLeft = '8px' }}
+                        onMouseEnter={(e: any) => { e.currentTarget.style.background = 'rgba(236,199,99,0.04)'; e.currentTarget.style.paddingLeft = '8px' }}
                         onMouseLeave={(e: any) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.paddingLeft = '0' }}
                       >
                         <div style={{
@@ -106,11 +106,11 @@ export default function News({ user, onBack }: Props) {
                           letterSpacing: 1.5, marginBottom: 5, display: 'flex', gap: 8, alignItems: 'center',
                         }}>
                           <span style={{ fontWeight: 700 }}>{n.source}</span>
-                          <span style={{ color: 'rgba(120,180,230,0.5)' }}>·</span>
-                          <span style={{ color: 'rgba(120,180,230,0.6)' }}>{n.time}</span>
-                          <span style={{ marginLeft: 'auto', color: 'rgba(120,180,230,0.4)', fontSize: 8 }}>↗</span>
+                          <span style={{ color: 'rgba(218,195,132,0.5)' }}>·</span>
+                          <span style={{ color: 'rgba(218,195,132,0.6)' }}>{n.time}</span>
+                          <span style={{ marginLeft: 'auto', color: 'rgba(218,195,132,0.4)', fontSize: 8 }}>↗</span>
                         </div>
-                        <div style={{ fontSize: 13, lineHeight: 1.45, color: '#d0e5ff' }}>
+                        <div style={{ fontSize: 13, lineHeight: 1.45, color: '#f4dfa4' }}>
                           {n.headline}
                         </div>
                       </a>
@@ -125,12 +125,12 @@ export default function News({ user, onBack }: Props) {
       <div style={{
         marginTop: 18,
         padding: '12px 16px',
-        background: 'rgba(8,20,48,0.45)',
-        border: '1px solid rgba(80,180,255,0.12)',
+        background: 'rgba(12,69,46,0.45)',
+        border: '1px solid rgba(236,199,99,0.12)',
         borderLeft: '2px solid #fbbf24',
         borderRadius: 3,
         fontFamily: 'Space Mono, monospace', fontSize: 10, letterSpacing: 1.5,
-        color: 'rgba(120,180,230,0.6)',
+        color: 'rgba(218,195,132,0.6)',
         display: 'flex', justifyContent: 'space-between', alignItems: 'center',
       }}>
         <span>◇ FEEDS: TAGESSCHAU · SPIEGEL · ZEIT · HANDELSBLATT · MANAGER MAGAZIN · FAZ · MOTORSPORT.COM</span>

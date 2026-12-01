@@ -3,26 +3,26 @@ import React from 'react'
 export function Card({ children, style }: { children: React.ReactNode; style?: React.CSSProperties }) {
   return (
     <div style={{
-      background: 'linear-gradient(180deg, rgba(8,20,48,0.6) 0%, rgba(8,20,48,0.4) 100%)',
-      border: '1px solid rgba(80,180,255,0.16)',
+      background: 'linear-gradient(180deg, rgba(12,69,46,0.6) 0%, rgba(12,69,46,0.4) 100%)',
+      border: '1px solid rgba(236,199,99,0.16)',
       borderRadius: 4,
       padding: 18,
       marginBottom: 14,
       backdropFilter: 'blur(10px)',
       position: 'relative',
-      boxShadow: 'inset 0 1px 0 rgba(120,200,255,0.06)',
+      boxShadow: 'inset 0 1px 0 rgba(240,212,135,0.06)',
       ...style,
     }}>
       <div style={{
         position: 'absolute', top: 0, left: 0, right: 0, height: 1,
-        background: 'linear-gradient(90deg, transparent, rgba(120,200,255,0.55), transparent)',
+        background: 'linear-gradient(90deg, transparent, rgba(240,212,135,0.55), transparent)',
       }} />
       {children}
     </div>
   )
 }
 
-export function SectionTitle({ color = '#80c0ff', children, action }: { color?: string; children: React.ReactNode; action?: React.ReactNode }) {
+export function SectionTitle({ color = '#f1d78e', children, action }: { color?: string; children: React.ReactNode; action?: React.ReactNode }) {
   return (
     <div style={{
       fontFamily: 'Space Mono, monospace', fontSize: 11, fontWeight: 700, letterSpacing: 2.5,
@@ -42,20 +42,20 @@ export function ItemRow({ children }: { children: React.ReactNode }) {
   return (
     <div style={{
       display: 'flex', alignItems: 'center', gap: 12,
-      padding: '10px 0', borderBottom: '1px solid rgba(80,180,255,0.06)',
+      padding: '10px 0', borderBottom: '1px solid rgba(236,199,99,0.06)',
     }}>
       {children}
     </div>
   )
 }
 
-export function FullBtn({ children, onClick, color = '#80c0ff', borderColor }: { children: React.ReactNode; onClick: () => void; color?: string; borderColor?: string }) {
+export function FullBtn({ children, onClick, color = '#f1d78e', borderColor }: { children: React.ReactNode; onClick: () => void; color?: string; borderColor?: string }) {
   return (
     <button onClick={onClick} style={{
       width: '100%', padding: 12,
       borderRadius: 3,
-      border: `1px dashed ${borderColor || 'rgba(80,180,255,0.30)'}`,
-      background: 'rgba(20,40,80,0.25)',
+      border: `1px dashed ${borderColor || 'rgba(236,199,99,0.30)'}`,
+      background: 'rgba(21,119,80,0.25)',
       color,
       fontFamily: 'Space Mono, monospace', fontSize: 10.5, letterSpacing: 2.5,
       cursor: 'pointer', transition: 'all 0.2s', marginTop: 4,
@@ -70,15 +70,15 @@ export function MetricGrid({ items }: { items: { label: string; value: string; c
     <div style={{ display: 'grid', gridTemplateColumns: `repeat(${items.length},1fr)`, gap: 10 }}>
       {items.map((m, i) => (
         <div key={i} style={{
-          background: 'rgba(8,20,48,0.65)',
-          border: '1px solid rgba(80,180,255,0.14)',
+          background: 'rgba(12,69,46,0.65)',
+          border: '1px solid rgba(236,199,99,0.14)',
           borderLeft: `2px solid ${m.color}`,
           borderRadius: 3,
           padding: '14px 12px', textAlign: 'center',
         }}>
           <div style={{
             fontFamily: 'Space Mono, monospace', fontSize: 9, letterSpacing: 2,
-            color: 'rgba(120,180,230,0.55)', textTransform: 'uppercase', marginBottom: 8,
+            color: 'rgba(218,195,132,0.55)', textTransform: 'uppercase', marginBottom: 8,
           }}>{m.label}</div>
           <div style={{
             fontFamily: 'Space Mono, monospace', fontSize: 17, fontWeight: 700,
