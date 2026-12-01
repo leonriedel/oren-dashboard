@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { adminOnly } from '@/lib/apiAuth'
+import { userSupa } from '@/lib/userSupa'
 import { EDGAR_LIVE_SINCE } from '@/lib/edgarLive'
 
 const SUPA_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!
@@ -11,7 +12,7 @@ export async function GET(req: Request) {
   try {
     const u = new URL(req.url)
     const days = Math.min(Number(u.searchParams.get('days') || 7), 90)
-    const supa = createClient(SUPA_URL, KEY)
+    const supa = userSupa(req)
     const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString()
 
     const { data, error } = await supa

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { adminOnly } from '@/lib/apiAuth'
+import { userSupa } from '@/lib/userSupa'
 import { waldemarSummary } from '@/lib/waldemar'
 
 // FINANCE SUMMARY v2
@@ -73,7 +74,7 @@ export async function GET(req: Request) {
     // 3. EDGAR
     let edgar = { nav_eur: 0, dry_run: true, available: false }
     try {
-      const { data: eq } = await supa
+      const { data: eq } = await userSupa(req)
         .from('edgar_equity')
         .select('nav,dry_run,ts')
         .eq('dry_run', false)
@@ -93,10 +94,10 @@ export async function GET(req: Request) {
     let waldemar = { equity_eur: 0, today_eur: 0, month_eur: 0, total_pnl_eur: 0, live: false, stale: false, available: false }
     try {
       const token = (req.headers.get('authorization') || '').replace(/^Bearer /, '')
-      const userSupa = createClient(SUPA_URL, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
+      const wSupa = createClient(SUPA_URL, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
         global: { headers: { Authorization: `Bearer ${token}` } }, auth: { persistSession: false, autoRefreshToken: false },
       })
-      const w: any = await waldemarSummary(userSupa)
+      const w: any = await waldemarSummary(wSupa)
       if (w?.available) {
         waldemar = {
           equity_eur: Number(w.status.equity) || 0, today_eur: w.todayPnl || 0, month_eur: w.monthPnl || 0,

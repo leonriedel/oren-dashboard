@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { adminOnly } from '@/lib/apiAuth'
+import { userSupa } from '@/lib/userSupa'
 import { EDGAR_LIVE_SINCE } from '@/lib/edgarLive'
 
 const SUPA_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!
@@ -9,7 +10,7 @@ const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET
 export async function GET(req: Request) {
   const denied = await adminOnly(req); if (denied) return denied
   try {
-    const supa = createClient(SUPA_URL, KEY)
+    const supa = userSupa(req)
 
     // Open positions = trades without closed_at
     const { data, error } = await supa
