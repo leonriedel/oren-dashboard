@@ -44,21 +44,21 @@ export default function EdgarScalperPage() {
         }}>
           <div>
             <div style={{ fontSize: 10, letterSpacing: 4, color: 'rgba(227,174,28,0.5)' }}>
-              ▸ MODULE 09
+              ▸ FINANCE · AI INVEST BOT
             </div>
             <div style={{ fontSize: 28, fontWeight: 700, color: '#f1d78e', letterSpacing: 2, marginTop: 4 }}>
-              EDGAR SCALPER
+              EDGAR
             </div>
             <div style={{ fontSize: 10, color: 'rgba(227,174,28,0.6)', letterSpacing: 2, marginTop: 4 }}>
               BOUNCE · LONG-ONLY · IBKR · BOLLINGER MEAN REVERSION
             </div>
           </div>
-          <a href="/dashboard" style={{
+          <a href="/finance" style={{
             fontSize: 10, letterSpacing: 2, color: 'rgba(227,174,28,0.6)',
             textDecoration: 'none', border: '1px solid rgba(227,174,28,0.3)',
             padding: '6px 14px', fontFamily: '"Space Mono", monospace',
           }}>
-            ← DASHBOARD
+            ← FINANCE
           </a>
         </div>
 

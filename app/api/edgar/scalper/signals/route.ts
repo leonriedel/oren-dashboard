@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { adminOnly } from '@/lib/apiAuth'
+import { EDGAR_LIVE_SINCE } from '@/lib/edgarLive'
 
 const SUPA_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!
 const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY!
@@ -15,6 +16,8 @@ export async function GET(req: Request) {
     const { data, error } = await supa
       .from('edgar_signals')
       .select('*')
+      .eq('dry_run', false)
+      .gte('ts', EDGAR_LIVE_SINCE)
       .order('ts', { ascending: false })
       .limit(limit)
 

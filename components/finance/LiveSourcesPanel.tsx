@@ -32,7 +32,7 @@ export default function LiveSourcesPanel({ sources, grandTotal }: Props) {
     },
     {
       key: 'edgar',
-      label: 'EDGAR SCALPER',
+      label: 'EDGAR · IBKR BOT',
       value: sources.edgar.nav_eur,
       sub: sources.edgar.available
         ? (sources.edgar.dry_run ? 'paper mode' : 'live trading')

@@ -338,7 +338,14 @@ def daily_cycle(b: Broker, state: dict) -> bool:
 def snapshot(b: Broker) -> None:
     try:
         pos = b.positions()
-        nav = b.nav_base()
-        journal.snapshot_equity(nav=nav, cash=nav, unrealized=0, open_positions=len([s for s in pos if s in cfg.UNIVERSE]), dry_run=not cfg.LIVE)
+        vals = b.ib.accountValues(b.acct)
+        rate = b._usd_per_base(vals)                  # everything on the dashboard is in USD
+        def base(tag):
+            return next((float(v.value) for v in vals if v.tag == tag and v.currency not in ("",)), 0.0)
+        nav = base("NetLiquidation") * rate
+        cash = base("TotalCashValue") * rate
+        unreal = base("UnrealizedPnL") * rate
+        journal.snapshot_equity(nav=round(nav, 2), cash=round(cash, 2), unrealized=round(unreal, 2),
+                                open_positions=len([s for s in pos if s in cfg.UNIVERSE]), dry_run=not cfg.LIVE)
     except Exception as e:
         print(f"[edgar] snapshot: {e}")

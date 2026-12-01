@@ -76,6 +76,8 @@ export async function GET(req: Request) {
       const { data: eq } = await supa
         .from('edgar_equity')
         .select('nav,dry_run,ts')
+        .eq('dry_run', false)
+        .gte('ts', '2026-12-01T00:00:00Z')
         .order('ts', { ascending: false })
         .limit(1)
       if (eq && eq[0]) {

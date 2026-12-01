@@ -21,7 +21,7 @@ export async function GET(req: Request) {
 
     const now = Date.now()
     const hb = data?.last_heartbeat ? new Date(data.last_heartbeat).getTime() : 0
-    const alive = hb > 0 && now - hb < 15 * 60 * 1000 // 15 min window
+    const alive = hb > 0 && now - hb < 40 * 60 * 1000 // bot loops every 15 min
 
     return NextResponse.json({
       alive,
@@ -29,7 +29,7 @@ export async function GET(req: Request) {
       lastSignalScan: data?.last_signal_scan,
       lastError: data?.last_error,
       lastErrorAt: data?.last_error_at,
-      mode: data?.mode || 'paper',
+      mode: data?.mode === 'ibkr-swing' || data?.mode === 'live' ? 'live' : 'paper',
       universe: data?.universe || [],
       version: data?.version || 'v0',
     })

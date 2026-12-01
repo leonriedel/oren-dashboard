@@ -183,7 +183,6 @@ export default function Dashboard() {
     { id: 'sport',   key: '07', label: 'SPORT',       sub: 'Body & Performance',   locked: false },
     { id: 'estate',  key: '08', label: 'REAL ESTATE', sub: 'Projects & Portfolio', locked: false },
     { id: 'calendar',key: '09', label: 'CALENDAR',    sub: 'Google Calendar Live', locked: false },
-    { id: 'scalper', key: '10', label: 'EDGAR SCALPER', sub: 'XAU + FX Trend Scalper', locked: !isAdmin },
   ]
 
   // System status — Leon, OREN, Edgar

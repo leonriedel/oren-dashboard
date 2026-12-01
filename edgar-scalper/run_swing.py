@@ -40,6 +40,10 @@ def tick(b: Broker, force: bool = False) -> None:
         if daily_cycle(b, state):
             snapshot(b)
             state["last_cycle"] = session
+            state["last_snapshot"] = time.time()
+    if time.time() - float(state.get("last_snapshot") or 0) > 55 * 60:   # hourly equity point for the dashboard
+        snapshot(b)
+        state["last_snapshot"] = time.time()
     save_state(state)
 
 
