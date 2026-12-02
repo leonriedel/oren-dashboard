@@ -311,8 +311,8 @@ def daily_cycle(b: Broker, state: dict) -> bool:
     held = (set(s for s in pos if s in cfg.MANAGED) | pending_buy) - exiting
     slots = max(0, min(cfg.MAX_OPEN - len(held), cfg.MAX_NEW_PER_DAY))
     blocked = held | exiting
-    signals = sorted((sig for sig in (strat.scan(sym, df) for sym, df in bars.items() if sym not in blocked and sym in cfg.UNIVERSE) if sig), key=lambda s: s.depth)
-    print(f"[edgar] {len(signals)} setup(s) today: {', '.join(s.symbol for s in signals) or '—'} · {slots} free slot(s) · capital ${capital:,.0f}")
+    signals = sorted((sig for sig in (strat.scan(sym, df) for sym, df in bars.items() if sym not in blocked and sym in cfg.UNIVERSE) if sig), key=lambda s: (s.kind != "bb", s.rank))   # main rule first, then RSI dips
+    print(f"[edgar] {len(signals)} setup(s) today: {', '.join(s.symbol + ('' if s.kind == 'bb' else '(rsi)') for s in signals) or '—'} · {slots} free slot(s) · capital ${capital:,.0f}")
     cash = b.cash_usd()
     placed = 0
     for s in signals:                       # deepest setup first; a stock too expensive for one slot does not use up the slot
@@ -326,7 +326,7 @@ def daily_cycle(b: Broker, state: dict) -> bool:
         placed += 1
         sig_dict = {
             "ts": datetime.utcnow().isoformat(), "symbol": s.symbol, "timeframe": "1d", "side": "LONG",
-            "confidence": 0.7, "price": s.close, "sl": s.stop, "tp": None, "reasons": ["BB-BOUNCE"] + s.reasons,
+            "confidence": 0.7, "price": s.close, "sl": s.stop, "tp": None, "reasons": ["BB-BOUNCE" if s.kind == "bb" else "RSI2-DIP"] + s.reasons,
         }
         sig_id = journal.log_signal(sig_dict, dry_run=not cfg.LIVE)
         print(f"[edgar] SIGNAL {s.symbol} qty={qty} close={s.close} limit-on-open={s.limit} stop={s.stop}")

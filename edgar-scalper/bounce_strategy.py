@@ -26,6 +26,10 @@ def enrich(df: pd.DataFrame) -> pd.DataFrame:
     pc = c.shift(1)
     tr = pd.concat([d["high"] - d["low"], (d["high"] - pc).abs(), (d["low"] - pc).abs()], axis=1).max(axis=1)
     d["atr"] = tr.rolling(14).mean()
+    diff = c.diff()                                   # RSI(2), same formula as the labs
+    up = diff.clip(lower=0).ewm(alpha=1 / 2, adjust=False).mean()
+    dn = (-diff.clip(upper=0)).ewm(alpha=1 / 2, adjust=False).mean()
+    d["rsi2"] = 100 - 100 / (1 + up / dn.replace(0, np.nan))
     return d
 
 
@@ -38,6 +42,8 @@ class Signal:
     limit: float          # limit-on-open: don't buy if it gaps up more than ENTRY_GAP_MAX
     stop: float
     reasons: list
+    kind: str = "bb"      # "bb" = main rule (Bollinger bounce) · "rsi" = second rule (RSI2 dip), only fills empty slots
+    rank: float = 0.0     # lower = better within its kind
 
 
 def scan(symbol: str, df: pd.DataFrame) -> Signal | None:
@@ -46,7 +52,11 @@ def scan(symbol: str, df: pd.DataFrame) -> Signal | None:
     t = enrich(df).iloc[-1]
     if any(pd.isna(t[k]) for k in ("ma200", "bb_lo", "atr")):
         return None
-    if not (t["close"] > t["ma200"] and t["close"] < t["bb_lo"]):
+    if not t["close"] > t["ma200"]:
+        return None
+    is_bb = bool(t["close"] < t["bb_lo"])
+    is_rsi = cfg.SECOND_RSI > 0 and not pd.isna(t["rsi2"]) and float(t["rsi2"]) < cfg.SECOND_RSI
+    if not (is_bb or is_rsi):
         return None
     close = round(float(t["close"]), 2)
     depth = (close - float(t["bb_lo"])) / close
@@ -54,10 +64,12 @@ def scan(symbol: str, df: pd.DataFrame) -> Signal | None:
     limit = round(close * (1 + cfg.ENTRY_GAP_MAX), 2)
     reasons = [
         f"uptrend: close {close:.2f} > MA200 {t['ma200']:.2f}",
-        f"closed {abs(depth) * 100:.1f}% below lower Bollinger band {cfg.BB_K:g}σ ({t['bb_lo']:.2f})",
+        (f"closed {abs(depth) * 100:.1f}% below lower Bollinger band {cfg.BB_K:g}σ ({t['bb_lo']:.2f})" if is_bb
+         else f"short dip: RSI(2) {float(t['rsi2']):.1f} < {cfg.SECOND_RSI:g} (second rule, fills a free slot)"),
         f"exit when close > MA10 or after {cfg.MAX_HOLD} days · disaster stop {stop}",
     ]
-    return Signal(symbol, close, float(t["bb_lo"]), depth, limit, stop, reasons)
+    return Signal(symbol, close, float(t["bb_lo"]), depth, limit, stop, reasons,
+                  kind="bb" if is_bb else "rsi", rank=depth if is_bb else float(t["rsi2"]))
 
 
 def should_exit(df: pd.DataFrame, entry_date: str) -> tuple[bool, str]:

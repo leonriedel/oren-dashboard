@@ -13,6 +13,8 @@ EDGAR BOUNCE · config  (long-only Bollinger-bounce trading on a separate IBKR a
   EDGAR_UNIVERSE         30 (default) = the original 30 stocks · 70 = TURBO list (30 + 40 more large US stocks)
   EDGAR_BB_K             Bollinger band width for the entry (default 2.0 · TURBO = 1.75 → more setups)
                          TURBO (edgar_turbo_lab.py, 14 years): 70 stocks · 3 slots · 1.75σ → ~2× the trades of the default.
+  EDGAR_SECOND_RSI       second entry rule that only fills slots the main rule leaves empty: uptrend AND RSI(2) below this
+                         value (5 = winner of edgar_combo_lab.py: about +5 points a year in every set-up). Not set → off.
   EDGAR_STOP_PCT         disaster stop as a fixed distance below the signal close, e.g. 0.25 = −25 % (edgar_stop_park_lab.py:
                          wide stops cost ~nothing, the old 3×ATR stop cost ~3 points a year). Not set → 3×ATR as before.
 """
@@ -56,10 +58,11 @@ BB_K           = float(os.getenv("EDGAR_BB_K", "2.0") or 2.0)   # lower band = M
 EXIT_MA        = 10        # sell when close > MA10
 MAX_HOLD       = 12        # …or after 12 trading days
 STOP_ATR       = 3.0       # disaster stop (GTC at IBKR) = signal close − 3×ATR  (used when STOP_PCT is 0)
+SECOND_RSI     = float(os.getenv("EDGAR_SECOND_RSI", "0") or 0)   # e.g. 5 → also buy short dips (RSI2 < 5 in an uptrend) when slots are free
 STOP_PCT       = float(os.getenv("EDGAR_STOP_PCT", "0") or 0)   # e.g. 0.25 → stop 25 % below the signal close
 ENTRY_GAP_MAX  = 0.03      # limit-on-open: skip if the stock opens > 3% above the signal close
 
-VERSION = "bounce-1.1" + ("-turbo" if (len(UNIVERSE) > 30 or BB_K < 2.0) else "")
+VERSION = "bounce-1.2" + ("-turbo" if (len(UNIVERSE) > 30 or BB_K < 2.0) else "") + ("-rsi" if SECOND_RSI > 0 else "")
 
 # ─── risk (hard limits) ───
 MAX_OPEN         = int(os.getenv("EDGAR_MAX_OPEN", "5"))   # equal slots: each position ≈ 1/MAX_OPEN of Edgar capital (small account → 3)
