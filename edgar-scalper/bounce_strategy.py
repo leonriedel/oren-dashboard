@@ -50,7 +50,7 @@ def scan(symbol: str, df: pd.DataFrame) -> Signal | None:
         return None
     close = round(float(t["close"]), 2)
     depth = (close - float(t["bb_lo"])) / close
-    stop = round(close - cfg.STOP_ATR * float(t["atr"]), 2)
+    stop = round(close * (1 - cfg.STOP_PCT), 2) if 0 < cfg.STOP_PCT < 0.9 else round(close - cfg.STOP_ATR * float(t["atr"]), 2)
     limit = round(close * (1 + cfg.ENTRY_GAP_MAX), 2)
     reasons = [
         f"uptrend: close {close:.2f} > MA200 {t['ma200']:.2f}",

@@ -13,6 +13,8 @@ EDGAR BOUNCE · config  (long-only Bollinger-bounce trading on a separate IBKR a
   EDGAR_UNIVERSE         30 (default) = the original 30 stocks · 70 = TURBO list (30 + 40 more large US stocks)
   EDGAR_BB_K             Bollinger band width for the entry (default 2.0 · TURBO = 1.75 → more setups)
                          TURBO (edgar_turbo_lab.py, 14 years): 70 stocks · 3 slots · 1.75σ → ~2× the trades of the default.
+  EDGAR_STOP_PCT         disaster stop as a fixed distance below the signal close, e.g. 0.25 = −25 % (edgar_stop_park_lab.py:
+                         wide stops cost ~nothing, the old 3×ATR stop cost ~3 points a year). Not set → 3×ATR as before.
 """
 from __future__ import annotations
 import os
@@ -53,7 +55,8 @@ BB_N           = 20
 BB_K           = float(os.getenv("EDGAR_BB_K", "2.0") or 2.0)   # lower band = MA20 − BB_K·σ (2.0 default, 1.75 = TURBO)
 EXIT_MA        = 10        # sell when close > MA10
 MAX_HOLD       = 12        # …or after 12 trading days
-STOP_ATR       = 3.0       # disaster stop (GTC at IBKR) = signal close − 3×ATR
+STOP_ATR       = 3.0       # disaster stop (GTC at IBKR) = signal close − 3×ATR  (used when STOP_PCT is 0)
+STOP_PCT       = float(os.getenv("EDGAR_STOP_PCT", "0") or 0)   # e.g. 0.25 → stop 25 % below the signal close
 ENTRY_GAP_MAX  = 0.03      # limit-on-open: skip if the stock opens > 3% above the signal close
 
 VERSION = "bounce-1.1" + ("-turbo" if (len(UNIVERSE) > 30 or BB_K < 2.0) else "")
