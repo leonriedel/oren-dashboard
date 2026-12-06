@@ -71,7 +71,7 @@ export default function TradeJournal() {
               <span style={{ color: '#f4dfa4', fontWeight: 700 }}>{t.symbol}</span>
               <span style={{ color: t.side === 'LONG' ? '#e3ae1c' : '#ff5555' }}>{t.side}</span>
               <span style={{ color: 'rgba(244,223,164,0.65)', fontSize: 9 }}>
-                {t.entry.toFixed(5)} → {t.exit.toFixed(5)} · {t.exit_reason}
+                {t.entry.toFixed(2)} → {t.exit.toFixed(2)} · {t.exit_reason}
               </span>
               <span style={{ textAlign: 'right', color: col, fontWeight: 700 }}>
                 {up ? '+' : ''}${(t.pnl || 0).toFixed(2)}

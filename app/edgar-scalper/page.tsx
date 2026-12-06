@@ -9,6 +9,7 @@ import OpenPositions from '@/components/edgar-scalper/OpenPositions'
 import SignalFeed from '@/components/edgar-scalper/SignalFeed'
 import EquityCurve from '@/components/edgar-scalper/EquityCurve'
 import TradeJournal from '@/components/edgar-scalper/TradeJournal'
+import PnlPeriods from '@/components/edgar-scalper/PnlPeriods'
 
 export default function EdgarScalperPage() {
   const router = useRouter()
@@ -70,6 +71,11 @@ export default function EdgarScalperPage() {
         {/* Equity summary */}
         <div style={{ marginBottom: 16 }}>
           <EquityStrip />
+        </div>
+
+        {/* Profit per week / month */}
+        <div style={{ marginBottom: 16 }}>
+          <PnlPeriods />
         </div>
 
         {/* Two-column grid */}
