@@ -91,7 +91,7 @@ function SignalRow({ s }: { s: Signal }) {
       <span style={{ color: '#f4dfa4', fontWeight: 700 }}>{s.symbol}</span>
       <span style={{ color: col, fontWeight: 700 }}>{s.side}</span>
       <span style={{ color: 'rgba(244,223,164,0.7)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-        @ {s.price.toFixed(s.symbol.startsWith('XAU') ? 2 : 5)} · {reasons}
+        @ {s.price.toFixed(2)} · {reasons}
       </span>
       <span style={{ textAlign: 'right', color: col }}>{confPct}%</span>
       <span style={{ textAlign: 'right', fontSize: 8, color: s.acted ? '#e3ae1c' : 'rgba(227,174,28,0.3)' }}>

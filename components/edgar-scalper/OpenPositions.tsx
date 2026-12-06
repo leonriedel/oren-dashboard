@@ -78,7 +78,7 @@ export default function OpenPositions() {
               <span style={{ color: long ? '#e3ae1c' : '#ff5555', fontWeight: 700 }}>{p.side}</span>
               <span style={{ color: 'rgba(244,223,164,0.7)' }}>{p.size} u</span>
               <span style={{ color: 'rgba(227,174,28,0.6)', fontSize: 9 }}>
-                E {p.entry.toFixed(5)} · SL {p.sl?.toFixed(5) || '—'} · TP {p.tp?.toFixed(5) || '—'}
+                E {p.entry.toFixed(2)} · SL {p.sl?.toFixed(2) || '—'} · TP {p.tp?.toFixed(2) || '—'}
               </span>
               <span style={{ textAlign: 'right', fontSize: 8, color: p.dry_run ? '#ffd080' : '#e3ae1c' }}>
                 {p.dry_run ? 'SIM' : 'LIVE'}

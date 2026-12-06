@@ -350,7 +350,11 @@ def snapshot(b: Broker) -> None:
             return next((float(v.value) for v in vals if v.tag == tag and v.currency not in ("",)), 0.0)
         nav = base("NetLiquidation") * rate
         cash = base("TotalCashValue") * rate
-        unreal = base("UnrealizedPnL") * rate
+        try:                                           # open profit of Edgar's stocks, straight from the positions (USD)
+            unreal = sum(float(i.unrealizedPNL or 0) for i in b.ib.portfolio(b.acct)
+                         if i.contract.secType == "STK" and i.contract.symbol in cfg.MANAGED and i.unrealizedPNL == i.unrealizedPNL)
+        except Exception:
+            unreal = 0.0
         journal.snapshot_equity(nav=round(nav, 2), cash=round(cash, 2), unrealized=round(unreal, 2),
                                 open_positions=len([s for s in pos if s in cfg.MANAGED]), dry_run=not cfg.LIVE)
     except Exception as e:

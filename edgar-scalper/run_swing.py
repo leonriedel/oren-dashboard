@@ -54,10 +54,15 @@ def main() -> None:
     if "--once" in sys.argv:
         tick(b, force=True)
         return
+    failed = False
     while True:
         try:
             tick(b)
+            if failed:                      # connection is back → remove the warning from the dashboard
+                journal.clear_error()
+                failed = False
         except Exception as e:
+            failed = True
             print(f"[edgar] error: {e}")
             try:
                 journal.log_error(f"swing: {e}")
@@ -67,7 +72,11 @@ def main() -> None:
                 b.ib.disconnect()
             except Exception:
                 pass
-        b.ib.sleep(cfg.LOOP_MINUTES * 60) if b.ib.isConnected() else time.sleep(cfg.LOOP_MINUTES * 60)
+        try:
+            b.ib.sleep(cfg.LOOP_MINUTES * 60) if b.ib.isConnected() else time.sleep(cfg.LOOP_MINUTES * 60)
+        except Exception as e:              # gateway restarted during the pause (every night) → reconnect on the next loop
+            print(f"[edgar] connection dropped while waiting: {e}")
+            time.sleep(60)
 
 
 if __name__ == "__main__":
