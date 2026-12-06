@@ -115,10 +115,23 @@ function atr(b: Bar[], n: number) {
   return avg(tr)
 }
 
+/** Wilder RSI (same formula as Edgar's labs). */
+function rsi(c: number[], n: number) {
+  if (c.length < n + 2) return NaN
+  let up = 0, dn = 0
+  for (let i = 1; i < c.length; i++) {
+    const d = c[i] - c[i - 1]
+    up = up + (Math.max(d, 0) - up) / n
+    dn = dn + (Math.max(-d, 0) - dn) / n
+  }
+  return dn === 0 ? 100 : 100 - 100 / (1 + up / dn)
+}
+
 export type Factors = {
   symbol: string; price: number; chg1: number; r5: number; r21: number; r63: number; r126: number | null; r252: number | null
   ma20: number; ma50: number; high60: number; distHigh: number; volRatio: number; dollarVol: number; atr14: number; atrPct: number; tight: number
   low10: number; extended: boolean; rs: number; tech: number; closes: number[]
+  ma10: number; bbLo: number; rsi2: number
 }
 
 export function computeFactors(h: History): Factors[] {
@@ -141,11 +154,14 @@ export function computeFactors(h: History): Factors[] {
     const a14 = atr(b, 14), a10 = atr(b, 10), a50 = atr(b, Math.min(50, b.length - 1))
     const ma20 = sma(c, 20), ma50 = sma(c, 50)
     const r5 = ret(5), chg1 = ret(1)
+    const last20 = c.slice(-20), m20 = avg(last20)
+    const sd20 = Math.sqrt(avg(last20.map(x => (x - m20) ** 2)))
     out.push({
       symbol: sym, price, chg1, r5, r21: ret(21), r63, r126: l126 ? price / l126 - 1 : null, r252: l252 ? price / l252 - 1 : null,
       ma20, ma50, high60, distHigh: price / high60 - 1, volRatio: avg(v.slice(-5)) / Math.max(avg(v.slice(-50)), 1), dollarVol,
       atr14: a14, atrPct: a14 / price, tight: a10 / a50, low10: Math.min(...b.slice(-10).map(x => x[2])),
       extended: price > ma20 * 1.2 || r5 > 0.25 || chg1 > 0.12, rs: 0, tech: 0, closes: c.slice(-60),
+      ma10: sma(c, 10), bbLo: ma20 - 1.75 * sd20, rsi2: rsi(c, 2),
     })
   })
   // relative strength percentile
@@ -244,4 +260,90 @@ export function regime(h: History, factors: Factors[]) {
   }
   const breadth = factors.length ? factors.filter(f => f.price > f.ma50).length / factors.length : 0
   return { label, spyAbove50, spyR21, breadth }
+}
+
+
+// ─── lenses: different ways to look at the same market ───
+export type LensKey = 'momentum' | 'tech' | 'risk' | 'dip'
+
+/** Curated tech & niche themes (ticker → theme). Unknown or delisted symbols are simply ignored. */
+const THEME_LISTS: Record<string, string> = {
+  'AI · CHIPS': 'NVDA AMD AVGO TSM MU MRVL ARM ASML LRCX AMAT KLAC ALAB CRDO SMCI ANET CLS VRT COHR LITE AMKR ONTO CAMT NVMI ACLS AEHR WOLF SITM MPWR RMBS LSCC NVTS',
+  'AI · SOFTWARE': 'PLTR SNOW DDOG NET MDB CRWD ZS PANW S OKTA NOW HUBS TEAM PATH AI SOUN BBAI APP TTD DUOL GTLB CFLT ESTC IOT TEM NBIS CRWV RBRK TWLO DOCN FROG BRZE',
+  'QUANTUM': 'IONQ RGTI QBTS QUBT ARQQ',
+  'SPACE · DEFENSE TECH': 'RKLB ASTS LUNR RDW PL SPIR BKSY KTOS AVAV ACHR JOBY ONDS RCAT UMAC KRMN',
+  'NUCLEAR · POWER': 'OKLO SMR NNE CEG VST TLN CCJ LEU UEC BWXT GEV BE FLNC EOSE PLUG ENPH FSLR',
+  'ROBOTICS · EV': 'TSLA SERV SYM RIVN LCID MBLY OUST AEVA PONY WRD ISRG PRCT',
+  'CRYPTO · FINTECH': 'COIN MSTR HOOD SOFI AFRM UPST MARA RIOT CLSK IREN CIFR WULF HUT CORZ GLXY XYZ PYPL TOST NU DAVE',
+  'BIOTECH · HEALTH TECH': 'HIMS CRSP NTLA BEAM RXRX TWST MRNA VKTX SMMT INSM EXAS NTRA GH DOCS OSCR TMDX',
+  'CONSUMER TECH': 'RDDT RBLX SPOT UBER DASH ABNB SHOP PINS SNAP CVNA CART GRAB SE MELI',
+}
+export const THEMES: Record<string, string> = {}
+for (const [theme, list] of Object.entries(THEME_LISTS)) for (const s of list.split(' ')) if (!THEMES[s]) THEMES[s] = theme
+
+export const isTrend = (f: Factors) => f.price > f.ma20 && f.ma20 > f.ma50
+export const isDip = (f: Factors) => f.price < f.bbLo || f.rsi2 < 5
+const upLong = (f: Factors) => f.r126 != null && f.r126 > 0.05 && (f.r252 == null || f.r252 > 0)
+
+/** Pre-ranked candidates for one lens (before fundamentals / ETF filter). */
+export function lensCandidates(factors: Factors[], lens: LensKey, n: number): { f: Factors; base: number }[] {
+  let rows: { f: Factors; base: number }[]
+  if (lens === 'tech') {
+    rows = factors.filter(f => THEMES[f.symbol]).map(f => ({ f, base: f.tech + (f.extended ? 8 : 0) }))
+  } else if (lens === 'risk') {
+    rows = factors.filter(f => f.atrPct >= 0.045 && f.rs >= 70 && f.price > f.ma50)
+      .map(f => ({ f, base: f.tech + (f.extended ? 15 : 0) + Math.min(20, f.atrPct * 250) }))
+  } else if (lens === 'dip') {
+    rows = factors.filter(f => upLong(f) && isDip(f) && f.price >= 5 && f.dollarVol >= 20_000_000)
+      .map(f => ({ f, base: (f.price < f.bbLo ? 60 + Math.min(30, ((f.bbLo - f.price) / f.price) * 600) : 40 + (5 - Math.min(5, f.rsi2)) * 3) + Math.min(10, f.rs / 10) }))
+  } else {
+    rows = factors.map(f => ({ f, base: f.tech }))
+  }
+  return rows.sort((a, b) => b.base - a.base).slice(0, n)
+}
+
+export function lensScore(lens: LensKey, base: number, f: Factors, mktCap: number | null, growth: number | null) {
+  if (lens === 'momentum') return finalScore(f, mktCap, growth)
+  let s = base
+  if (growth != null) s += growth >= 0.4 ? 8 : growth >= 0.2 ? 4 : growth < 0 ? -4 : 0
+  if (lens === 'risk' && mktCap != null) s += mktCap < 2e9 ? 5 : mktCap > 20e9 ? -10 : 0
+  return Math.max(0, Math.min(100, Math.round(s)))
+}
+
+export type Plan = { kind: 'BREAKOUT' | 'PULLBACK' | 'LIMIT' | 'DIP' | 'NONE'; label: string; order: string; entry: number | null; stop: number | null; target: number | null; note: string }
+const r2 = (x: number) => Math.round(x * 100) / 100
+
+/** Rule-based trade plan: always concrete levels, the same rules for every stock (no opinion involved). */
+export function tradePlan(f: Factors, lens: LensKey): Plan {
+  const a = f.atr14
+  if (lens === 'dip') {
+    const lim = r2(f.price * 1.03)
+    return { kind: 'DIP', label: 'DIP SETUP', order: `Buy at the next open, limit ${lim.toFixed(2)} (skip if it opens more than 3 % higher)`, entry: r2(f.price), stop: r2(f.price * 0.75), target: r2(Math.max(f.ma10, f.price * 1.01)),
+      note: 'Edgar\'s rule: sell at the next open once the close is above the 10-day average, or after 12 trading days. The stop at −25 % is only an emergency exit.' }
+  }
+  if (!(f.price > f.ma50)) return { kind: 'NONE', label: 'NO SETUP', order: 'Below the 50-day average — no entry by the rules', entry: null, stop: null, target: null, note: `Comes back when it closes above ${f.ma50.toFixed(2)}.` }
+  const mk = (kind: Plan['kind'], label: string, order: string, entry: number, note: string): Plan => {
+    const stop = r2(Math.max(entry - 2 * a, entry * 0.75))
+    return { kind, label, order, entry: r2(entry), stop, target: r2(entry + 2 * (entry - stop)), note }
+  }
+  if (f.extended || f.price > f.ma20 * 1.08)
+    return mk('LIMIT', 'LIMIT ORDER', `Limit buy at ${(f.ma20 * 1.02).toFixed(2)} (near the 20-day average), good till cancelled`, f.ma20 * 1.02, 'Ran too far too fast. The rule does not chase: it waits with a resting order where the trend support is.')
+  if (f.distHigh >= -0.04 && isTrend(f))
+    return mk('BREAKOUT', 'BUY TRIGGER', `Buy-stop at ${(f.high60 * 1.002).toFixed(2)} (just above the 60-day high)`, f.high60 * 1.002, 'Only fills if the stock actually breaks out. In a weak market more breakouts fail — the stop limits that.')
+  if (isTrend(f))
+    return mk('PULLBACK', 'ENTRY ZONE', `Buy around ${f.price.toFixed(2)} (pullback inside an uptrend)`, f.price, 'Price is resting near its 20-day average while the trend is up.')
+  return mk('LIMIT', 'LIMIT ORDER', `Buy-stop at ${(f.ma20 * 1.005).toFixed(2)} (back above the 20-day average)`, f.ma20 * 1.005, 'Trend is paused. The order only fills if the stock reclaims its 20-day average.')
+}
+
+/** Finnhub analyst recommendation trend (latest month). null when unavailable. */
+export async function analystTrend(symbol: string): Promise<{ buy: number; hold: number; sell: number; period: string } | null> {
+  if (!FINNHUB_KEY) return null
+  try {
+    const r = await fetch(`https://finnhub.io/api/v1/stock/recommendation?symbol=${symbol}&token=${FINNHUB_KEY}`, { cache: 'no-store' })
+    const j = await r.json()
+    const x = Array.isArray(j) ? j[0] : null
+    if (!x) return null
+    const buy = (x.strongBuy || 0) + (x.buy || 0), sell = (x.strongSell || 0) + (x.sell || 0), hold = x.hold || 0
+    return buy + hold + sell > 0 ? { buy, hold, sell, period: x.period } : null
+  } catch { return null }
 }

@@ -17,10 +17,21 @@ type Pick = {
   mktCap: number | null; country: string | null; description: string | null; website: string | null; growth: number | null
   factors: { rs: number; r5: number; r21: number; r63: number; r126: number | null; r252: number | null; distHigh: number; volRatio: number; tight: number; atrPct: number; dollarVol: number; aboveMa20: boolean; ma20AboveMa50: boolean; extended: boolean }
   levels: { ma20: number; ma50: number; low10: number; atr14: number; high60: number }
-  closes: number[]; brief: { thesis: string; catalyst: string; risks: string; verdict: string } | null
+  closes: number[]; brief: { thesis: string; catalyst: string; risks: string; verdict?: string; story?: string; upside?: string } | null
+  theme?: string | null; analysts?: { buy: number; hold: number; sell: number } | null
+  plan?: { kind: string; label: string; order: string; entry: number | null; stop: number | null; target: number | null; note: string }
   news: { headline: string; source: string; url: string; datetime: number }[]; earnings: string | null
 }
-type Scan = { day: string; generatedAt: string; regime: { label: string; spyR21: number; breadth: number }; universe: number; picks: Pick[] }
+type Lens = 'momentum' | 'tech' | 'risk' | 'dip'
+type Scan = { day: string; generatedAt: string; regime: { label: string; spyR21: number; breadth: number }; universe: number; picks: Pick[]; lenses?: Record<Lens, Pick[]> }
+const LENS: Record<Lens, { label: string; hint: string }> = {
+  momentum: { label: 'MOMENTUM', hint: 'Strongest small/mid caps of the whole US market: relative strength, trend, near highs, volume.' },
+  tech: { label: 'TECH & NICHE', hint: 'About 160 hand-picked names in AI, chips, quantum, space, nuclear, robotics, crypto, biotech — ranked by strength. Any size.' },
+  risk: { label: 'HIGH RISK', hint: 'The fastest movers: daily swings of 4.5 %+ and top-30 % strength. Big moves in both directions — small positions.' },
+  dip: { label: 'DIP IN UPTREND', hint: 'Stocks in a long uptrend that just dropped sharply (Edgar\'s two entry rules, applied to the whole market). The only lens with a 14-year backtest behind its rule — tested on 70 large caps, not on small caps.' },
+}
+const PLAN_C: Record<string, string> = { BREAKOUT: '#34f5a4', PULLBACK: '#34f5a4', DIP: '#34f5a4', LIMIT: '#fbbf24', NONE: 'rgba(221,205,159,0.5)' }
+const STORY_C: Record<string, string> = { STRONG: '#34f5a4', OK: '#f1d78e', WEAK: 'rgba(221,205,159,0.6)', 'RED-FLAG': '#f87171' }
 type Tab = 'discover' | 'watch' | 'track' | 'portfolio'
 
 const MONO = 'Space Mono, monospace'
@@ -48,6 +59,7 @@ export default function Radar() {
   const { role, loading: roleLoading } = useRole()
   const supabase = useMemo(() => createClient(), [])
   const [tab, setTab] = useState<Tab>('discover')
+  const [lens, setLens] = useState<Lens>('momentum')
   const [sync, setSync] = useState<any>(null)
   const [building, setBuilding] = useState(false)
   const [buildMsg, setBuildMsg] = useState('')
@@ -112,8 +124,8 @@ export default function Radar() {
   async function removeWatch(sym: string) { await api(`/api/radar/watch?symbol=${sym}`, { method: 'DELETE' }); loadWatch() }
 
   if (roleLoading || role !== 'admin') return null
-  const picks = scan?.picks || []
-  const current = picks.find(p => p.symbol === sel) || null
+  const picks = scan?.lenses?.[lens] || scan?.picks || []
+  const current = picks.find(p => p.symbol === sel) || picks[0] || null
   const reg = REGIME[scan?.regime.label || 'UNKNOWN'] || REGIME.UNKNOWN
   const watched = new Set(watch.map(w => w.symbol))
 
@@ -124,7 +136,7 @@ export default function Radar() {
         <button onClick={() => router.push('/dashboard')} style={btn()}>← DASHBOARD</button>
         <div>
           <div style={{ fontFamily: MONO, fontSize: 15, letterSpacing: 5, fontWeight: 700, color: '#c8ffe6' }}>RADAR AI</div>
-          <div style={{ fontFamily: MONO, fontSize: 8.5, letterSpacing: 2, color: DIM }}>US SMALL/MID CAP MOMENTUM · DAILY SCAN</div>
+          <div style={{ fontFamily: MONO, fontSize: 8.5, letterSpacing: 2, color: DIM }}>WHOLE US MARKET · 4 LENSES · DAILY SCAN</div>
         </div>
         <div style={{ flex: 1 }} />
         {scan && (
@@ -172,9 +184,23 @@ export default function Radar() {
           scan ? (
             <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'minmax(0, 0.95fr) minmax(0, 1.25fr)', gap: 16, alignItems: 'start' }}>
               <div>
-                {scan.regime.label === 'RISK-OFF' && <Notice c={RED}>Market is in a downtrend. Historically most momentum breakouts fail in this regime — treat everything as watch-only.</Notice>}
-                {picks.map(p => <PickRow key={p.symbol} p={p} active={p.symbol === sel} watched={watched.has(p.symbol)} onClick={() => setSel(p.symbol)} />)}
-                <div style={{ fontSize: 11, color: DIM, marginTop: 10, lineHeight: 1.5 }}>Score = relative strength, trend, distance to high, volume, tightness, market cap (small/mid preferred), revenue growth; minus penalty if already extended. Research tool — not financial advice.</div>
+                {scan.lenses ? (
+                  <div style={{ marginBottom: 12 }}>
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                      {(Object.keys(LENS) as Lens[]).map(k => (
+                        <button key={k} onClick={() => { setLens(k); setSel(null) }} style={{
+                          fontFamily: MONO, fontSize: 10, letterSpacing: 1.5, fontWeight: 700, padding: '7px 12px', borderRadius: 9, cursor: 'pointer',
+                          color: lens === k ? '#062a1c' : '#e4d7b4', background: lens === k ? BLUE : 'rgba(241,215,142,0.06)', border: `1px solid ${lens === k ? BLUE : 'rgba(241,215,142,0.2)'}`,
+                        }}>{LENS[k].label} · {scan.lenses?.[k]?.length ?? 0}</button>
+                      ))}
+                    </div>
+                    <div style={{ fontSize: 12, color: 'rgba(227,215,181,0.7)', marginTop: 8, lineHeight: 1.5 }}>{LENS[lens].hint}</div>
+                  </div>
+                ) : <Notice c={GOLD}>New: Tech &amp; Niche, High Risk and Dip lenses plus a trade plan for every stock. Press ↻ RESCAN once to load them.</Notice>}
+                {scan.regime.label === 'RISK-OFF' && lens !== 'dip' && <Notice c={GOLD}>Market is in a downtrend: breakouts fail more often than usual. Every stock below still has a plan with entry, stop and target — the stop is what protects you when a setup fails.</Notice>}
+                {picks.length === 0 && <Empty>No stock matches this lens today.</Empty>}
+                {picks.map(p => <PickRow key={p.symbol} p={p} active={p.symbol === current?.symbol} watched={watched.has(p.symbol)} onClick={() => setSel(p.symbol)} />)}
+                <div style={{ fontSize: 11, color: DIM, marginTop: 10, lineHeight: 1.5 }}>Score = relative strength, trend, distance to high, volume, tightness and revenue growth, weighted per lens. Plans come from fixed rules, the same for every stock. Only the DIP rule has been backtested; judge the other lenses by the TRACK RECORD tab. Research tool — not financial advice.</div>
               </div>
               <div style={{ position: isMobile ? 'static' : 'sticky', top: 90 }}>
                 {current ? <Research p={current} watched={watched.has(current.symbol)} onWatch={() => addWatch(current)} isMobile={isMobile} /> : <Empty>Select a stock.</Empty>}
@@ -220,7 +246,7 @@ export default function Radar() {
 
 // ─── pick row ───
 function PickRow({ p, active, watched, onClick }: { p: Pick; active: boolean; watched: boolean; onClick: () => void }) {
-  const v = p.brief?.verdict ? VERDICT[p.brief.verdict] : null
+  const v = p.plan ? { c: PLAN_C[p.plan.kind] || DIM, label: p.plan.label } : p.brief?.verdict ? VERDICT[p.brief.verdict] : null
   const f = p.factors
   return (
     <div onClick={onClick} style={{
@@ -236,7 +262,9 @@ function PickRow({ p, active, watched, onClick }: { p: Pick; active: boolean; wa
           <span style={{ fontSize: 12, color: 'rgba(229,216,179,0.7)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name || ''}</span>
         </div>
         <div style={{ display: 'flex', gap: 5, marginTop: 5, flexWrap: 'wrap' }}>
+          {p.theme && <Chip c={BLUE}>{p.theme}</Chip>}
           <Chip c={f.rs >= 90 ? G : f.rs >= 75 ? BLUE : DIM}>RS {f.rs}</Chip>
+          {f.atrPct >= 0.045 && <Chip c={GOLD}>SWING {(f.atrPct * 100).toFixed(0)}%/DAY</Chip>}
           {f.aboveMa20 && f.ma20AboveMa50 && <Chip c={G}>TREND</Chip>}
           {f.distHigh >= -0.05 && <Chip c={G}>NEAR HIGH</Chip>}
           {f.volRatio >= 1.4 && <Chip c={BLUE}>VOL ×{f.volRatio.toFixed(1)}</Chip>}
@@ -249,6 +277,7 @@ function PickRow({ p, active, watched, onClick }: { p: Pick; active: boolean; wa
         <div style={{ fontFamily: MONO, fontSize: 12, color: '#f4dfa4' }}>{usd(p.price)}</div>
         <div style={{ fontFamily: MONO, fontSize: 9.5, color: DIM }}>{money(p.mktCap)}</div>
         {v && <div style={{ fontFamily: MONO, fontSize: 8.5, letterSpacing: 1, color: v.c, marginTop: 3 }}>{v.label}</div>}
+        {p.plan?.entry != null && <div style={{ fontFamily: MONO, fontSize: 8.5, color: DIM, marginTop: 1 }}>@ {usd(p.plan.entry)}</div>}
       </div>
     </div>
   )
@@ -257,19 +286,21 @@ function PickRow({ p, active, watched, onClick }: { p: Pick; active: boolean; wa
 // ─── research panel ───
 function Research({ p, watched, onWatch, isMobile }: { p: Pick; watched: boolean; onWatch: () => void; isMobile: boolean }) {
   const f = p.factors, L = p.levels
-  const v = p.brief?.verdict ? VERDICT[p.brief.verdict] : null
+  const v = p.plan ? { c: PLAN_C[p.plan.kind] || DIM, label: p.plan.label } : p.brief?.verdict ? VERDICT[p.brief.verdict] : null
   const daysToEarn = p.earnings ? Math.round((new Date(p.earnings).getTime() - Date.now()) / 86400000) : null
   const [capital, setCapital] = useState(10000)
   const [risk, setRisk] = useState(1)
-  const [stopMode, setStopMode] = useState<'low10' | 'atr' | 'ma50'>('low10')
+  const [stopMode, setStopMode] = useState<'plan' | 'low10' | 'atr' | 'ma50'>(p.plan?.stop != null ? 'plan' : 'low10')
+  useEffect(() => { setStopMode(p.plan?.stop != null ? 'plan' : 'low10') }, [p.symbol, p.plan?.stop])
+  const entry = p.plan?.entry ?? p.price
   useEffect(() => { try { const c = Number(localStorage.getItem('radar-capital')); if (c > 0) setCapital(c); const r = Number(localStorage.getItem('radar-risk')); if (r > 0) setRisk(r) } catch { /* noop */ } }, [])
   useEffect(() => { try { localStorage.setItem('radar-capital', String(capital)); localStorage.setItem('radar-risk', String(risk)) } catch { /* noop */ } }, [capital, risk])
-  const stops = { low10: L.low10, atr: p.price - 2 * L.atr14, ma50: L.ma50 }
+  const stops = { plan: p.plan?.stop ?? L.low10, low10: L.low10, atr: entry - 2 * L.atr14, ma50: L.ma50 }
   const stop = stops[stopMode]
-  const perShare = p.price - stop
+  const perShare = entry - stop
   const riskAmt = capital * risk / 100
   const shares = perShare > 0 ? Math.floor(riskAmt / perShare) : 0
-  const posValue = shares * p.price
+  const posValue = shares * entry
   const posPct = capital ? posValue / capital : 0
   const criteria: [string, boolean, string][] = [
     ['Relative strength top 25%', f.rs >= 75, `RS ${f.rs}`],
@@ -308,12 +339,37 @@ function Research({ p, watched, onWatch, isMobile }: { p: Pick; watched: boolean
         ))}
       </div>
 
+      {p.plan && (
+        <div style={{ marginTop: 16, padding: '14px 16px', borderRadius: 12, background: 'rgba(0,0,0,0.28)', border: `1px solid ${(PLAN_C[p.plan.kind] || DIM)}55` }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
+            <span style={{ fontFamily: MONO, fontSize: 9, letterSpacing: 2, color: PLAN_C[p.plan.kind] || DIM }}>TRADE PLAN · BY FIXED RULES</span>
+            {daysToEarn != null && daysToEarn <= 7 && <span style={{ fontFamily: MONO, fontSize: 9, color: GOLD }}>⚠ earnings in {daysToEarn}d — gap risk</span>}
+          </div>
+          <div style={{ fontSize: 14.5, color: '#f4e7c0', marginTop: 6, lineHeight: 1.5, fontWeight: 600 }}>{p.plan.order}</div>
+          {p.plan.entry != null && (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginTop: 10 }}>
+              <div style={tile}><div style={tileL}>ENTRY</div><div style={{ ...tileV, color: '#f4dfa4' }}>{usd(p.plan.entry)}</div></div>
+              <div style={tile}><div style={tileL}>STOP</div><div style={{ ...tileV, color: RED }}>{usd(p.plan.stop)}<span style={{ fontSize: 10, marginLeft: 6 }}>{p.plan.stop != null ? pct(p.plan.stop / p.plan.entry - 1, 0) : ''}</span></div></div>
+              <div style={tile}><div style={tileL}>{p.plan.kind === 'DIP' ? 'EXIT ZONE (10-DAY AVG)' : 'TARGET (2× RISK)'}</div><div style={{ ...tileV, color: G }}>{usd(p.plan.target)}<span style={{ fontSize: 10, marginLeft: 6 }}>{p.plan.target != null ? pct(p.plan.target / p.plan.entry - 1, 0) : ''}</span></div></div>
+            </div>
+          )}
+          <div style={{ fontSize: 12, color: 'rgba(226,214,182,0.7)', marginTop: 8, lineHeight: 1.5 }}>{p.plan.note}</div>
+        </div>
+      )}
+
       {p.brief && (
         <div style={{ marginTop: 16, padding: '13px 15px', borderRadius: 12, background: 'rgba(52,245,164,0.05)', border: '1px solid rgba(52,245,164,0.15)' }}>
-          <div style={{ fontFamily: MONO, fontSize: 9, letterSpacing: 2, color: G, marginBottom: 6 }}>AI RESEARCH BRIEF</div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
+            <span style={{ fontFamily: MONO, fontSize: 9, letterSpacing: 2, color: G }}>AI RESEARCH BRIEF</span>
+            <span style={{ display: 'flex', gap: 10, fontFamily: MONO, fontSize: 9, letterSpacing: 1 }}>
+              {p.brief.story && <span style={{ color: STORY_C[p.brief.story] || DIM }}>STORY: {p.brief.story}</span>}
+              {p.analysts && <span style={{ color: DIM }}>ANALYSTS {p.analysts.buy} buy · {p.analysts.hold} hold · {p.analysts.sell} sell</span>}
+            </span>
+          </div>
           <div style={{ fontSize: 13.5, color: '#ebdaad', lineHeight: 1.6 }}>{p.brief.thesis}</div>
           <div style={{ fontSize: 12.5, color: 'rgba(226,214,182,0.75)', marginTop: 8, lineHeight: 1.5 }}><b style={{ color: BLUE }}>Catalyst:</b> {p.brief.catalyst}</div>
           <div style={{ fontSize: 12.5, color: 'rgba(226,214,182,0.75)', marginTop: 4, lineHeight: 1.5 }}><b style={{ color: RED }}>Risks:</b> {p.brief.risks}</div>
+          {p.brief.upside && <div style={{ fontSize: 12.5, color: 'rgba(226,214,182,0.75)', marginTop: 4, lineHeight: 1.5 }}><b style={{ color: G }}>Upside case:</b> {p.brief.upside}</div>}
         </div>
       )}
 
@@ -335,13 +391,13 @@ function Research({ p, watched, onWatch, isMobile }: { p: Pick; watched: boolean
             <label style={lab}>Risk per trade %<input type="number" step="0.25" value={risk} onChange={e => setRisk(Number(e.target.value) || 0)} style={inp} /></label>
           </div>
           <div style={{ display: 'flex', gap: 5, marginTop: 8, flexWrap: 'wrap' }}>
-            {([['low10', `10-day low ${usd(L.low10)}`], ['atr', `2×ATR ${usd(stops.atr)}`], ['ma50', `MA50 ${usd(L.ma50)}`]] as [typeof stopMode, string][]).map(([k, l]) => (
+            {([...(p.plan?.stop != null ? [['plan', `Plan ${usd(p.plan.stop)}`]] : []), ['low10', `10-day low ${usd(L.low10)}`], ['atr', `2×ATR ${usd(stops.atr)}`], ['ma50', `MA50 ${usd(L.ma50)}`]] as [typeof stopMode, string][]).map(([k, l]) => (
               <button key={k} onClick={() => setStopMode(k)} style={{ ...btn(stopMode === k ? G : undefined), padding: '4px 8px', fontSize: 9 }}>{l}</button>
             ))}
           </div>
           <div style={{ marginTop: 10, padding: '10px 12px', borderRadius: 10, background: 'rgba(0,0,0,0.25)', border: '1px solid rgba(52,245,164,0.1)', fontSize: 12.5, lineHeight: 1.7 }}>
             {perShare <= 0 ? <span style={{ color: GOLD }}>Stop is above price — pick another stop.</span> : <>
-              Stop <b>{usd(stop)}</b> ({pct(-perShare / p.price)}) → max <b style={{ color: G }}>{shares} shares</b><br />
+              Entry <b>{usd(entry)}</b> · stop <b>{usd(stop)}</b> ({pct(-perShare / entry)}) → max <b style={{ color: G }}>{shares} shares</b><br />
               Position {usd(posValue)} = <b style={{ color: posPct > 0.2 ? GOLD : '#f4dfa4' }}>{(posPct * 100).toFixed(0)}% of capital</b><br />
               If stopped out you lose <b style={{ color: RED }}>{usd(shares * perShare)}</b>
               {posPct > 0.2 && <div style={{ color: GOLD, fontSize: 11.5, marginTop: 4 }}>⚠ Over 20% of capital in one small cap — consider a wider stop or smaller size.</div>}
