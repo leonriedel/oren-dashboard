@@ -6,6 +6,7 @@ import ModuleLayout from '@/components/ModuleLayout'
 import { useIsMobile } from '@/lib/useIsMobile'
 import Deadlines from '@/components/plan/Deadlines'
 import WeekReview from '@/components/plan/WeekReview'
+import WidgetKey from '@/components/plan/WidgetKey'
 import { completeDeadlineByTask, syncDeadlinesToPlan } from '@/lib/plan'
 
 type Task = { id: string; day: string; text: string; done: boolean; top: boolean; position: number; created_at?: string }
@@ -161,6 +162,7 @@ export default function ThePlan({ user, onBack, initialView }: { user: User; onB
         </div>
         {view === 'deadlines' && <Deadlines user={user} isMobile={isMobile} />}
         {view === 'week' && <WeekReview user={user} isMobile={isMobile} />}
+        {view === 'week' && !isMobile && <WidgetKey />}
         {view === 'day' && <>
 
         {/* day switcher */}

@@ -1,0 +1,5 @@
+// build.sh writes Widget/Config.swift from this pattern. Config.swift holds your key and is not in git.
+enum Config {
+    static let token = "PASTE-KEY-HERE"
+    static let endpoint = "https://www.riedel.ai/api/widget"
+}

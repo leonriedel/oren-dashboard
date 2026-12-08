@@ -12,3 +12,8 @@ edgar-scalper/edgar_state.json
 edgar-scalper/.bars_cache.pkl
 edgar-scalper/deploy/gateway.env
 edgar-scalper/deploy/state/
+
+# desktop widget: key and build output stay local
+oren-widget/Widget/Config.swift
+oren-widget/build/
+oren-widget/build.log
