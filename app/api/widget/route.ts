@@ -20,7 +20,10 @@ export async function GET(req: Request) {
   const view = u.searchParams.get('view') || 'plan'
   const day = isDay(u.searchParams.get('day')) ? u.searchParams.get('day')! : new Date().toISOString().slice(0, 10)
   const tz = u.searchParams.get('tz') || 'Europe/Berlin'
-  const supa = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } })
+  const supa = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: (input: any, init?: any) => fetch(input, { ...init, cache: 'no-store' }) },   // never serve a remembered answer: Next.js would otherwise freeze the first database reply
+  })
   const dbError = (m: string) => NextResponse.json({ error: /function|schema cache/i.test(m) ? 'widget sql not installed' : 'database error' }, { status: 500 })
   const badKey = () => NextResponse.json({ error: 'key not valid' }, { status: 401 })
 

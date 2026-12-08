@@ -18,7 +18,7 @@ let cache: { ts: number; data: any } = { ts: 0, data: null }
 async function isAdmin(req: Request) {
   const widgetKey = req.headers.get('x-widget-key') || ''      // the Mac desktop widget: key checked in the database (lib/sql/widget2.sql)
   if (widgetKey.length >= 32) {
-    const anon = createClient(SUPA_URL, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } })
+    const anon = createClient(SUPA_URL, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false }, global: { fetch: (input: any, init?: any) => fetch(input, { ...init, cache: 'no-store' }) } })
     const { data } = await anon.rpc('widget_check', { p_token: widgetKey })
     return data === true
   }
