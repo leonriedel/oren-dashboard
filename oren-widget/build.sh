@@ -13,10 +13,20 @@ fi
 
 CFG=Widget/Config.swift
 if [ ! -f "$CFG" ] || [ "$1" = "--new-key" ]; then
-  printf "Widget-Schlüssel einfügen (wird nicht angezeigt) und Enter drücken: "
-  read -r -s KEY; echo
-  KEY=$(printf '%s' "$KEY" | tr -cd 'a-f0-9')
-  if [ ${#KEY} -lt 32 ]; then echo "Das sieht nicht nach einem Schlüssel aus (zu kurz)."; exit 1; fi
+  # take the key straight from the clipboard if it is there (copy it in OREN, then run this script)
+  KEY=$(pbpaste 2>/dev/null | tr -d '[:space:]')
+  if ! printf '%s' "$KEY" | grep -Eq '^[a-f0-9]{64}$'; then
+    printf "Widget-Schlüssel einfügen (wird nicht angezeigt) und Enter drücken: "
+    read -r -s RAW; echo
+    KEY=$(printf '%s' "$RAW" | tr -d '[:space:]')
+    if ! printf '%s' "$KEY" | grep -Eq '^[a-f0-9]{64}$'; then
+      echo "Das ist kein Widget-Schlüssel: angekommen sind ${#KEY} Zeichen, erwartet werden 64 (nur Ziffern und a–f)."
+      echo "Klicke in OREN auf KOPIEREN und starte dieses Skript direkt danach noch einmal."
+      exit 1
+    fi
+  else
+    echo "Schlüssel aus der Zwischenablage übernommen."
+  fi
   printf 'enum Config {\n    static let token = "%s"\n    static let endpoint = "https://www.riedel.ai/api/widget"\n}\n' "$KEY" > "$CFG"
   chmod 600 "$CFG"
 fi
