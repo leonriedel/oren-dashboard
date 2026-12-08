@@ -16,6 +16,12 @@ const PASS = process.env.STRATO_IMAP_PASS || ''
 let cache: { ts: number; data: any } = { ts: 0, data: null }
 
 async function isAdmin(req: Request) {
+  const widgetKey = req.headers.get('x-widget-key') || ''      // the Mac desktop widget: key checked in the database (lib/sql/widget2.sql)
+  if (widgetKey.length >= 32) {
+    const anon = createClient(SUPA_URL, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } })
+    const { data } = await anon.rpc('widget_check', { p_token: widgetKey })
+    return data === true
+  }
   const auth = req.headers.get('authorization') || ''
   const token = auth.startsWith('Bearer ') ? auth.slice(7) : ''
   if (!token) return false
