@@ -22,7 +22,8 @@ if [ ! -f "$CFG" ] || [ "$1" = "--new-key" ]; then
 fi
 
 echo "Baue … (beim ersten Mal ein bis zwei Minuten)"
-if ! xcodebuild -project OREN.xcodeproj -target ORENPlan -configuration Release SYMROOT="$PWD/build" OBJROOT="$PWD/build/obj" build > build.log 2>&1; then
+# a new build number every time: macOS only re-reads the list of widgets when the version changes
+if ! xcodebuild -project OREN.xcodeproj -target ORENPlan -configuration Release SYMROOT="$PWD/build" OBJROOT="$PWD/build/obj" CURRENT_PROJECT_VERSION="$(date +%Y%m%d%H%M)" build > build.log 2>&1; then
   echo "Der Bau ist fehlgeschlagen. Die Fehler:"
   grep -E "error|Error|fatal" build.log | head -30
   echo "(alles in oren-widget/build.log)"
@@ -34,5 +35,12 @@ mkdir -p "$HOME/Applications"
 pkill -x ORENPlan 2>/dev/null || true
 rm -rf "$APP"
 cp -R build/Release/ORENPlan.app "$APP"
+# only one copy may exist, otherwise macOS can keep showing the widgets of the other one
+LSREG=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
+"$LSREG" -u "$PWD/build/Release/ORENPlan.app" >/dev/null 2>&1 || true
+rm -rf build/Release/ORENPlan.app build/Release/ORENWidget.appex
+"$LSREG" -f "$APP" >/dev/null 2>&1 || true
+killall chronod NotificationCenter 2>/dev/null || true
+sleep 2
 open "$APP"
 echo "Fertig. Rechtsklick auf den Schreibtisch → Widgets bearbeiten → nach OREN suchen."
