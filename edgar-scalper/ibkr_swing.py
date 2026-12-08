@@ -27,6 +27,7 @@ from ib_insync import IB, Stock, Forex, LimitOrder, MarketOrder, StopOrder
 import swing_config as cfg
 import swing_data
 import bounce_strategy as strat
+import momentum_strategy as mom
 import journal
 import notify
 
@@ -256,7 +257,18 @@ def daily_cycle(b: Broker, state: dict) -> bool:
     """Returns True when the cycle ran on the last session's final data (False → retry next loop)."""
     today = last_session()
     extra = [s for s in b.positions() if s in cfg.MANAGED and s not in cfg.UNIVERSE]   # still held from the other list
-    bars = swing_data.universe_bars(cfg.UNIVERSE + extra)
+    want = cfg.UNIVERSE + extra
+    bars = {}
+    for k in range(0, len(want), 15):      # in portions, so the broker connection stays alive during a long download
+        bars.update(swing_data.universe_bars(want[k:k + 15]))
+        b.ib.sleep(0.5)
+    momentum = cfg.STRATEGY == "momentum"
+    qqq = None
+    if momentum and cfg.MOM_FILTER:
+        try:
+            qqq = swing_data.daily_bars("QQQ")
+        except Exception as e:
+            print(f"[data] QQQ failed: {e}")
     b.ib.sleep(2)                          # loading takes minutes → let IBKR updates (positions, orders, account) catch up
     fresh = [s for s, df in bars.items() if str(df.index[-1]) == today]
     if len([s for s in fresh if s in cfg.UNIVERSE]) < 0.8 * len(cfg.UNIVERSE):
@@ -277,16 +289,23 @@ def daily_cycle(b: Broker, state: dict) -> bool:
             print(f"[edgar] {sym}: entry from {r.get('date')} did not fill — dropped")
             st_pos.pop(sym)
 
+    rebalance = momentum and cfg.MOM_MODE == "rotation" and mom.is_rebalance(today, state)
+    if rebalance:
+        print(f"[edgar] weekly rotation for week {mom.week_of(today)}")
+
     # 1) exits
     exiting = set()
     for sym, (qty, avg) in pos.items():
         if sym not in cfg.MANAGED or sym not in bars or qty <= 0 or sym in pending_sell:
             continue
         rec = st_pos.setdefault(sym, {})
-        go, why = strat.should_exit(bars[sym], rec.get("entry_date", today))
+        if rec.get("strategy") == "momentum":          # each position is sold by the rules it was bought with
+            go, why = mom.should_exit(sym, bars[sym], rec.get("entry_date", today), bars, rebalance)
+        else:
+            go, why = strat.should_exit(bars[sym], rec.get("entry_date", today))
         print(f"[edgar] {sym}: {'EXIT → ' if go else ''}{why}")
         if go:
-            rec["exit_reason"] = "TIME" if why.startswith("time") else "MA10"
+            rec["exit_reason"] = "MOMENTUM" if rec.get("strategy") == "momentum" else ("TIME" if why.startswith("time") else "MA10")
             exiting.add(sym)
             if cfg.LIVE:
                 try:
@@ -317,8 +336,15 @@ def daily_cycle(b: Broker, state: dict) -> bool:
     held = (set(s for s in pos if s in cfg.MANAGED) | pending_buy) - exiting
     slots = max(0, min(cfg.MAX_OPEN - len(held), cfg.MAX_NEW_PER_DAY))
     blocked = held | exiting
-    signals = sorted((sig for sig in (strat.scan(sym, df) for sym, df in bars.items() if sym not in blocked and sym in cfg.UNIVERSE) if sig), key=lambda s: (s.kind != "bb", s.rank))   # main rule first, then RSI dips
-    print(f"[edgar] {len(signals)} setup(s) today: {', '.join(s.symbol + ('' if s.kind == 'bb' else '(rsi)') for s in signals) or '—'} · {slots} free slot(s) · capital ${capital:,.0f}")
+    if momentum:
+        ok, why_mkt = mom.market_ok(qqq)
+        print(f"[edgar] {why_mkt}{'' if ok else ' → no new buys today'}")
+        signals = mom.signals(bars, blocked) if ok else []
+        if rebalance:
+            state["mom_rebalance_week"] = mom.week_of(today)
+    else:
+        signals = sorted((sig for sig in (strat.scan(sym, df) for sym, df in bars.items() if sym not in blocked and sym in cfg.UNIVERSE) if sig), key=lambda s: (s.kind != "bb", s.rank))   # main rule first, then RSI dips
+    print(f"[edgar] {len(signals)} setup(s) today: {', '.join(s.symbol + ('' if s.kind in ('bb', 'mom') else '(rsi)') for s in signals) or '—'} · {slots} free slot(s) · capital ${capital:,.0f}")
     cash = b.cash_usd()
     placed = 0
     for s in signals:                       # deepest setup first; a stock too expensive for one slot does not use up the slot
@@ -332,11 +358,11 @@ def daily_cycle(b: Broker, state: dict) -> bool:
         placed += 1
         sig_dict = {
             "ts": datetime.utcnow().isoformat(), "symbol": s.symbol, "timeframe": "1d", "side": "LONG",
-            "confidence": 0.7, "price": s.close, "sl": s.stop, "tp": None, "reasons": ["BB-BOUNCE" if s.kind == "bb" else "RSI2-DIP"] + s.reasons,
+            "confidence": 0.7, "price": s.close, "sl": s.stop, "tp": None, "reasons": ["MOMENTUM" if s.kind == "mom" else "BB-BOUNCE" if s.kind == "bb" else "RSI2-DIP"] + s.reasons,
         }
         sig_id = journal.log_signal(sig_dict, dry_run=not cfg.LIVE)
         print(f"[edgar] SIGNAL {s.symbol} qty={qty} close={s.close} limit-on-open={s.limit} stop={s.stop}")
-        st_pos[s.symbol] = {"signal_id": sig_id, "signal": sig_dict, "date": today}
+        st_pos[s.symbol] = {"signal_id": sig_id, "signal": sig_dict, "date": today, "strategy": "momentum" if s.kind == "mom" else "bounce"}
         if cfg.LIVE:
             try:
                 b.place_entry(s, qty)

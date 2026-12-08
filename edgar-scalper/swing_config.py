@@ -17,6 +17,17 @@ EDGAR BOUNCE · config  (long-only Bollinger-bounce trading on a separate IBKR a
                          value (5 = winner of edgar_combo_lab.py: about +5 points a year in every set-up). Not set → off.
   EDGAR_STOP_PCT         disaster stop as a fixed distance below the signal close, e.g. 0.25 = −25 % (edgar_stop_park_lab.py:
                          wide stops cost ~nothing, the old 3×ATR stop cost ~3 points a year). Not set → 3×ATR as before.
+
+  EDGAR_STRATEGY         bounce (default) · momentum = buy the strongest tech/niche stocks instead (momentum_strategy.py,
+                         tested in edgar_momentum_lab.py). Positions bought under the other strategy are still sold by its rules.
+  EDGAR_MOM_MODE         breakout (default) | rotation
+  EDGAR_MOM_HIGH         breakout: new closing high of the last N days (50 | 100, default 100)
+  EDGAR_MOM_EXIT         breakout: ma20 | ma50 (default) | trail
+  EDGAR_MOM_TRAIL        breakout with EXIT=trail: sell this far below the highest close since entry (default 0.25)
+  EDGAR_MOM_KEEP         rotation: keep a stock while it is in the top MAX_OPEN × KEEP (default 3)
+  EDGAR_MOM_FILTER       true → no new buys while QQQ is under its 200-day average (default false)
+  EDGAR_MOM_STOP         emergency stop below the signal close (default 0.20)
+  EDGAR_DD_HALT          stop opening trades when capital is this far below its high (default 0.20; momentum swings wider)
 """
 from __future__ import annotations
 import os
@@ -48,8 +59,31 @@ UNIVERSE_70 = sorted(set(UNIVERSE_30 + [
     "KO", "PEP", "MCD", "SBUX", "TGT", "WMT", "HD", "LOW", "UNH", "JNJ", "MRK", "ABBV", "CSCO", "IBM", "QCOM",
     "TXN", "ADBE", "CRM", "BABA", "SNAP", "ZM", "ROKU", "ETSY",
 ]))
-MANAGED = UNIVERSE_70          # every stock Edgar may ever hold → open positions are still managed after switching lists
-UNIVERSE = UNIVERSE_70 if os.getenv("EDGAR_UNIVERSE", "30").strip() == "70" else UNIVERSE_30
+# MOMENTUM: tech, AI, chips, software, EV, space, quantum, crypto, biotech — the list edgar_momentum_lab.py was run on
+UNIVERSE_TECH = sorted(set((
+    "NVDA AMD AVGO TSM ASML MU LRCX AMAT KLAC QCOM INTC TXN MRVL ON NXPI ADI MCHP SMCI ARM MPWR ENTG TER WOLF SWKS QRVO LSCC ALAB CRDO "
+    "MSFT ORCL CRM ADBE NOW SNOW DDOG NET CRWD ZS PANW FTNT OKTA MDB TEAM WDAY HUBS TWLO DOCU ZM U PATH AI PLTR APP TTD SHOP "
+    "PYPL AFRM UPST SOFI HOOD COIN MSTR MARA RIOT "
+    "META GOOGL AMZN NFLX UBER ABNB DASH PINS SNAP ROKU SPOT RBLX ETSY EBAY LYFT BABA PDD JD SE MELI BIDU "
+    "AAPL DELL HPE ANET VRT CSCO IBM PSTG NTAP WDC STX "
+    "TSLA RIVN LCID NIO XPEV LI ENPH SEDG FSLR PLUG RUN CHPT QS "
+    "RKLB ASTS LUNR IONQ RGTI QBTS SOUN BBAI JOBY ACHR OKLO SMR CCJ "
+    "MRNA BNTX CRSP NTLA BEAM TDOC ILMN ISRG DXCM HIMS "
+    "PTON FSLY BYND CVNA W OPEN DKNG CHWY").split()))
+
+STRATEGY = "momentum" if os.getenv("EDGAR_STRATEGY", "bounce").strip().lower() == "momentum" else "bounce"
+MOM_MODE   = "rotation" if os.getenv("EDGAR_MOM_MODE", "breakout").strip().lower() == "rotation" else "breakout"
+MOM_HIGH   = 50 if os.getenv("EDGAR_MOM_HIGH", "100").strip() == "50" else 100
+MOM_EXIT   = (os.getenv("EDGAR_MOM_EXIT", "ma50").strip().lower() or "ma50")
+MOM_EXIT   = MOM_EXIT if MOM_EXIT in ("ma20", "ma50", "trail") else "ma50"
+MOM_TRAIL  = float(os.getenv("EDGAR_MOM_TRAIL", "0.25") or 0.25) if MOM_EXIT == "trail" else 0.0
+MOM_KEEP   = max(1, int(os.getenv("EDGAR_MOM_KEEP", "3") or 3))
+MOM_FILTER = os.getenv("EDGAR_MOM_FILTER", "false").lower() == "true"
+MOM_STOP   = min(0.5, max(0.05, float(os.getenv("EDGAR_MOM_STOP", "0.20") or 0.20)))
+MOM_GAP_MAX = 0.05             # limit-on-open: skip if a momentum stock opens > 5 % above the signal close
+
+MANAGED = sorted(set(UNIVERSE_70 + UNIVERSE_TECH))   # every stock Edgar may ever hold → open positions are still managed after switching lists
+UNIVERSE = UNIVERSE_TECH if STRATEGY == "momentum" else (UNIVERSE_70 if os.getenv("EDGAR_UNIVERSE", "30").strip() == "70" else UNIVERSE_30)
 MARKET   = "SPY"   # only for the dashboard / reference (the bounce strategy tested best WITHOUT a market filter)
 
 # ─── strategy: Bollinger bounce in uptrend (see bounce_strategy.py) ───
@@ -62,12 +96,13 @@ SECOND_RSI     = float(os.getenv("EDGAR_SECOND_RSI", "0") or 0)   # e.g. 5 → a
 STOP_PCT       = float(os.getenv("EDGAR_STOP_PCT", "0") or 0)   # e.g. 0.25 → stop 25 % below the signal close
 ENTRY_GAP_MAX  = 0.03      # limit-on-open: skip if the stock opens > 3% above the signal close
 
-VERSION = "bounce-1.2" + ("-turbo" if (len(UNIVERSE) > 30 or BB_K < 2.0) else "") + ("-rsi" if SECOND_RSI > 0 else "")
+VERSION = ("momentum-1.0-" + (f"rotation-keep{MOM_KEEP}" if MOM_MODE == "rotation" else f"breakout{MOM_HIGH}-{MOM_EXIT}") + ("-filter" if MOM_FILTER else "")) if STRATEGY == "momentum" \
+    else "bounce-1.2" + ("-turbo" if (len(UNIVERSE) > 30 or BB_K < 2.0) else "") + ("-rsi" if SECOND_RSI > 0 else "")
 
 # ─── risk (hard limits) ───
 MAX_OPEN         = int(os.getenv("EDGAR_MAX_OPEN", "5"))   # equal slots: each position ≈ 1/MAX_OPEN of Edgar capital (small account → 3)
 MAX_NEW_PER_DAY  = 5
-MAX_DRAWDOWN_HALT = 0.20   # Edgar stops opening trades if his capital is 20% below its high-water mark
+MAX_DRAWDOWN_HALT = min(0.9, max(0.05, float(os.getenv("EDGAR_DD_HALT", "0.20") or 0.20)))   # Edgar stops opening trades if his capital is this far below its high-water mark
 
 # legacy (old swing strategy / swing_backtest.py)
 MA_FAST, MA_MID, MA_SLOW = 20, 50, 200

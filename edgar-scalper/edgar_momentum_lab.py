@@ -11,7 +11,7 @@ beats that basket per unit of drawdown, not just the index.
 
   A · BREAKOUT   buy a new 50/100-day closing high in an uptrend (close > MA50 > MA200), strongest 6-month return first;
                  sell when the close falls under a moving average or under a trailing stop from the highest close
-  B · ROTATION   once a week hold the N strongest stocks by 6-month return, replace the ones that fall out of the top group
+  B · ROTATION   hold the N strongest stocks by 6-month return; once a week sell the ones that fell out of the top group
   C · MARKET FILTER  no new buys while the Nasdaq 100 (QQQ) is under its 200-day average
   D · MIX        Edgar as he trades today (70 stocks, 3 slots, RSI2 rule, −25 % stop) plus a momentum sleeve
 
@@ -147,7 +147,7 @@ def sim(P, dates, mode, cands, slots=3, exit="ma50", trail=0.0, keep=3, market=N
         expo.append(sum(p["notional"] for p in pos.values()) / equity if equity > 0 else 0)
         free = slots - len(pos)
         allowed = market is None or market.get(day, False)
-        if free > 0 and equity > 0 and allowed and (mode == "breakout" or rebalance):
+        if free > 0 and equity > 0 and allowed:          # rotation also fills a free slot on any day, as the live bot does
             for s in [x for x in ranked if x not in pos][:free]:
                 a = P[s]
                 j = a["ix"].get(nxt)
