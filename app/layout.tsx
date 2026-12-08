@@ -5,7 +5,10 @@ import OrenVoice from '@/components/OrenVoice'
 export const metadata: Metadata = {
   title: 'OREN 5.0 RTK — Road to Kingdom',
   description: 'riedel.ai',
+  appleWebApp: { capable: true, title: 'OREN', statusBarStyle: 'black-translucent' },
 }
+
+export const viewport = { themeColor: '#031a11' }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
