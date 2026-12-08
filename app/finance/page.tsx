@@ -7,6 +7,7 @@ import NetWorthHero from '@/components/finance/NetWorthHero'
 import LiveSourcesPanel from '@/components/finance/LiveSourcesPanel'
 import CategorySection from '@/components/finance/CategorySection'
 import EquityTrend from '@/components/finance/EquityTrend'
+import IncomeCockpit from '@/components/finance/IncomeCockpit'
 import { authFetch } from '@/lib/authFetch'
 
 type Summary = {
@@ -144,6 +145,11 @@ export default function FinancePage() {
             yearly={summary?.user_tracked?.yearly || 0}
             loading={loading}
           />
+        </div>
+
+        {/* INCOME vs TARGET */}
+        <div style={{ marginBottom: 16 }}>
+          <IncomeCockpit userId={userId} summary={summary} />
         </div>
 
         {/* LIVE SOURCES */}

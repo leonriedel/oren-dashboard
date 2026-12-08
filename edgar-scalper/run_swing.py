@@ -14,6 +14,7 @@ from zoneinfo import ZoneInfo
 
 import swing_config as cfg
 import journal
+import notify
 from ibkr_swing import Broker, load_state, save_state, reconcile, daily_cycle, snapshot, last_session
 
 NY = ZoneInfo("America/New_York")
@@ -55,14 +56,21 @@ def main() -> None:
         tick(b, force=True)
         return
     failed = False
+    fails, alerted = 0, False               # phone alert after 3 failed rounds in a row (~45 min), not for the nightly restart
     while True:
         try:
             tick(b)
             if failed:                      # connection is back → remove the warning from the dashboard
                 journal.clear_error()
                 failed = False
+            if alerted:
+                notify.push("Edgar läuft wieder", "Die Verbindung zum Broker steht wieder.", tags=["white_check_mark"])
+            fails, alerted = 0, False
         except Exception as e:
             failed = True
+            fails += 1
+            if fails == 3 and not alerted:
+                alerted = notify.push("Edgar ist offline", f"Seit drei Versuchen keine Verbindung zum Broker. Vermutlich muss die Anmeldung am Gateway bestätigt werden. Fehler: {str(e)[:200]}", priority=5, tags=["rotating_light"]) or True
             print(f"[edgar] error: {e}")
             try:
                 journal.log_error(f"swing: {e}")

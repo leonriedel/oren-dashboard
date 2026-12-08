@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { captureNote } from '@/lib/brain/capture'
 import { userSupa } from '@/lib/userSupa'
+import { completeDeadlineByTask } from '@/lib/plan'
 
 // OREN VOICE · understands a spoken command, answers briefly (to be spoken) and returns actions.
 // Data actions (THE PLAN, capture, priority) run here; navigation runs in the browser.
@@ -76,6 +77,7 @@ Possible actions (only when he asks for them):
   {"type":"plan_move","ref":"t3","day":"today"|"tomorrow"|"YYYY-MM-DD"}   — e.g. "push it to tomorrow", "bring yesterday's tasks to today" (one action per task)
   {"type":"plan_top","ref":"t3","top":true|false}
   {"type":"plan_delete","ref":"t3"}    — only when he clearly says delete / remove
+  {"type":"deadline_add","title":"short title","due":"YYYY-MM-DD","amount":499.8|null,"repeat":"none"|"monthly"|"quarterly"|"yearly"}   — anything with a due date that must not be missed (invoice, reminder/Mahnung, tax, insurance, contract, subscription). It appears in THE PLAN by itself a few days before it is due, so do not also add a plan task for it.
   Use the refs from THE PLAN below; pick the task that best matches his words. If nothing matches or it is ambiguous, do nothing and ask.
   When he asks what is on / what's next / how the day looks: answer from THE PLAN (Top 3 first), no action needed.
 - {"type":"capture","text":"..."}  — save a thought/idea/note (NOT a task) to his SecondBrain
@@ -118,6 +120,14 @@ Return ONLY JSON: {"reply":"...","lang":"de"|"en","actions":[...]}`
         if (data) tasks.push(data)
         return a.top && !top ? (en ? '+Top 3 is already full, so I added it as a normal task' : '+Top 3 ist schon voll, ich habe es als normale Aufgabe eingetragen') : 'ok'
       }
+      if (a.type === 'deadline_add') {
+        const title = String(a.title || '').trim().slice(0, 160)
+        if (!title || !isDay(a.due)) return en ? 'a deadline needs a title and a date' : 'eine Frist braucht einen Titel und ein Datum'
+        const amount = a.amount != null && isFinite(Number(a.amount)) ? Number(a.amount) : null
+        const repeat = ['monthly', 'quarterly', 'yearly'].includes(a.repeat) ? a.repeat : 'none'
+        const { error } = await supa.from('deadlines').insert({ user_id: user.id, title, due: a.due, amount, repeat })
+        return error ? (/relation|does not exist|schema cache/i.test(error.message) ? (en ? 'the deadline table is not set up yet' : 'die Fristen-Tabelle ist noch nicht eingerichtet') : error.message) : 'ok'
+      }
       const t = refs[String(a.ref || '')]
       if (!t) return en ? 'I could not find that task' : 'ich habe die Aufgabe nicht gefunden'
       let upd: any = null
@@ -135,6 +145,7 @@ Return ONLY JSON: {"reply":"...","lang":"de"|"en","actions":[...]}`
       if (!upd) return 'ok'
       const { error } = await supa.from('plan_tasks').update(upd).eq('id', t.id).eq('user_id', user.id)
       if (error) return error.message
+      if (a.type === 'plan_done') await completeDeadlineByTask(supa, user.id, t.id).catch(() => false)   // a deadline's task → deadline done, next one scheduled
       Object.assign(t, upd)
       return 'ok'
     }
@@ -142,7 +153,7 @@ Return ONLY JSON: {"reply":"...","lang":"de"|"en","actions":[...]}`
       if (a?.type === 'navigate' && TARGETS.includes(a.target)) clientActions.push({ type: 'navigate', target: a.target })
       else if (a?.type === 'stop') clientActions.push({ type: 'stop' })
       else if (a?.type === 'capture' && a.text) { await captureNote(supa, user.id, String(a.text), { ai: true, today }).catch(() => null); clientActions.push({ type: 'captured' }) }
-      else if (typeof a?.type === 'string' && a.type.startsWith('plan_')) {
+      else if (typeof a?.type === 'string' && (a.type.startsWith('plan_') || a.type === 'deadline_add')) {
         const res = await planAction(a)
         if (res === 'ok' || res.startsWith('+')) planChanged = true
         if (res !== 'ok') planProblems.push(res.replace(/^\+/, ''))

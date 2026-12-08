@@ -28,6 +28,7 @@ import swing_config as cfg
 import swing_data
 import bounce_strategy as strat
 import journal
+import notify
 
 STATE_FILE = os.getenv("EDGAR_STATE_FILE") or os.path.join(os.path.dirname(__file__), "edgar_state.json")
 NY = ZoneInfo("America/New_York")
@@ -232,6 +233,7 @@ def reconcile(b: Broker, state: dict) -> None:
             tid = journal.open_trade(rec["signal_id"], {**sig, "price": avg}, size=qty, dry_run=False, broker="ibkr", note=f"ibkr:{sym}")
             rec.update({"trade_id": tid, "entry": avg, "qty_open": qty})
             print(f"[edgar] OPENED {sym} {qty} @ {avg:.2f}")
+            notify.push(f"Edgar hat gekauft: {sym}", f"{qty:g} Stück zu ${avg:,.2f} (zusammen ${qty * avg:,.0f}).", tags=["chart_with_upwards_trend"])
 
     for sym, row in open_rows.items():
         if sym in pos:
@@ -243,6 +245,9 @@ def reconcile(b: Broker, state: dict) -> None:
         pnl = (exit_px - entry) * qty - rec.get("commission", 0.0)
         journal.close_trade(row["id"], exit_price=exit_px, exit_reason=rec.get("exit_reason", "EXIT"), pnl=pnl, pnl_pct=(exit_px / entry - 1) * 100)
         print(f"[edgar] CLOSED {sym} @ {exit_px:.2f} · pnl ${pnl:.2f}")
+        notify.push(f"Edgar hat verkauft: {sym} {'+' if pnl >= 0 else '−'}${abs(pnl):,.2f}",
+                    f"Verkauft zu ${exit_px:,.2f}, gekauft zu ${entry:,.2f} ({(exit_px / entry - 1) * 100:+.1f} %).",
+                    tags=["moneybag" if pnl >= 0 else "small_red_triangle_down"])
         st_pos.pop(sym, None)
 
 
@@ -306,6 +311,7 @@ def daily_cycle(b: Broker, state: dict) -> bool:
         msg = f"drawdown halt: capital ${capital:,.0f} is {(1 - capital / hwm) * 100:.0f}% below its high ${hwm:,.0f} — no new entries"
         print(f"[edgar] {msg}")
         journal.log_error(msg)
+        notify.push("Edgar pausiert neue Käufe", f"Das Kapital (${capital:,.0f}) liegt {(1 - capital / hwm) * 100:.0f} % unter seinem Höchststand (${hwm:,.0f}). Offene Positionen laufen weiter.", priority=4, tags=["warning"])
         return True
 
     held = (set(s for s in pos if s in cfg.MANAGED) | pending_buy) - exiting
@@ -335,8 +341,10 @@ def daily_cycle(b: Broker, state: dict) -> bool:
             try:
                 b.place_entry(s, qty)
                 print(f"[edgar] → BUY {qty} {s.symbol} at tomorrow's open (limit {s.limit})")
+                notify.push(f"Edgar will kaufen: {s.symbol}", f"{qty} Stück zur nächsten Börsenöffnung, höchstens ${s.limit:,.2f} pro Stück.", priority=2, tags=["hourglass_flowing_sand"])
             except Exception as e:
                 journal.log_error(f"order {s.symbol}: {e}")
+                notify.push(f"Edgar: Kauf von {s.symbol} abgelehnt", str(e)[:300], priority=4, tags=["warning"])
                 st_pos.pop(s.symbol, None)
     return True
 

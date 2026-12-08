@@ -4,6 +4,9 @@ import type { User } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase'
 import ModuleLayout from '@/components/ModuleLayout'
 import { useIsMobile } from '@/lib/useIsMobile'
+import Deadlines from '@/components/plan/Deadlines'
+import WeekReview from '@/components/plan/WeekReview'
+import { completeDeadlineByTask, syncDeadlinesToPlan } from '@/lib/plan'
 
 type Task = { id: string; day: string; text: string; done: boolean; top: boolean; position: number; created_at?: string }
 
@@ -15,11 +18,14 @@ const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
 const addDays = (day: string, n: number) => { const d = new Date(day + 'T12:00:00'); d.setDate(d.getDate() + n); return iso(d) }
 const label = (day: string) => new Date(day + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })
 
-export default function ThePlan({ user, onBack }: { user: User; onBack: () => void }) {
+type View = 'day' | 'deadlines' | 'week'
+
+export default function ThePlan({ user, onBack, initialView }: { user: User; onBack: () => void; initialView?: View }) {
   const supabase = useMemo(() => createClient(), [])
   const isMobile = useIsMobile()
   const today = iso(new Date())
   const [day, setDay] = useState(today)
+  const [view, setView] = useState<View>(initialView || 'day')
   const [tasks, setTasks] = useState<Task[]>([])
   const [overdue, setOverdue] = useState<Task[]>([])
   const [loaded, setLoaded] = useState(false)
@@ -44,6 +50,10 @@ export default function ThePlan({ user, onBack }: { user: User; onBack: () => vo
   }, [supabase, user.id, day, today])
 
   useEffect(() => { load() }, [load])
+  useEffect(() => {           // deadlines whose lead time has started land in today's plan
+    syncDeadlinesToPlan(supabase, user.id, today).then(n => { if (n) load() }).catch(() => {})
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   useEffect(() => {           // OREN (voice / typed) changed the plan → reload
     const h = () => load()
     window.addEventListener('oren:plan-changed', h)
@@ -74,6 +84,7 @@ export default function ThePlan({ user, onBack }: { user: User; onBack: () => vo
     const upd: any = { ...p }
     if ('done' in p) upd.done_at = p.done ? new Date().toISOString() : null
     await supabase.from('plan_tasks').update(upd).eq('id', t.id)
+    if (p.done) completeDeadlineByTask(supabase, user.id, t.id).catch(() => {})
   }
 
   async function remove(t: Task) {
@@ -135,9 +146,22 @@ export default function ThePlan({ user, onBack }: { user: User; onBack: () => vo
   )
 
   return (
-    <ModuleLayout onBack={onBack} icon="◆" title="THE PLAN" titleColor={GOLD} sub="Tagesplan · Top 3 · To-dos" calm maxWidth={860}
+    <ModuleLayout onBack={onBack} icon="◆" title="THE PLAN" titleColor={GOLD} sub="Tag · Fristen · Woche" calm maxWidth={860}
       iconBg="linear-gradient(135deg, rgba(236,199,99,0.45), rgba(21,119,80,0.35))">
       <div style={{ maxWidth: 860, margin: '0 auto', padding: isMobile ? '18px 14px 80px' : '28px 0 80px', position: 'relative', zIndex: 2 }}>
+
+        {/* views */}
+        <div style={{ display: 'flex', gap: 6, marginBottom: 22 }}>
+          {([['day', 'TAG'], ['deadlines', 'FRISTEN'], ['week', 'WOCHE']] as [View, string][]).map(([k, l]) => (
+            <button key={k} onClick={() => setView(k)} style={{
+              flex: 1, padding: '10px 0', borderRadius: 6, cursor: 'pointer', fontFamily: MONO, fontSize: 11, letterSpacing: 3, fontWeight: 700,
+              border: `1px solid ${view === k ? GOLD : LINE2}`, background: view === k ? 'rgba(241,215,142,0.16)' : 'transparent', color: view === k ? GOLD : GOLD_DIM,
+            }}>{l}</button>
+          ))}
+        </div>
+        {view === 'deadlines' && <Deadlines user={user} isMobile={isMobile} />}
+        {view === 'week' && <WeekReview user={user} isMobile={isMobile} />}
+        {view === 'day' && <>
 
         {/* day switcher */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 18 }}>
@@ -209,6 +233,7 @@ export default function ThePlan({ user, onBack }: { user: User; onBack: () => vo
         {!isMobile && <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: 1.5, color: 'rgba(241,215,142,0.35)', textAlign: 'center', marginTop: 24, lineHeight: 1.8 }}>
           TEXT ANKLICKEN = BEARBEITEN · ★ = TOP 3 · → = AUF MORGEN · „!“ VOR DEM TEXT = DIREKT IN TOP 3
         </div>}
+        </>}
       </div>
     </ModuleLayout>
   )

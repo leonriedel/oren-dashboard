@@ -6,6 +6,8 @@ import type { User } from '@supabase/supabase-js'
 
 import SecondBrain from '@/components/modules/SecondBrain'
 import ThePlan from '@/components/modules/ThePlan'
+import Briefing from '@/components/Briefing'
+import { syncDeadlinesToPlan } from '@/lib/plan'
 import Edgar from '@/components/modules/Edgar'
 import Investments from '@/components/modules/Investments'
 import News from '@/components/modules/News'
@@ -84,6 +86,8 @@ export default function Dashboard() {
       })
     }
     loadPlan()
+    { const n = new Date(); const day = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`
+      syncDeadlinesToPlan(supabase, user.id, day).then(k => { if (k) loadPlan() }).catch(() => {}) }
     window.addEventListener('oren:plan-changed', loadPlan)
     supabase.from('priorities').select('id, text, done').eq('user_id', user.id).eq('done', false).limit(5).then(({ data }: any) => {
       if (data) setPriorities(data)
@@ -198,6 +202,7 @@ export default function Dashboard() {
   return (
     <>
       <HUDBackground />
+      <Briefing isAdmin={isAdmin} onOpenPlan={() => setScreen('plan')} onNavigate={p => router.push(p)} />
       <div style={{
         position: 'fixed', left: 28, bottom: 22, zIndex: 30, pointerEvents: 'none',
         fontFamily: 'Space Mono, monospace', fontSize: 10, letterSpacing: 4,
@@ -247,6 +252,7 @@ export default function Dashboard() {
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <span style={{ color: '#f1d78e', fontSize: 11, letterSpacing: 1, fontWeight: 700 }}>{time.countdown}</span>
               <span style={{ color: '#f4dfa4', fontSize: 11, letterSpacing: 1 }}>{time.bali}</span>
+              {isAdmin && <button onClick={() => window.dispatchEvent(new CustomEvent('oren:briefing'))} style={{ ...btnExit, padding: '4px 10px', fontSize: 9, color: '#f1d78e', border: '1px solid rgba(241,215,142,0.45)', background: 'rgba(241,215,142,0.08)' }}>BRIEF</button>}
               <button onClick={logout} style={{ ...btnExit, padding: '4px 10px', fontSize: 9 }}>EXIT</button>
             </div>
           </div>
@@ -280,6 +286,7 @@ export default function Dashboard() {
               <span style={{ color: 'rgba(218,195,132,0.5)', fontSize: 10 }}>◆</span>
             </div>
             <div style={{ textAlign: 'right', display: 'flex', gap: 24, justifyContent: 'flex-end', alignItems: 'center' }}>
+              {isAdmin && <button onClick={() => window.dispatchEvent(new CustomEvent('oren:briefing'))} style={{ ...btnExit, color: '#f1d78e', border: '1px solid rgba(241,215,142,0.45)', background: 'rgba(241,215,142,0.08)' }}>BRIEFING</button>}
               <TimeDisplay label="COUNTDOWN · 01.05.27" value={time.countdown} highlight />
               <TimeDisplay label="BALI" value={time.bali} />
               <TimeDisplay label="BERLIN" value={time.de} />

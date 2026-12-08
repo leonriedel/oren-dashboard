@@ -290,6 +290,22 @@ export default function OrenVoice() {
 
   useEffect(() => () => { stopRec(); clearTimeout(silenceRef.current); clearTimeout(windowRef.current) }, [])
 
+  // other parts of OREN (e.g. the morning briefing) can ask for something to be read out
+  useEffect(() => {
+    const onSay = async (e: Event) => {
+      const { text, lang: l } = (e as CustomEvent).detail || {}
+      if (!text) return
+      unlockAudio()
+      const was = modeRef.current
+      if (was !== 'off') { stopRec(); setMode('speaking') }
+      await speak(String(text), l === 'en' ? 'en' : 'de')
+      if (was !== 'off' && (modeRef.current as Mode) !== 'off') { setMode('idle'); startRec() }
+    }
+    window.addEventListener('oren:say', onSay)
+    return () => window.removeEventListener('oren:say', onSay)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   if (role !== 'admin' || pathname === '/login') return null
 
   const active = mode !== 'off'

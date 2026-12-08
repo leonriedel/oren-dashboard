@@ -20,6 +20,7 @@ Each coin gets half of Waldemar's capital.
 """
 from __future__ import annotations
 import json
+import notify
 import os
 import sys
 import time
@@ -194,6 +195,7 @@ def cycle(ex, state: dict) -> None:
                     eur -= float(order.get("cost") or spend)
                     action += f" → filled {order['filled']} @ {(order.get('average') or 0):,.2f} ({order['info']['kind']})"
                     record_trade(p, "buy", amount, prices[p], order, f"close {close:,.2f} > MA{MA} {ma:,.2f} · {order['info']['kind']}")
+                    notify.push(f"Waldemar hat gekauft: {base}", f"{order['filled']} {base} für rund €{float(order.get('cost') or spend):,.2f}. Der Kurs liegt wieder über dem {MA}-Tage-Schnitt.", tags=["chart_with_upwards_trend"])
         elif not up and value >= MIN_ORDER_EUR:
             free = float(bal.get(base, {}).get("free") or 0)
             amount = float(ex.amount_to_precision(p, free))
@@ -202,6 +204,7 @@ def cycle(ex, state: dict) -> None:
                 order = execute(ex, p, "sell", amount)
                 action += f" → filled {order['filled']} @ {(order.get('average') or 0):,.2f} ({order['info']['kind']})"
                 record_trade(p, "sell", amount, prices[p], order, f"close {close:,.2f} <= MA{MA} {ma:,.2f} · {order['info']['kind']}")
+                notify.push(f"Waldemar hat verkauft: {base}", f"{order['filled']} {base} für rund €{float(order.get('cost') or amount * prices[p]):,.2f}. Der Kurs ist unter den {MA}-Tage-Schnitt gefallen.", tags=["small_red_triangle_down"])
         log(f"{state_txt} · {action}")
         record["pairs"][p] = {"close": close, "ma": ma, "up": up, "value": round(value, 2), "action": action}
     state.setdefault("history", []).append(record)
@@ -284,6 +287,7 @@ def main() -> None:
            "SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY missing in .env" if not (SUPA_URL and SUPA_KEY) else "client could not be created")
     log("dashboard reporting: ON" if sb else f"dashboard reporting: OFF — {why}")
     once = "--once" in sys.argv
+    fails, alerted = 0, False               # phone alert after 3 failed rounds in a row (~45 min)
     while True:
         state = load_state()
         try:
@@ -293,8 +297,14 @@ def main() -> None:
                 state["last_cycle"] = datetime.now(timezone.utc).date().isoformat()
                 save_state(state)
             report(ex, state)
+            if alerted:
+                notify.push("Waldemar läuft wieder", "Die Verbindung zur Börse steht wieder.", tags=["white_check_mark"])
+            fails, alerted = 0, False
         except Exception as e:
             log(f"error: {e}")
+            fails += 1
+            if fails == 3 and not alerted:
+                alerted = notify.push("Waldemar hat ein Problem", f"Drei Runden hintereinander fehlgeschlagen: {str(e)[:250]}", priority=4, tags=["warning"]) or True
         if once:
             return
         time.sleep(15 * 60)
