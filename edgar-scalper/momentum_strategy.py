@@ -26,6 +26,7 @@ def enrich(df: pd.DataFrame) -> pd.DataFrame:
     d["ma20"], d["ma50"], d["ma200"] = c.rolling(20).mean(), c.rolling(50).mean(), c.rolling(200).mean()
     d["hi"] = c.rolling(cfg.MOM_HIGH).max().shift(1)            # highest close of the N days before today
     d["r126"] = c / c.shift(126) - 1
+    d["r63"] = c / c.shift(63) - 1
     d["dvol"] = (c * d["volume"]).rolling(20).mean()
     return d
 
@@ -35,19 +36,24 @@ def facts(df: pd.DataFrame) -> dict | None:
     if len(df) < 205:
         return None
     t = enrich(df).iloc[-1]
-    if any(pd.isna(t[k]) for k in ("ma200", "ma50", "r126", "dvol", "hi")):
+    rk = "r63" if cfg.MOM_RANK == 63 else "r126"
+    if any(pd.isna(t[k]) for k in ("ma200", "ma50", "ma20", rk, "dvol", "hi")):
         return None
     close = float(t["close"])
     liquid = float(t["dvol"]) >= MIN_DOLLAR_VOL and close >= 5
-    return dict(close=close, ma20=float(t["ma20"]), ma50=float(t["ma50"]), ma200=float(t["ma200"]), hi=float(t["hi"]), r126=float(t["r126"]),
-                strong=liquid and close > float(t["ma200"]),
-                breakout=liquid and close > float(t["ma50"]) > float(t["ma200"]) and close > float(t["hi"]))
+    ma20, ma50, ma200 = float(t["ma20"]), float(t["ma50"]), float(t["ma200"])
+    if cfg.MOM_TREND == "fast":                # RODEO: short uptrend, as in edgar_rodeo_lab.py
+        strong, up = liquid, liquid and close > ma20 > ma50
+    else:
+        strong, up = liquid and close > ma200, liquid and close > ma50 > ma200
+    return dict(close=close, ma20=ma20, ma50=ma50, ma200=ma200, hi=float(t["hi"]), r=float(t[rk]),
+                strong=strong, breakout=up and close > float(t["hi"]))
 
 
 def ranking(bars: dict) -> list[tuple[str, dict]]:
     """All stocks in a long-term uptrend, strongest 6-month return first."""
     rows = [(s, f) for s, f in ((s, facts(df)) for s, df in bars.items() if s in cfg.UNIVERSE) if f and f["strong"]]
-    return sorted(rows, key=lambda r: -r[1]["r126"])
+    return sorted(rows, key=lambda r: -r[1]["r"])
 
 
 def market_ok(qqq: pd.DataFrame | None) -> tuple[bool, str]:
@@ -84,7 +90,7 @@ def _signal(symbol: str, f: dict, why: str, rank: float) -> Signal:
                 else f"exit when close < MA{cfg.MOM_EXIT[2:]}" if cfg.MOM_EXIT in ("ma20", "ma50")
                 else f"exit {cfg.MOM_TRAIL * 100:.0f}% below the highest close")
     return Signal(symbol, close, f["ma50"], 0.0, limit, stop,
-                  [why, f"6-month return {f['r126'] * 100:+.0f}% · close {close:.2f} > MA50 {f['ma50']:.2f} > MA200 {f['ma200']:.2f}",
+                  [why, f"{'3' if cfg.MOM_RANK == 63 else '6'}-month return {f['r'] * 100:+.0f}% · close {close:.2f} · MA20 {f['ma20']:.2f} · MA50 {f['ma50']:.2f}",
                    f"{exit_txt} · emergency stop {stop}"], kind="mom", rank=rank)
 
 

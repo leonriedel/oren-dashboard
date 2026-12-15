@@ -21,7 +21,10 @@ EDGAR BOUNCE · config  (long-only Bollinger-bounce trading on a separate IBKR a
   EDGAR_STRATEGY         bounce (default) · momentum = buy the strongest tech/niche stocks instead (momentum_strategy.py,
                          tested in edgar_momentum_lab.py). Positions bought under the other strategy are still sold by its rules.
   EDGAR_MOM_MODE         breakout (default) | rotation
-  EDGAR_MOM_HIGH         breakout: new closing high of the last N days (50 | 100, default 100)
+  EDGAR_MOM_HIGH         breakout: new closing high of the last N days (20 | 50 | 100, default 100)
+  EDGAR_MOM_TREND        slow (default): close > MA50 > MA200 · fast: close > MA20 > MA50 (RODEO, edgar_rodeo_lab.py)
+  EDGAR_MOM_RANK         126 (default) = strongest 6-month return first · 63 = strongest 3-month return first (RODEO)
+  EDGAR_FLOOR_USD        hard floor: no new buys at all while Edgar's capital is below this many dollars (0 = off)
   EDGAR_MOM_EXIT         breakout: ma20 | ma50 (default) | trail
   EDGAR_MOM_TRAIL        breakout with EXIT=trail: sell this far below the highest close since entry (default 0.25)
   EDGAR_MOM_KEEP         rotation: keep a stock while it is in the top MAX_OPEN × KEEP (default 3)
@@ -73,7 +76,10 @@ UNIVERSE_TECH = sorted(set((
 
 STRATEGY = "momentum" if os.getenv("EDGAR_STRATEGY", "bounce").strip().lower() == "momentum" else "bounce"
 MOM_MODE   = "rotation" if os.getenv("EDGAR_MOM_MODE", "breakout").strip().lower() == "rotation" else "breakout"
-MOM_HIGH   = 50 if os.getenv("EDGAR_MOM_HIGH", "100").strip() == "50" else 100
+MOM_HIGH   = {"20": 20, "50": 50}.get(os.getenv("EDGAR_MOM_HIGH", "100").strip(), 100)
+MOM_TREND  = "fast" if os.getenv("EDGAR_MOM_TREND", "slow").strip().lower() == "fast" else "slow"
+MOM_RANK   = 63 if os.getenv("EDGAR_MOM_RANK", "126").strip() == "63" else 126
+FLOOR_USD  = max(0.0, float(os.getenv("EDGAR_FLOOR_USD", "0") or 0))
 MOM_EXIT   = (os.getenv("EDGAR_MOM_EXIT", "ma50").strip().lower() or "ma50")
 MOM_EXIT   = MOM_EXIT if MOM_EXIT in ("ma20", "ma50", "trail") else "ma50"
 MOM_TRAIL  = float(os.getenv("EDGAR_MOM_TRAIL", "0.25") or 0.25) if MOM_EXIT == "trail" else 0.0
@@ -96,7 +102,7 @@ SECOND_RSI     = float(os.getenv("EDGAR_SECOND_RSI", "0") or 0)   # e.g. 5 → a
 STOP_PCT       = float(os.getenv("EDGAR_STOP_PCT", "0") or 0)   # e.g. 0.25 → stop 25 % below the signal close
 ENTRY_GAP_MAX  = 0.03      # limit-on-open: skip if the stock opens > 3% above the signal close
 
-VERSION = ("momentum-1.0-" + (f"rotation-keep{MOM_KEEP}" if MOM_MODE == "rotation" else f"breakout{MOM_HIGH}-{MOM_EXIT}") + ("-filter" if MOM_FILTER else "")) if STRATEGY == "momentum" \
+VERSION = ("momentum-1.0-" + (f"rotation-keep{MOM_KEEP}" if MOM_MODE == "rotation" else f"breakout{MOM_HIGH}-{MOM_EXIT}" + (f"{MOM_TRAIL * 100:.0f}" if MOM_EXIT == "trail" else "") + ("-fast" if MOM_TREND == "fast" else "") + ("-r63" if MOM_RANK == 63 else "")) + ("-filter" if MOM_FILTER else "")) if STRATEGY == "momentum" \
     else "bounce-1.2" + ("-turbo" if (len(UNIVERSE) > 30 or BB_K < 2.0) else "") + ("-rsi" if SECOND_RSI > 0 else "")
 
 # ─── risk (hard limits) ───

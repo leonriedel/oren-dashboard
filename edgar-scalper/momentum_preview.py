@@ -36,9 +36,9 @@ def main() -> None:
     ok, why = mom.market_ok(qqq)
     ranked = mom.ranking(bars)
     print(f"\nlast session {last} · {len(bars)} stocks loaded · {len(ranked)} in a long-term uptrend · {why}")
-    print("\nTOP 15 by 6-month return")
+    print(f"\nTOP 15 by {'3' if cfg.MOM_RANK == 63 else '6'}-month return")
     for i, (s, f) in enumerate(ranked[:15]):
-        print(f"  {i + 1:>2}. {s:6} {f['r126'] * 100:+6.0f}%   close {f['close']:>9.2f}   MA50 {f['ma50']:>9.2f}{'   ← new ' + str(cfg.MOM_HIGH) + '-day high' if f['breakout'] else ''}")
+        print(f"  {i + 1:>2}. {s:6} {f['r'] * 100:+6.0f}%   close {f['close']:>9.2f}   MA50 {f['ma50']:>9.2f}{'   ← new ' + str(cfg.MOM_HIGH) + '-day high' if f['breakout'] else ''}")
     sig = mom.signals(bars, set()) if ok else []
     print(f"\nWOULD BUY at the next open ({'no new buys: market filter' if not ok else str(min(len(sig), cfg.MAX_OPEN)) + ' of ' + str(len(sig)) + ' setups, ' + str(cfg.MAX_OPEN) + ' slots'})")
     for s in sig[:cfg.MAX_OPEN]:

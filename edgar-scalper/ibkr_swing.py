@@ -324,6 +324,14 @@ def daily_cycle(b: Broker, state: dict) -> bool:
         print(f"[edgar] capital reads as 0 — no entries. account values: {vals}")
         journal.log_error("Edgar capital is 0 — fund the Edgar account")
         return True
+    if cfg.FLOOR_USD and capital < cfg.FLOOR_USD:      # hard floor (RODEO): the lid on how much may be lost
+        msg = f"floor reached: capital ${capital:,.0f} is below the floor ${cfg.FLOOR_USD:,.0f} — no new entries until you decide"
+        print(f"[edgar] {msg}")
+        journal.log_error(msg)
+        if not state.get("floor_alerted"):
+            notify.push("Edgar hat die Verlustgrenze erreicht", f"Kapital ${capital:,.0f} liegt unter der Grenze von ${cfg.FLOOR_USD:,.0f}. Er kauft nichts Neues mehr; offene Positionen verkauft er weiter nach Regel.", priority=5, tags=["rotating_light"])
+            state["floor_alerted"] = True
+        return True
     hwm = max(state.get("hwm", 0.0), capital)
     state["hwm"] = hwm
     if capital < hwm * (1 - cfg.MAX_DRAWDOWN_HALT):
