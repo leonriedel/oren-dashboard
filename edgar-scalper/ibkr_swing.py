@@ -350,9 +350,13 @@ def daily_cycle(b: Broker, state: dict) -> bool:
     for s in signals:                       # deepest setup first; a stock too expensive for one slot does not use up the slot
         if placed >= slots:
             break
-        qty = math.floor(min(capital / cfg.MAX_OPEN, cash) / s.limit)
-        if qty < 1:
-            print(f"[edgar] {s.symbol}: 1 share (${s.limit:,.0f}) is more than one slot (${min(capital / cfg.MAX_OPEN, cash):,.0f}) — skip")
+        slot = capital / cfg.MAX_OPEN
+        if cash < 0.5 * slot:                # same rule as the labs: no mini positions — wait until a sale has freed the cash
+            print(f"[edgar] only ${max(cash, 0):,.0f} free cash, less than half a slot (${slot:,.0f}) — no more buys today, the slot waits for cash")
+            break
+        qty = math.floor(min(slot, cash) / s.limit)
+        if qty < 1 or qty * s.limit < 0.5 * slot:
+            print(f"[edgar] {s.symbol}: ${s.limit:,.0f} per share does not fit a slot of ${min(slot, cash):,.0f} sensibly — skip")
             continue
         cash -= qty * s.limit
         placed += 1
